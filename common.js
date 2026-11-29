@@ -312,65 +312,137 @@ function getSyncHistoryBudget(syncData) {
     return quota - otherBytes - SYNC_RESERVED_BYTES;
 }
 
+// A sync batch's JSON ({"vw_N":[...]}) must stay under storage.sync's 8192-byte item limit; 8000
+// leaves some margin
+const SYNC_BATCH_MAX_CHARS = 8000;
+
+// Splits the watch history (operations sorted newest first) into sync batches, keeping the whole
+// history within historyBudget. Returns { batches, droppedCount }: batches holds SYNC_META_KEY and
+// vw_0, vw_1, ...; droppedCount is how many older operations didn't fit.
+//
+// Sizes are the lengths of the JSON an entry adds, kept as running totals, so this is linear in the
+// history (#172). They are exactly the lengths of JSON.stringify({[batchKey]: batch}) and
+// JSON.stringify({...batches, [batchKey]: batch}) that this check measured before. Two quirks are
+// kept on purpose so the batches stay the same: an entry is measured as part of the current batch
+// even when the 8000 limit then moves it into a new one, and the meta item is measured as written
+// here, without clearedAt.
+function buildSyncBatches(sortedVideoOperations, timestamps, historyBudget) {
+    const batches = { [SYNC_META_KEY]: { version: SYNC_FORMAT_VERSION } };
+    // the JSON of the finished items without the object's braces: "key":value, joined by commas
+    let finishedChars = JSON.stringify(batches).length - 2;
+    let batchKey = VIDEO_WATCH_KEY + 0;
+    let batchKeyChars = JSON.stringify(batchKey).length;
+    let currentBatch = [];
+    let currentBatchChars = 2; // []
+    let batchCount = 0;
+    let droppedCount = 0;
+
+    for (let i = 0; i < sortedVideoOperations.length; i++) {
+        const videoOperation = sortedVideoOperations[i];
+        const packedEntry = packSyncEntry(videoOperation, timestamps[videoOperation]);
+        const entryChars = JSON.stringify(packedEntry).length;
+        // a comma before the entry unless it's the first in the batch
+        const potentialBatchChars = currentBatchChars + (currentBatch.length > 0 ? 1 : 0) + entryChars;
+
+        // {...batches, "vw_N":[...]}: braces, the finished items, a comma, the key, a colon, the batch
+        if (2 + finishedChars + 1 + batchKeyChars + 1 + potentialBatchChars > historyBudget) {
+            // quota exhausted, count remaining as dropped
+            droppedCount = sortedVideoOperations.length - i;
+            break;
+        }
+
+        // {"vw_N":[...]}: braces, the key, a colon, the batch
+        if (2 + batchKeyChars + 1 + potentialBatchChars >= SYNC_BATCH_MAX_CHARS) {
+            batches[batchKey] = currentBatch;
+            finishedChars += 1 + batchKeyChars + 1 + currentBatchChars;
+            batchCount++;
+            batchKey = VIDEO_WATCH_KEY + batchCount;
+            batchKeyChars = JSON.stringify(batchKey).length;
+            currentBatch = [];
+            currentBatchChars = 2;
+        }
+
+        currentBatchChars += (currentBatch.length > 0 ? 1 : 0) + entryChars;
+        currentBatch.push(packedEntry);
+    }
+    if (currentBatch.length > 0) {
+        batches[batchKey] = currentBatch;
+    }
+
+    return { batches, droppedCount };
+}
+
 let lastSyncUpdate = Date.now();
 let saveTimeout;
 let lastSyncError = null;
 
-async function syncWatchedVideos() {
+// What this context last wrote to each watch history key of storage.sync, as JSON, and the old batch
+// keys that write removed, so the storage.onChanged listener can tell its own writes from other
+// devices' (#172)
+let ownSyncWrites = {};
+let ownSyncRemovals = new Set();
+
+// The syncWatchedVideos() write in progress, and the call queued behind it
+let syncInProgress = null;
+let syncQueued = null;
+// syncWatchedVideos() calls so far, and how many had been made when the last write read the history
+let syncRequests = 0;
+let syncRequestsAtRead = 0;
+
+// Writes the watch history to storage.sync. Calls are throttled (WATCHED_SYNC_THROTTLE), and a call
+// made while a write is in progress doesn't start another one: "Mark all as watched" calls this once
+// per video in the same tick (#172). Such calls share one promise that waits for the write in
+// progress and then syncs again only if a call came in after that write read the history.
+function syncWatchedVideos() {
+    syncRequests++;
+    if (syncInProgress) {
+        if (!syncQueued) {
+            const historyChanged = () => {
+                syncQueued = null;
+                return syncRequests > syncRequestsAtRead;
+            };
+            syncQueued = syncInProgress.then(
+                count => historyChanged() ? syncWatchedVideos() : count,
+                error => {
+                    if (historyChanged()) {
+                        return syncWatchedVideos();
+                    }
+                    throw error;
+                }
+            );
+        }
+        return syncQueued;
+    }
+
     if (Date.now() - lastSyncUpdate < WATCHED_SYNC_THROTTLE) {
         clearTimeout(saveTimeout);
         saveTimeout = setTimeout(syncWatchedVideos, WATCHED_SYNC_THROTTLE - (Date.now() - lastSyncUpdate));
-        return;
+        return Promise.resolve();
     }
+
+    syncInProgress = (async () => {
+        try {
+            return await writeWatchedVideos();
+        } finally {
+            syncInProgress = null;
+        }
+    })();
+    return syncInProgress;
+}
+
+async function writeWatchedVideos() {
     // Get existing keys: the other keys' size sets the room left for history, and stale batch keys
     // are cleaned up after the write
     const existingSyncData = await syncStorageGet(null) || {};
     const historyBudget = getSyncHistoryBudget(existingSyncData);
-
-    const batches = { [SYNC_META_KEY]: { version: SYNC_FORMAT_VERSION } };
-    let currentBatch = [];
-    let batchCount = 0;
-    let droppedCount = 0;
+    syncRequestsAtRead = syncRequests;
 
     const sortedVideoOperations = (
         Object.keys(watchedVideos)
             .filter(key => isVideoKey(key) && typeof watchedVideos[key] === 'number')
             .sort((key1, key2) => watchedVideos[key2] - watchedVideos[key1])
     );
-
-    for (const videoOperation of sortedVideoOperations) {
-        const batchKey = VIDEO_WATCH_KEY + batchCount;
-        const packedEntry = packSyncEntry(videoOperation, watchedVideos[videoOperation]);
-
-        const potentialBatch = [...currentBatch, packedEntry];
-        const potentialBatchSize = JSON.stringify({
-            [batchKey]: potentialBatch
-        }).length;
-
-        if (JSON.stringify({
-            ...batches,
-            [batchKey]: potentialBatch
-        }).length > historyBudget) {
-            // quota exhausted, count remaining as dropped
-            const syncedSoFar = Object.values(batches)
-                .filter(v => Array.isArray(v))
-                .reduce((sum, b) => sum + b.length, 0);
-            droppedCount = sortedVideoOperations.length - syncedSoFar - currentBatch.length;
-            break;
-        }
-
-        // theoretical max size is 8192, but it's safer to have some margin
-        if (potentialBatchSize >= 8000) {
-            batches[batchKey] = currentBatch;
-            batchCount++;
-            currentBatch = [];
-        }
-
-        currentBatch.push(packedEntry);
-    }
-    if (currentBatch.length > 0) {
-        batches[VIDEO_WATCH_KEY + batchCount] = currentBatch;
-    }
+    const { batches, droppedCount } = buildSyncBatches(sortedVideoOperations, watchedVideos, historyBudget);
 
     try {
         const existingBatchKeys = Object.keys(existingSyncData)
@@ -390,6 +462,13 @@ async function syncWatchedVideos() {
         for (const key of keysToRemove) {
             written[key] = [];
         }
+
+        // Recorded before the write: browsers may fire storage.onChanged before its callback
+        ownSyncWrites = {};
+        for (const key in written) {
+            ownSyncWrites[key] = JSON.stringify(written[key]);
+        }
+        ownSyncRemovals = new Set(keysToRemove);
 
         // Write new batches
         await new Promise((resolve, reject) => {
@@ -419,6 +498,9 @@ async function syncWatchedVideos() {
         lastSyncError = null;
     }
     catch (error) {
+        // a change that matches a failed write is not ours to skip
+        ownSyncWrites = {};
+        ownSyncRemovals = new Set();
         lastSyncError = error.message;
         logError({message: "Sync failed: " + error.message, stack: error?.stack || ""});
         throw error;
@@ -480,8 +562,33 @@ async function clearOldestVideos(count) {
     return toRemove.length;
 }
 
+// Whether a storage.sync change needs the watch history reloaded: it must touch the history (batches or
+// SYNC_META_KEY, not settings or channel exceptions), and not be just this context's own last write,
+// which already matches watchedVideos (#172). Another device's write (#271) or a clear from the
+// settings page always reloads: a clear newer than this context has applied does even when it looks
+// like our own write, because syncWatchedVideos() copies clearedAt from sync storage into what it writes.
+function isWatchHistoryChange(changes) {
+    const historyKeys = Object.keys(changes).filter(key => key.indexOf(VIDEO_WATCH_KEY) === 0);
+    if (historyKeys.length === 0) {
+        return false;
+    }
+
+    const meta = changes[SYNC_META_KEY] && changes[SYNC_META_KEY].newValue;
+    if (meta && meta.clearedAt && meta.clearedAt > (watchedVideos[CLEAR_SENTINEL_KEY] || 0)) {
+        return true;
+    }
+
+    return historyKeys.some(key => {
+        const newValue = changes[key].newValue;
+        if (newValue === undefined) {
+            return !ownSyncRemovals.has(key);
+        }
+        return JSON.stringify(newValue) !== ownSyncWrites[key];
+    });
+}
+
 brwsr.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== 'sync') {
+    if (areaName !== 'sync' || !isWatchHistoryChange(changes)) {
         return;
     }
 
