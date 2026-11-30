@@ -110,12 +110,6 @@
         --shadow-card-hover: 0 4px 8px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.4);
     }
 
-    /* the logo image is black */
-    .settings-header__logo,
-    .page-header__logo {
-        filter: invert(1);
-    }
-
     /* the light theme's faint focus rings disappear on dark backgrounds */
     .btn-primary:focus,
     .btn-secondary:focus {
