@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Better Subscriptions icon: a subscription feed (thumbnail + title rows) with one row
+       filtered out (faded) and a filter badge. Used for 48px and 128px; 16px and 32px use
+       icon-small.svg. Export with: node tools/icons/export.mjs -->
+  <!-- the grey rim keeps the tile's edge visible on dark backgrounds -->
+  <rect x="1.5" y="1.5" width="117" height="117" rx="26.5" fill="#212121" stroke="#5f5f5f" stroke-width="3"/>
+  <g fill="#ffffff">
+    <rect x="16" y="18" width="34" height="22" rx="5"/>
+    <rect x="58" y="23" width="46" height="6" rx="3"/>
+    <rect x="58" y="33" width="28" height="6" rx="3" opacity="0.6"/>
+    <g opacity="0.3">
+      <rect x="16" y="49" width="34" height="22" rx="5"/>
+      <rect x="58" y="54" width="46" height="6" rx="3"/>
+    </g>
+    <rect x="16" y="80" width="34" height="22" rx="5"/>
+    <rect x="58" y="85" width="20" height="6" rx="3"/>
+  </g>
+  <circle cx="92" cy="90" r="24" fill="#e1251b" stroke="#212121" stroke-width="6"/>
+  <path d="M80 80h24l-9 11v9l-6 3V91z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+</svg>
