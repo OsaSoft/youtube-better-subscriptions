@@ -26,11 +26,12 @@
                 <svg class="card__icon" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
                 </svg>
-                <h2 class="card__title">What's New in v0.30.0</h2>
+                <h2 class="card__title">What's New in v0.30.1</h2>
                 <span class="badge badge--latest">LATEST</span>
             </div>
             <div class="card__content">
                 <ul class="feature-list">
+                    <li class="feature-list__item">Fixed in 0.30.1: watching a video opened in a new tab could empty your synced watch history. Your history on each device was kept. If another device is missing watched videos, open Settings on a device that has them all and press "Force Sync"</li>
                     <li class="feature-list__item">Hide videos by length: hide videos shorter or longer than a number of minutes (Settings, Advanced filters)</li>
                     <li class="feature-list__item">Hide videos by title: hide videos whose title contains a word or matches a pattern (Settings, Advanced filters)</li>
                     <li class="feature-list__item">YouTube no longer freezes on "Mark all as watched" or while your watch history syncs</li>
@@ -63,6 +64,13 @@
                 <h2 class="card__title">Complete Changelog</h2>
             </div>
             <div class="card__content changelog-content">
+                <article class="version-entry">
+                    <h3 class="version-entry__title">0.30.1 <span class="version-entry__date">December 1, 2026</span></h3>
+                    <ul class="version-entry__changes">
+                        <li>Fix: watching a video on a watch or Shorts page opened directly (in a new tab or from a link) replaced the synced watch history with only the videos watched in that tab</li>
+                    </ul>
+                </article>
+
                 <article class="version-entry">
                     <h3 class="version-entry__title">0.30.0 <span class="version-entry__date">December 1, 2026</span></h3>
                     <ul class="version-entry__changes">
