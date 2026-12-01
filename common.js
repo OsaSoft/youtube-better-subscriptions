@@ -224,6 +224,30 @@ function mergeSyncedVideoOperation(videoOperation, syncedTimestamp, fallbackTime
     saveVideoOperation(videoOperation, syncedTimestamp !== null ? syncedTimestamp : fallbackTimestamp);
 }
 
+// Whether watchedVideos holds this device's whole watch history, read by loadWatchedVideos(). Pages
+// that don't hide videos (watch, shorts) never load it, and their watchedVideos holds only the videos
+// marked there: syncWatchedVideos() must load it first, or it replaces sync storage with those few.
+let watchedVideosLoaded = false;
+let watchedVideosLoading = null;
+
+function ensureWatchedVideosLoaded() {
+    if (watchedVideosLoaded) {
+        return Promise.resolve();
+    }
+    if (!watchedVideosLoading) {
+        watchedVideosLoading = loadWatchedVideos()
+            .finally(() => {
+                watchedVideosLoading = null;
+            })
+            .then(() => {
+                if (!watchedVideosLoaded) {
+                    throw new Error("Watch history not loaded, not syncing it");
+                }
+            });
+    }
+    return watchedVideosLoading;
+}
+
 async function loadWatchedVideos() {
     const items = await syncStorageGet(null) || {};
     const batches = [];
@@ -255,7 +279,28 @@ async function loadWatchedVideos() {
         operations.push(...batch);
     }
 
-    watchedVideos = (await localStorageGet(null)) || {};
+    const localItems = await new Promise(resolve => {
+        brwsr.storage.local.get(null, items => {
+            resolve(brwsr.runtime && brwsr.runtime.lastError ? undefined : items);
+        });
+    });
+    if (!localItems) {
+        // keep what this context has: an empty history must not be taken for this device's history
+        logError({message: "Could not read the watch history from storage.local", stack: ""});
+        return;
+    }
+
+    // Until the first load, watchedVideos holds only the operations this context made itself. Keep
+    // any that the read above came too early to see.
+    const ownOperations = watchedVideosLoaded ? {} : watchedVideos;
+    watchedVideos = localItems;
+    for (const key in ownOperations) {
+        if (isVideoKey(key) && !(key in watchedVideos)) {
+            watchedVideos[key] = ownOperations[key];
+            delete watchedVideos[getOppositeOperation(key)];
+        }
+    }
+    watchedVideosLoaded = true;
 
     const clearedAt = (meta && meta.clearedAt) || 0;
     const lastCleared = watchedVideos[CLEAR_SENTINEL_KEY] || 0;
@@ -394,6 +439,10 @@ let syncRequestsAtRead = 0;
 // per video in the same tick (#172). Such calls share one promise that waits for the write in
 // progress and then syncs again only if a call came in after that write read the history.
 function syncWatchedVideos() {
+    if (!watchedVideosLoaded) {
+        return ensureWatchedVideosLoaded().then(() => syncWatchedVideos());
+    }
+
     syncRequests++;
     if (syncInProgress) {
         if (!syncQueued) {
