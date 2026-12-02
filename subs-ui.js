@@ -747,21 +747,7 @@ function removeWatchedAndAddButton() {
         });
     }
 
-    // if shorts shelf is empty, hide it
-    if (gridElement && isRendered(gridElement)) {
-        [...gridElement.querySelectorAll(':scope > ytd-rich-section-renderer')].forEach(richSectionElement => {
-            const contents = richSectionElement.querySelector(':scope > #content > ytd-rich-shelf-renderer > #dismissible #contents');
-
-            // skip missing shelves and ones already hidden (e.g. "Most relevant" by its own setting)
-            if (!contents || richSectionElement.style.display === 'none') {
-                return;
-            }
-            if (![...contents.children].some(child => isRendered(child))) {
-                richSectionElement.style.display = 'none';
-                richSectionElement.classList.add(EMPTY_SHELF_HIDDEN_CLASS);
-            }
-        });
-    }
+    hideEmptyShelves();
     log("Removing watched from feed and adding overlay... Done");
 
     // if we hid any videos, see if sections need changing, or videos loading
@@ -769,6 +755,26 @@ function removeWatchedAndAddButton() {
         processSections();
         loadMoreVideos();
     }
+}
+
+// Hides shelves (e.g. Shorts, "Most relevant") all of whose videos are hidden
+function hideEmptyShelves() {
+    const gridElement = document.querySelector('ytd-two-column-browse-results-renderer ytd-rich-grid-renderer #contents');
+    if (!gridElement || !isRendered(gridElement)) {
+        return;
+    }
+    [...gridElement.querySelectorAll(':scope > ytd-rich-section-renderer')].forEach(richSectionElement => {
+        const contents = richSectionElement.querySelector(':scope > #content > ytd-rich-shelf-renderer > #dismissible #contents');
+
+        // skip missing shelves and ones already hidden (e.g. "Most relevant" by its own setting)
+        if (!contents || richSectionElement.style.display === 'none') {
+            return;
+        }
+        if (![...contents.children].some(child => isRendered(child))) {
+            richSectionElement.style.display = 'none';
+            richSectionElement.classList.add(EMPTY_SHELF_HIDDEN_CLASS);
+        }
+    });
 }
 
 // Whether YouTube has finished building a card far enough to judge it: it has its link and, on
