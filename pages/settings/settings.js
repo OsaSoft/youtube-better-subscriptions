@@ -339,24 +339,7 @@ function showToast(message, type = "success") {
 // Sync Diagnostics Functions
 async function runSyncDiagnostics() {
     try {
-        // Get sync storage data
-        const syncData = await syncStorageGet(null);
-        const syncBytes = JSON.stringify(syncData).length;
-
-        // Count videos in sync (vw_* batched format)
-        let syncVideoCount = 0;
-        for (const key of Object.keys(syncData)) {
-            if (key.indexOf(VIDEO_WATCH_KEY) === 0 && Array.isArray(syncData[key])) {
-                syncVideoCount += syncData[key].length;
-            }
-        }
-
-        // Get local storage data
-        const localData = await localStorageGet(null);
-        // Count videos in local (w* or n* format, 12 chars)
-        const localVideoCount = Object.keys(localData || {})
-            .filter(key => key.length === 12 && (key[0] === 'w' || key[0] === 'n'))
-            .length;
+        const {syncBytes, syncVideoCount, localVideoCount, warning} = await getSyncDiagnostics();
 
         // Update UI
         const usagePercent = (syncBytes / SYNC_QUOTA_BYTES) * 100;
@@ -377,7 +360,6 @@ async function runSyncDiagnostics() {
 
         // Show warning if videos not syncing
         const resultEl = document.getElementById("sync-result");
-        const warning = getSyncCountWarning(localVideoCount, syncVideoCount, syncBytes);
         if (warning) {
             resultEl.textContent = warning;
             resultEl.className = "sync-result sync-result--warning";

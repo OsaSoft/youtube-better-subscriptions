@@ -585,6 +585,39 @@ function getSyncCountWarning(localVideoCount, syncVideoCount, syncBytes) {
         "Avoid 'Force Pull' until the counts match, as it would replace this device's history with sync storage.";
 }
 
+// What sync storage and this device hold, for the settings page's Sync Diagnostics and the toolbar
+// popup (#308). Videos in sync and in local count operations (watched and unwatched), as they are
+// compared with each other; watchedCount is the videos stored as watched on this device.
+async function getSyncDiagnostics() {
+    const syncData = await syncStorageGet(null);
+    const syncBytes = JSON.stringify(syncData).length;
+
+    // vw_* batches of packed entries
+    let syncVideoCount = 0;
+    for (const key of Object.keys(syncData || {})) {
+        if (key.indexOf(VIDEO_WATCH_KEY) === 0 && Array.isArray(syncData[key])) {
+            syncVideoCount += syncData[key].length;
+        }
+    }
+
+    // w* or n* keys of 12 characters
+    const localData = await localStorageGet(null);
+    const localKeys = Object.keys(localData || {})
+        .filter(key => key.length === 12 && (key[0] === 'w' || key[0] === 'n'));
+    const localVideoCount = localKeys.length;
+    const watchedCount = localKeys.filter(key => key[0] === 'w').length;
+
+    return {
+        syncBytes,
+        syncVideoCount,
+        localVideoCount,
+        watchedCount,
+        notSynced: Math.max(0, localVideoCount - syncVideoCount),
+        quotaFull: syncBytes >= SYNC_QUOTA_NEARLY_FULL_BYTES,
+        warning: getSyncCountWarning(localVideoCount, syncVideoCount, syncBytes),
+    };
+}
+
 async function clearOldestVideos(count) {
     const sortedByAge = Object.keys(watchedVideos)
         .filter(key => isVideoKey(key) && typeof watchedVideos[key] === 'number')
