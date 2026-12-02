@@ -496,6 +496,46 @@ function loadSubsUI() {
     global.showNewlyExemptCards = context.showNewlyExemptCards;
     global.addChannelExceptionToggle = context.addChannelExceptionToggle;
     global.pageChannelChanged = context.pageChannelChanged;
+    global.buildSvgIcon = context.buildSvgIcon;
+
+    return context;
+}
+
+/**
+ * Load layoutCheck.js (#307) with dependencies
+ */
+function loadLayoutCheck() {
+    if (!global.log) {
+        loadUtil();
+    }
+    if (!global.vidQuery) {
+        loadQueries();
+    }
+    if (!global.getVideoId) {
+        loadSubscriptionsVideo();
+    }
+    if (!global.buildSvgIcon) {
+        loadSubsUI();
+    }
+
+    const context = loadSource('layoutCheck.js', {
+        settings: global.settings,
+        brwsr: global.brwsr || global.browser,
+        URL,
+        navigator,
+        Set,
+        String
+    });
+
+    for (const name of ['measureFeedLayout', 'startLayoutCheck', 'stopLayoutCheck', 'shouldShowLayoutWarning',
+        'describeBrowser', 'buildLayoutIssueUrl', 'reportLayoutBreak', 'showLayoutWarning',
+        'removeLayoutWarning', 'getLocalDay', 'getSubscriptionsFeedRoot']) {
+        global[name] = context[name];
+    }
+    for (const name of ['LAYOUT_WARNING_STRINGS', 'LAYOUT_WARNING_ID', 'LAYOUT_WARNING_SHOWN_KEY',
+        'LAYOUT_CHECK_INTERVAL_MS', 'LAYOUT_CHECK_MIN_VIDEOS', 'LAYOUT_CHECK_BROKEN_SAMPLES']) {
+        global[name] = readBinding(context, name);
+    }
 
     return context;
 }
@@ -542,6 +582,9 @@ function loadSubs() {
         sectionContentsQuery: global.sectionContentsQuery,
         isSubscriptionsPage: global.isSubscriptionsPage,
         loadStopLoadingOlder: global.loadStopLoadingOlder || (async () => {}),
+        startLayoutCheck: global.startLayoutCheck || (() => {}),
+        stopLayoutCheck: global.stopLayoutCheck || (() => {}),
+        removeLayoutWarning: global.removeLayoutWarning || (() => {}),
         _injectPageContextScript: global._injectPageContextScript || (() => {}),
         STOP_LOADING_ATTR: global.STOP_LOADING_ATTR
     });
@@ -570,5 +613,6 @@ module.exports = {
     loadSubscriptionsVideo,
     loadSettingsLoader,
     loadSubsUI,
+    loadLayoutCheck,
     loadSubs
 };
