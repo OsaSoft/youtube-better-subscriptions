@@ -1,0 +1,1152 @@
+{
+  "locale": {
+    "message": "de",
+    "description": "Not shown. The BCP 47 language tag of this translation (e.g. de, or pt-BR for the folder pt_BR): picks the plural rules and the number and list format. Use the folder name of the translation, with a hyphen for the underscore."
+  },
+  "common_logoAlt": {
+    "message": "Erweiterungssymbol",
+    "description": "Alternative text of the extension's icon in the header of the settings and changelog pages."
+  },
+  "subs_hideWatched": {
+    "message": "Gesehene ausblenden",
+    "description": "Label next to the switch in YouTube's header that hides watched videos. Keep it short: it sits in YouTube's header next to the search box."
+  },
+  "subs_markAllWatched": {
+    "message": "Alle als gesehen markieren",
+    "description": "Button in YouTube's header that marks every video on the page as watched. Keep it short: it sits in YouTube's header next to the search box."
+  },
+  "subs_markWatched": {
+    "message": "Als gesehen markieren",
+    "description": "Tooltip and screen reader name of the button on a video that marks it as watched."
+  },
+  "subs_markUnwatched": {
+    "message": "Gesehen: klicke, um es als nicht gesehen zu markieren",
+    "description": "Tooltip and screen reader name of the button on a watched video that marks it as not watched again."
+  },
+  "subs_watchedBadge": {
+    "message": "GESEHEN",
+    "description": "Word on the button of a watched video in the row layout (compact layout off), drawn in capitals at 12px. Keep it to about 7-9 letters."
+  },
+  "subs_stopLoading": {
+    "message": "Ältere Videos nicht mehr laden",
+    "description": "Floating button on the subscriptions feed that stops YouTube from loading older videos."
+  },
+  "subs_resumeLoading": {
+    "message": "Ältere Videos wieder laden",
+    "description": "The same floating button while loading is stopped: lets YouTube load older videos again."
+  },
+  "subs_exceptionShowPremieres": {
+    "message": "Premieren hier zeigen",
+    "description": "Label of the switch on a channel page that shows this channel's premieres although Hide Premieres is on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionShowLives": {
+    "message": "Livestreams hier zeigen",
+    "description": "Label of the switch on a channel page that shows this channel's live streams although Hide live streams is on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionShowMembersOnly": {
+    "message": "Mitgliedervideos hier zeigen",
+    "description": "Label of the switch on a channel page that shows this channel's members-only videos although Hide members-only is on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionShowHiddenTypes": {
+    "message": "Ausgeblendete hier zeigen",
+    "description": "Label of the same switch while several of the filters (premieres, live streams, members-only) are on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionTypePremieres": {
+    "message": "Premieren",
+    "description": "One item of the list in the channel switch's tooltip ($TYPES$ in subs_exceptionOnTooltip): premiere videos."
+  },
+  "subs_exceptionTypeLives": {
+    "message": "Livestreams",
+    "description": "One item of the list in the channel switch's tooltip ($TYPES$ in subs_exceptionOnTooltip): live streams."
+  },
+  "subs_exceptionTypeMembersOnly": {
+    "message": "Videos nur für Mitglieder",
+    "description": "One item of the list in the channel switch's tooltip ($TYPES$ in subs_exceptionOnTooltip): videos only channel members can watch."
+  },
+  "subs_exceptionOnTooltip": {
+    "message": "An: $TYPES$ dieses Kanals werden angezeigt. Klicke, um sie wieder auszublenden.",
+    "description": "Tooltip of the channel switch while it is on.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": "premieres, live streams and members-only videos"
+      }
+    }
+  },
+  "subs_exceptionOffTooltip": {
+    "message": "Aus: $TYPES$ dieses Kanals sind ausgeblendet. Klicke, um sie anzuzeigen (andere Kanäle bleiben gefiltert).",
+    "description": "Tooltip of the channel switch while it is off.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": "premieres, live streams and members-only videos"
+      }
+    }
+  },
+  "subs_settingsSyncedBanner": {
+    "message": "Better Subscriptions: Einstellungen synchronisiert und übernommen.",
+    "description": "Short notice on YouTube after the settings changed on another device or tab."
+  },
+  "titlePatterns_matchesEveryTitle": {
+    "message": "es passt auf jeden Titel",
+    "description": "Why a line of the title patterns is skipped: it would hide every video. Shown as $REASON$ in settings_titlePatternsLineError."
+  },
+  "settings_pageTitle": {
+    "message": "Einstellungen - Better Subscriptions for YouTube",
+    "description": "Browser tab title of the settings page."
+  },
+  "settings_subtitle": {
+    "message": "Passe deinen Abo-Feed an",
+    "description": "Subtitle under the extension's name at the top of the settings page."
+  },
+  "settings_cardSubscriptions": {
+    "message": "Abo-Feed",
+    "description": "Heading of the settings card for the subscriptions feed."
+  },
+  "settings_groupAntiEnshittification": {
+    "message": "Gegen die Verschlimmbesserung",
+    "description": "Heading of the group of settings that remove things YouTube pushes into the feed (Most Relevant, Shorts)."
+  },
+  "settings_hideMostRelevantTitle": {
+    "message": "Bereich „Relevanteste“ ausblenden",
+    "description": "Setting: hide YouTube's \"Most relevant\" shelf. Use the name YouTube gives that shelf in your language."
+  },
+  "settings_hideMostRelevantDesc": {
+    "message": "Blendet das Regal „Relevanteste“ im Abo-Feed aus",
+    "description": "Description of settings_hideMostRelevantTitle."
+  },
+  "settings_hideShortsTitle": {
+    "message": "Shorts ausblenden",
+    "description": "Setting: hide YouTube Shorts."
+  },
+  "settings_hideShortsDesc": {
+    "message": "Blendet YouTube Shorts automatisch in deinem Feed aus",
+    "description": "Description of settings_hideShortsTitle."
+  },
+  "settings_groupContentFilters": {
+    "message": "Inhaltsfilter",
+    "description": "Heading of the group of settings that hide kinds of videos."
+  },
+  "settings_hidePremieresTitle": {
+    "message": "Premieren ausblenden",
+    "description": "Setting: hide premieres that haven't started."
+  },
+  "settings_hidePremieresDesc": {
+    "message": "Blendet Premieren aus, bis man sie ansehen kann",
+    "description": "Description of settings_hidePremieresTitle."
+  },
+  "settings_hideLivesTitle": {
+    "message": "Laufende Livestreams ausblenden",
+    "description": "Setting: hide streams while they are live."
+  },
+  "settings_hideLivesDesc": {
+    "message": "Blendet Streams aus, solange sie live sind. Danach erscheinen sie als normale Videos.",
+    "description": "Description of settings_hideLivesTitle."
+  },
+  "settings_hideMembersOnlyTitle": {
+    "message": "Inhalte nur für Mitglieder ausblenden",
+    "description": "Setting: hide videos only channel members can watch."
+  },
+  "settings_hideMembersOnlyDesc": {
+    "message": "Blendet Videos aus, für die man Kanalmitglied sein muss",
+    "description": "Description of settings_hideMembersOnlyTitle."
+  },
+  "settings_exceptionsTitle": {
+    "message": "Kanalausnahmen",
+    "description": "Setting: a list of channels whose premieres, live streams and members-only videos stay visible."
+  },
+  "settings_exceptionsDesc": {
+    "message": "Premieren, Livestreams und Videos nur für Mitglieder dieser Kanäle bleiben sichtbar, während die drei Optionen oben sie bei allen anderen ausblenden. „Gesehene ausblenden“, „Shorts ausblenden“, die Längenfilter und die Titelmuster gelten weiterhin. Auf der Videos- oder Live-Seite eines Kanals fügt der Schalter „… hier zeigen“ den Kanal hinzu oder entfernt ihn.",
+    "description": "Description of settings_exceptionsTitle. \"Show … here\" is the switch subs_exceptionShowHiddenTypes and its variants."
+  },
+  "settings_exceptionsPlaceholder": {
+    "message": "@Handle oder Kanal-URL",
+    "description": "Placeholder of the field for adding a channel exception."
+  },
+  "settings_exceptionsInputLabel": {
+    "message": "Hinzuzufügender Kanal, als @Handle oder Kanal-URL",
+    "description": "Screen reader name of the field for adding a channel exception."
+  },
+  "settings_exceptionsAdd": {
+    "message": "Hinzufügen",
+    "description": "Button that adds the channel typed in the field to the channel exceptions."
+  },
+  "settings_exceptionsEmpty": {
+    "message": "Noch keine Kanäle.",
+    "description": "Shown when the channel exceptions list is empty."
+  },
+  "settings_exceptionsRemove": {
+    "message": "Entfernen",
+    "description": "Button next to a channel in the channel exceptions list."
+  },
+  "settings_exceptionsRemoveLabel": {
+    "message": "$CHANNEL$ entfernen",
+    "description": "Screen reader name of the remove button next to a channel.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_exceptionsInvalidInput": {
+    "message": "Gib einen Kanal als @Handle, youtube.com/@Handle oder youtube.com/channel/UC… ein",
+    "description": "Error when the text typed is not a channel. Keep \"youtube.com/@\" and \"youtube.com/channel/UC…\" as they are."
+  },
+  "settings_toastExceptionAdded": {
+    "message": "$CHANNEL$ zu den Kanalausnahmen hinzugefügt",
+    "description": "Notice after a channel was added to the channel exceptions.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_toastExceptionAlreadyListed": {
+    "message": "$CHANNEL$ ist schon in der Liste",
+    "description": "Notice when the channel added is already a channel exception.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_toastExceptionRemoved": {
+    "message": "$CHANNEL$ aus den Kanalausnahmen entfernt",
+    "description": "Notice after a channel was removed from the channel exceptions.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_toastExceptionRemoveFailed": {
+    "message": "$CHANNEL$ konnte nicht entfernt werden: $ERROR$",
+    "description": "Error when a channel couldn't be removed. $ERROR$ is the browser's reason, often in English.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      },
+      "error": {
+        "content": "$2",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
+  },
+  "settings_hideCollabsTitle": {
+    "message": "Kollaborationen von nicht abonnierten Kanälen ausblenden",
+    "description": "Setting: hide videos uploaded by a channel you don't follow that appear because a channel you follow is tagged in them."
+  },
+  "settings_badgeExperimental": {
+    "message": "Experimentell",
+    "description": "Small badge after the name of an experimental setting."
+  },
+  "settings_hideCollabsDesc": {
+    "message": "Blendet Videos aus, die ein Kanal hochgeladen hat, den du nicht abonniert hast (sie erscheinen, weil ein Kanal markiert ist, dem du folgst)",
+    "description": "Description of settings_hideCollabsTitle."
+  },
+  "settings_durationShorterTitle": {
+    "message": "Videos ausblenden, die kürzer sind als",
+    "description": "Setting: hide videos shorter than the number of minutes in the field next to it."
+  },
+  "settings_durationShorterDesc": {
+    "message": "Gilt nicht für Shorts, Premieren und Livestreams",
+    "description": "Description of settings_durationShorterTitle."
+  },
+  "settings_durationShorterInputLabel": {
+    "message": "Videos ausblenden, die kürzer sind als (in Minuten)",
+    "description": "Screen reader name of the minutes field of settings_durationShorterTitle."
+  },
+  "settings_durationLongerTitle": {
+    "message": "Videos ausblenden, die länger sind als",
+    "description": "Setting: hide videos longer than the number of minutes in the field next to it."
+  },
+  "settings_durationLongerDesc": {
+    "message": "Gilt nicht für Premieren und Livestreams",
+    "description": "Description of settings_durationLongerTitle."
+  },
+  "settings_durationLongerInputLabel": {
+    "message": "Videos ausblenden, die länger sind als (in Minuten)",
+    "description": "Screen reader name of the minutes field of settings_durationLongerTitle."
+  },
+  "settings_minutesUnit": {
+    "message": "Min.",
+    "description": "Unit after a field in minutes (abbreviation)."
+  },
+  "settings_advancedFilters": {
+    "message": "Erweiterte Filter",
+    "description": "Title of a collapsed section with rarely used filters."
+  },
+  "settings_titlePatternsTitle": {
+    "message": "Videos nach Titel ausblenden",
+    "description": "Setting: hide videos whose title matches one of the lines typed in the field below."
+  },
+  "settings_titlePatternsDesc": {
+    "message": "Ein Muster pro Zeile, Groß- und Kleinschreibung egal. Ein Video, dessen Titel eine Zeile enthält, wird ausgeblendet. Zeilen sind reguläre Ausdrücke, also gehen auch $ALTERNATIVES$ oder $START$, und $WORD$ findet ein ganzes Wort (Leerzeichen am Zeilenende zählen nicht). Videos werden ausgeblendet, nicht als gesehen markiert: Lösche die Zeile, um sie zurückzuholen.",
+    "description": "Description of settings_titlePatternsTitle. The placeholders are code examples shown in a code font; keep all three.",
+    "placeholders": {
+      "alternatives": {
+        "content": "$1",
+        "example": "trailer|teaser"
+      },
+      "start": {
+        "content": "$2",
+        "example": "^live:"
+      },
+      "word": {
+        "content": "$3",
+        "example": "\\blive\\b"
+      }
+    }
+  },
+  "settings_titlePatternsPlaceholder": {
+    "message": "z. B. trailer|teaser",
+    "description": "Placeholder of the title patterns field. Keep \"trailer|teaser\" or use two words common in video titles in your language."
+  },
+  "settings_titlePatternsLineError": {
+    "message": "Zeile $LINE$ ist kein gültiges Muster und wird übersprungen ($REASON$)",
+    "description": "Error under the title patterns field. $REASON$ is the browser's reason (often in English) or titlePatterns_matchesEveryTitle.",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "2"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Unterminated group"
+      }
+    }
+  },
+  "settings_titlePatternsTooLong": {
+    "message": "Zu lang zum Speichern: $BYTES$ von $MAX$ Byte. Entferne einige Muster.",
+    "description": "Error under the title patterns field when they take more sync storage than they may.",
+    "placeholders": {
+      "bytes": {
+        "content": "$1",
+        "example": "1,100"
+      },
+      "max": {
+        "content": "$2",
+        "example": "1,024"
+      }
+    }
+  },
+  "settings_toastTitlePatternsTooLong": {
+    "message": "Die Titelmuster sind zu lang zum Speichern",
+    "description": "Error notice when Save Settings is pressed while the title patterns are too long."
+  },
+  "settings_groupWatchedVideos": {
+    "message": "Gesehene Videos",
+    "description": "Heading of the group of settings about watched videos."
+  },
+  "settings_hideWatchedDefaultTitle": {
+    "message": "Gesehene standardmäßig ausblenden",
+    "description": "Setting: hide watched videos as soon as the subscriptions page opens."
+  },
+  "settings_hideWatchedDefaultDesc": {
+    "message": "Blendet gesehene Videos beim Laden der Abo-Seite automatisch aus",
+    "description": "Description of settings_hideWatchedDefaultTitle."
+  },
+  "settings_keepStateTitle": {
+    "message": "Ausblendstatus beim Navigieren behalten",
+    "description": "Setting: remember whether Hide watched is on when moving between pages."
+  },
+  "settings_keepStateDesc": {
+    "message": "Behält den Zustand von „Gesehene ausblenden“, wenn du zu anderen Seiten und zurück wechselst",
+    "description": "Description of settings_keepStateTitle. \"Hide Watched\" is subs_hideWatched."
+  },
+  "settings_youtubeWatchedTitle": {
+    "message": "YouTubes Fortschrittsbalken nutzen",
+    "description": "Setting: treat videos YouTube shows as watched (red progress bar) as watched."
+  },
+  "settings_youtubeWatchedDesc": {
+    "message": "Markiert Videos anhand von YouTubes rotem Fortschrittsbalken als gesehen. Wirkt nach dem Neuladen der Seite.",
+    "description": "Description of settings_youtubeWatchedTitle."
+  },
+  "settings_refreshRateTitle": {
+    "message": "Aktualisierungsintervall",
+    "description": "Setting: how often the feed is checked for watched videos, in milliseconds."
+  },
+  "settings_refreshRateDesc": {
+    "message": "Wie oft gesehene Videos gesucht und ausgeblendet werden (nur wenn „Gesehene ausblenden“ an ist)",
+    "description": "Description of settings_refreshRateTitle. \"Hide Watched\" is subs_hideWatched."
+  },
+  "settings_millisecondsUnit": {
+    "message": "ms",
+    "description": "Unit after a field in milliseconds (abbreviation)."
+  },
+  "settings_groupInterface": {
+    "message": "Oberfläche",
+    "description": "Heading of the group of settings about the extension's buttons."
+  },
+  "settings_hideWatchedLabelTitle": {
+    "message": "Beschriftung „Gesehene ausblenden“ zeigen",
+    "description": "Setting: show the text subs_hideWatched next to its switch."
+  },
+  "settings_hideWatchedLabelDesc": {
+    "message": "Zeigt den Text neben dem Schalter zum Ausblenden",
+    "description": "Description of settings_hideWatchedLabelTitle."
+  },
+  "settings_markAllLabelTitle": {
+    "message": "Schaltfläche „Alle als gesehen markieren“ zeigen",
+    "description": "Setting: show the button subs_markAllWatched."
+  },
+  "settings_markAllLabelDesc": {
+    "message": "Zeigt die Schaltfläche, die alle Videos als gesehen markiert",
+    "description": "Description of settings_markAllLabelTitle."
+  },
+  "settings_stickRightTitle": {
+    "message": "Steuerelemente rechts anordnen",
+    "description": "Setting: put the extension's controls on the right of YouTube's header."
+  },
+  "settings_stickRightDesc": {
+    "message": "Platziert die Steuerelemente der Erweiterung rechts auf der Seite",
+    "description": "Description of settings_stickRightTitle."
+  },
+  "settings_hideMarkButtonTitle": {
+    "message": "Schaltfläche „Als gesehen markieren“ ausblenden",
+    "description": "Setting: don't put the mark-as-watched button on each video."
+  },
+  "settings_hideMarkButtonDesc": {
+    "message": "Blendet die Schaltfläche aus, mit der man einzelne Videos als gesehen oder nicht gesehen markiert",
+    "description": "Description of settings_hideMarkButtonTitle."
+  },
+  "settings_compactTitle": {
+    "message": "Kompaktes Schaltflächen-Layout",
+    "description": "Setting: a smaller mark-as-watched button next to the video's menu."
+  },
+  "settings_compactDesc": {
+    "message": "Setzt die Schaltfläche neben das Menü statt in eine Zeile unter den Videodetails",
+    "description": "Description of settings_compactTitle."
+  },
+  "settings_stopLoadingTitle": {
+    "message": "Schaltfläche „Ältere Videos nicht mehr laden“",
+    "description": "Setting: how the floating button subs_stopLoading looks, or Off."
+  },
+  "settings_stopLoadingDesc": {
+    "message": "Schwebende Schaltfläche im Abo-Feed, die YouTube daran hindert, ältere Videos zu laden. „Aus“ blendet sie aus, und der Feed lädt immer weiter",
+    "description": "Description of settings_stopLoadingTitle. \"Off\" is settings_stopLoadingStyleOff."
+  },
+  "settings_stopLoadingStyleText": {
+    "message": "Text",
+    "description": "Option of settings_stopLoadingTitle: the button shows text only."
+  },
+  "settings_stopLoadingStyleIconText": {
+    "message": "Symbol und Text",
+    "description": "Option of settings_stopLoadingTitle: the button shows an icon and text."
+  },
+  "settings_stopLoadingStyleIcon": {
+    "message": "Nur Symbol",
+    "description": "Option of settings_stopLoadingTitle: the button shows an icon only."
+  },
+  "settings_stopLoadingStyleOff": {
+    "message": "Aus",
+    "description": "Option of settings_stopLoadingTitle: no button."
+  },
+  "settings_cardOtherPages": {
+    "message": "Andere YouTube-Seiten",
+    "description": "Heading of the settings card about pages other than the subscriptions feed."
+  },
+  "settings_supportChannelTitle": {
+    "message": "Auf Kanalseiten aktivieren",
+    "description": "Setting: use the extension on channel pages."
+  },
+  "settings_supportChannelDesc": {
+    "message": "Zeigt die Steuerelemente auf den Videoseiten von Kanälen",
+    "description": "Description of settings_supportChannelTitle."
+  },
+  "settings_supportHomeTitle": {
+    "message": "Auf der Startseite aktivieren",
+    "description": "Setting: use the extension on YouTube's home page."
+  },
+  "settings_supportHomeDesc": {
+    "message": "Zeigt die Steuerelemente auf der YouTube-Startseite",
+    "description": "Description of settings_supportHomeTitle."
+  },
+  "settings_supportPlaylistTitle": {
+    "message": "Auf Playlist-Seiten aktivieren",
+    "description": "Setting: use the extension on playlist pages."
+  },
+  "settings_supportPlaylistDesc": {
+    "message": "Zeigt die Steuerelemente auf Playlist-Seiten",
+    "description": "Description of settings_supportPlaylistTitle."
+  },
+  "settings_cardGeneral": {
+    "message": "Allgemein",
+    "description": "Heading of the settings card with general settings."
+  },
+  "settings_autoStoreTitle": {
+    "message": "Videos automatisch als gesehen markieren",
+    "description": "Setting: mark a video as watched when you open it."
+  },
+  "settings_autoStoreDesc": {
+    "message": "Markiert Videos automatisch als gesehen, wenn du sie anklickst",
+    "description": "Description of settings_autoStoreTitle."
+  },
+  "settings_changelogAutoOpenTitle": {
+    "message": "Änderungen nach Updates zeigen",
+    "description": "Setting: open the changelog page after the extension updates."
+  },
+  "settings_changelogAutoOpenDesc": {
+    "message": "Öffnet die Seite mit den Änderungen automatisch, wenn die Erweiterung aktualisiert wurde",
+    "description": "Description of settings_changelogAutoOpenTitle."
+  },
+  "settings_viewChangelogTitle": {
+    "message": "Änderungen ansehen",
+    "description": "Action: open the changelog page."
+  },
+  "settings_viewChangelogDesc": {
+    "message": "Öffnet die Seite mit den Änderungen, um zu sehen, was neu ist",
+    "description": "Description of settings_viewChangelogTitle."
+  },
+  "settings_viewChangelogButton": {
+    "message": "Änderungen",
+    "description": "Button that opens the changelog page."
+  },
+  "settings_logLevelTitle": {
+    "message": "Protokollstufe",
+    "description": "Setting: how much the extension writes to the browser console."
+  },
+  "settings_logLevelDesc": {
+    "message": "Legt fest, wie viel in die Browserkonsole geschrieben wird",
+    "description": "Description of settings_logLevelTitle."
+  },
+  "settings_logLevelErrors": {
+    "message": "Nur Fehler",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_logLevelWarnings": {
+    "message": "Warnungen",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_logLevelInfo": {
+    "message": "Info",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_logLevelDebug": {
+    "message": "Debug (ausführlich)",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_saveButton": {
+    "message": "Einstellungen speichern",
+    "description": "Button that saves the settings."
+  },
+  "settings_toastSaved": {
+    "message": "Einstellungen gespeichert",
+    "description": "Notice after the settings were saved."
+  },
+  "settings_toastSyncFailed": {
+    "message": "Einstellungen konnten nicht synchronisiert werden",
+    "description": "Error notice when the settings couldn't be saved to sync storage."
+  },
+  "settings_cardSyncDiagnostics": {
+    "message": "Sync-Diagnose",
+    "description": "Heading of the settings card about syncing between devices."
+  },
+  "settings_syncStorageLabel": {
+    "message": "Sync-Speicher:",
+    "description": "Label of how much sync storage is used."
+  },
+  "settings_syncVideosLabel": {
+    "message": "Videos im Sync:",
+    "description": "Label of the number of watched videos in sync storage."
+  },
+  "settings_localVideosLabel": {
+    "message": "Videos lokal:",
+    "description": "Label of the number of watched videos stored on this device."
+  },
+  "settings_loading": {
+    "message": "Wird geladen …",
+    "description": "Shown in place of a value until it is loaded."
+  },
+  "settings_error": {
+    "message": "Fehler",
+    "description": "Shown in place of a value that couldn't be read."
+  },
+  "settings_syncUsage": {
+    "message": "$USED$ KB / 100 KB",
+    "description": "How much sync storage is used, out of the 100 KB browsers allow.",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "12.5"
+      }
+    }
+  },
+  "settings_testSyncTitle": {
+    "message": "Sync-Verbindung testen",
+    "description": "Action: check that sync storage works."
+  },
+  "settings_testSyncDesc": {
+    "message": "Schreibt und liest einen Testwert, um zu prüfen, ob der Sync-Speicher funktioniert",
+    "description": "Description of settings_testSyncTitle."
+  },
+  "settings_testSyncButton": {
+    "message": "Testen",
+    "description": "Button of settings_testSyncTitle."
+  },
+  "settings_testSyncRunning": {
+    "message": "Sync-Verbindung wird getestet …",
+    "description": "Status while the sync test runs."
+  },
+  "settings_testSyncWorking": {
+    "message": "Der Sync-Speicher funktioniert",
+    "description": "Result of the sync test."
+  },
+  "settings_testSyncMismatch": {
+    "message": "Gelesener und geschriebener Wert stimmen nicht überein – die Daten werden womöglich nicht richtig synchronisiert",
+    "description": "Result of the sync test when the value read back differs."
+  },
+  "settings_testSyncFailed": {
+    "message": "Sync-Test fehlgeschlagen: $ERROR$",
+    "description": "Result of the sync test when it failed. $ERROR$ is the browser's reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_forceSyncTitle": {
+    "message": "Neu synchronisieren",
+    "description": "Action: write every watched video to sync storage again."
+  },
+  "settings_forceSyncDesc": {
+    "message": "Überträgt die lokale Liste gesehener Videos in den Sync-Speicher",
+    "description": "Description of settings_forceSyncTitle."
+  },
+  "settings_forceSyncButton": {
+    "message": "Synchronisieren",
+    "description": "Button of settings_forceSyncTitle."
+  },
+  "settings_forceSyncRunning": {
+    "message": "Alle gesehenen Videos werden synchronisiert …",
+    "description": "Status while Force Sync runs."
+  },
+  "settings_forceSyncFailed": {
+    "message": "Neu synchronisieren fehlgeschlagen: $ERROR$",
+    "description": "Result of Force Sync when it failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_forcePullTitle": {
+    "message": "Aus Sync holen",
+    "description": "Action: replace this device's watched videos with sync storage."
+  },
+  "settings_forcePullDesc": {
+    "message": "Überschreibt die lokale Liste gesehener Videos mit dem Sync-Speicher. Nutze das, wenn der Verlauf dieses Geräts veraltet ist.",
+    "description": "Description of settings_forcePullTitle."
+  },
+  "settings_forcePullButton": {
+    "message": "Holen",
+    "description": "Button of settings_forcePullTitle."
+  },
+  "settings_forcePullRunning": {
+    "message": "Wird aus dem Sync-Speicher geholt …",
+    "description": "Status while Force Pull runs."
+  },
+  "settings_forcePullFailed": {
+    "message": "Aus Sync holen fehlgeschlagen: $ERROR$",
+    "description": "Result of Force Pull when it failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_clearOldestTitle": {
+    "message": "Älteste Videos löschen",
+    "description": "Action: delete the oldest watched videos to free sync storage."
+  },
+  "settings_clearOldestDesc": {
+    "message": "Entfernt die ältesten gesehenen Videos, um Sync-Speicher freizugeben",
+    "description": "Description of settings_clearOldestTitle."
+  },
+  "settings_clearOldestInputLabel": {
+    "message": "Anzahl der zu löschenden Videos",
+    "description": "Screen reader name of the number field of settings_clearOldestTitle."
+  },
+  "settings_clearOldestUnit": {
+    "message": "Videos",
+    "description": "Unit after the number field of settings_clearOldestTitle."
+  },
+  "settings_clearOldestButton": {
+    "message": "Älteste löschen",
+    "description": "Button of settings_clearOldestTitle."
+  },
+  "settings_clearOldestFailed": {
+    "message": "Videos konnten nicht gelöscht werden: $ERROR$",
+    "description": "Result of Clear Oldest when it failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_cardDataManagement": {
+    "message": "Datenverwaltung",
+    "description": "Heading of the settings card for exporting, importing and deleting watched videos."
+  },
+  "settings_exportTitle": {
+    "message": "Gesehene Videos exportieren",
+    "description": "Action: download the watched videos as a file."
+  },
+  "settings_exportDesc": {
+    "message": "Lädt eine Sicherung aller gesehenen Videos als JSON-Datei herunter",
+    "description": "Description of settings_exportTitle."
+  },
+  "settings_exportButton": {
+    "message": "Exportieren",
+    "description": "Button of settings_exportTitle."
+  },
+  "settings_importTitle": {
+    "message": "Gesehene Videos importieren",
+    "description": "Action: load watched videos from an exported file."
+  },
+  "settings_importDesc": {
+    "message": "Stellt gesehene Videos aus einer exportierten JSON-Datei wieder her",
+    "description": "Description of settings_importTitle."
+  },
+  "settings_importButton": {
+    "message": "Importieren",
+    "description": "Button of settings_importTitle."
+  },
+  "settings_toastSelectFile": {
+    "message": "Wähle zuerst eine Datei aus",
+    "description": "Error notice when Import is pressed without a file."
+  },
+  "settings_toastImportError": {
+    "message": "Die Importdatei konnte nicht gelesen werden",
+    "description": "Error notice when the import file isn't valid."
+  },
+  "settings_clearAllTitle": {
+    "message": "Alle gesehenen Videos löschen",
+    "description": "Action: delete all watched videos."
+  },
+  "settings_clearAllDesc": {
+    "message": "Löscht alle Daten zu gesehenen Videos endgültig. Das kann nicht rückgängig gemacht werden.",
+    "description": "Description of settings_clearAllTitle."
+  },
+  "settings_clearDataButton": {
+    "message": "Daten löschen",
+    "description": "Button that deletes watched video data (in the card and in the confirmation dialog)."
+  },
+  "settings_toastClearedBoth": {
+    "message": "Gesehene Videos lokal und im Sync gelöscht",
+    "description": "Notice after the watched videos were deleted on this device and in sync storage."
+  },
+  "settings_toastClearedPropagate": {
+    "message": "Alle gesehenen Videos gelöscht (auch auf synchronisierten Geräten)",
+    "description": "Notice after the watched videos were deleted everywhere, including other synced devices."
+  },
+  "settings_toastClearedLocal": {
+    "message": "Gesehene Videos lokal gelöscht",
+    "description": "Notice after the watched videos were deleted on this device only."
+  },
+  "settings_toastClearedSync": {
+    "message": "Gesehene Videos im Sync gelöscht",
+    "description": "Notice after the watched videos were deleted in sync storage only."
+  },
+  "settings_footerSuggestion": {
+    "message": "Hast du einen Vorschlag oder einen Fehler gefunden?",
+    "description": "Footer of the settings page, followed by the link settings_footerOpenIssue."
+  },
+  "settings_footerOpenIssue": {
+    "message": "Melde es auf GitHub",
+    "description": "Link to the project's issues on GitHub."
+  },
+  "settings_footerVersion": {
+    "message": "Version $VERSION$",
+    "description": "Footer of the settings page: the extension's version.",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.30.1"
+      }
+    }
+  },
+  "settings_modalTitle": {
+    "message": "Gesehene Videos löschen",
+    "description": "Title of the dialog that confirms deleting watched videos."
+  },
+  "settings_modalBody": {
+    "message": "Damit werden die Daten zu gesehenen Videos im unten gewählten Speicher endgültig gelöscht.",
+    "description": "Text of the confirmation dialog."
+  },
+  "settings_modalUndone": {
+    "message": "Das kann nicht rückgängig gemacht werden.",
+    "description": "Warning in bold in the confirmation dialog."
+  },
+  "settings_modalScopeBoth": {
+    "message": "Lokal und im Sync löschen",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalScopePropagate": {
+    "message": "Überall löschen, auch auf synchronisierten Geräten",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalScopeLocal": {
+    "message": "Nur lokal löschen",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalScopeSync": {
+    "message": "Nur im Sync löschen",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalCancel": {
+    "message": "Abbrechen",
+    "description": "Button that closes the confirmation dialog without deleting."
+  },
+  "changelog_pageTitle": {
+    "message": "Neuigkeiten - Better Subscriptions for YouTube",
+    "description": "Browser tab title of the changelog page."
+  },
+  "changelog_heading": {
+    "message": "Danke, dass du Better Subscriptions nutzt!",
+    "description": "Heading of the changelog page."
+  },
+  "changelog_subtitle": {
+    "message": "Sieh dir an, was sich in der Erweiterung geändert hat und was neu ist",
+    "description": "Subtitle of the changelog page."
+  },
+  "changelog_whatsNew": {
+    "message": "Neu in v$VERSION$",
+    "description": "Heading of the latest release's highlights.",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.30.1"
+      }
+    }
+  },
+  "changelog_latestBadge": {
+    "message": "AKTUELL",
+    "description": "Badge next to the latest release's heading."
+  },
+  "changelog_helpTitle": {
+    "message": "Möchtest du helfen?",
+    "description": "Heading of the card asking for help with the project."
+  },
+  "changelog_helpHobby": {
+    "message": "Diese Erweiterung entsteht komplett als Hobbyprojekt in meiner Freizeit. Wenn du mir helfen möchtest, reicht schon ein freundliches Wort.",
+    "description": "Paragraph of the help card, written by the author."
+  },
+  "changelog_helpSpread": {
+    "message": "Ich freue mich, wenn du die Erweiterung weiterempfiehlst, damit mehr Leute sie nutzen.",
+    "description": "Paragraph of the help card."
+  },
+  "changelog_helpContribute": {
+    "message": "Wenn du selbst mit anpacken möchtest, kannst du auf $GITHUB$ zum Quellcode beitragen. Auch ohne Programmierkenntnisse gibt es Dinge, bei denen ich mich über Hilfe sehr freue (z. B. eine schönere Oberfläche, Screenshots usw.). Sieh dir die $HELP_WANTED$ an.",
+    "description": "Paragraph of the help card. $GITHUB$ is a link reading GitHub; $HELP_WANTED$ is the link changelog_helpWantedLink.",
+    "placeholders": {
+      "github": {
+        "content": "$1",
+        "example": "GitHub"
+      },
+      "help_wanted": {
+        "content": "$2",
+        "example": "issues with the \"Help Wanted\" tag"
+      }
+    }
+  },
+  "changelog_helpWantedLink": {
+    "message": "Issues mit dem Label „Help Wanted“",
+    "description": "Link to the GitHub issues that ask for help, inside changelog_helpContribute. \"Help Wanted\" is the label's name on GitHub: keep it in English."
+  },
+  "changelog_fullTitle": {
+    "message": "Alle Änderungen",
+    "description": "Heading of the full list of releases (the release notes themselves are not translated)."
+  },
+  "changelog_footer": {
+    "message": "Schreib mir gern auf Twitter $TWITTER$ oder melde Probleme auf $GITHUB$",
+    "description": "Footer of the changelog page. $TWITTER$ is a link reading @Osa_Soft, $GITHUB$ a link reading GitHub.",
+    "placeholders": {
+      "twitter": {
+        "content": "$1",
+        "example": "@Osa_Soft"
+      },
+      "github": {
+        "content": "$2",
+        "example": "GitHub"
+      }
+    }
+  },
+  "exceptions_listFullCount_one": {
+    "message": "Die Ausnahmeliste ist voll ($COUNT$ Kanal). Entferne zuerst einen Kanal.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list holds the most channels it may. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullCount_other": {
+    "message": "Die Ausnahmeliste ist voll ($COUNT$ Kanäle). Entferne zuerst einen Kanal.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list holds the most channels it may. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullBytes_one": {
+    "message": "Die Ausnahmeliste ist voll (sie darf $COUNT$ Byte im Sync-Speicher belegen). Entferne zuerst einen Kanal.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list would take more sync storage than it may. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullBytes_other": {
+    "message": "Die Ausnahmeliste ist voll (sie darf $COUNT$ Byte im Sync-Speicher belegen). Entferne zuerst einen Kanal.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list would take more sync storage than it may. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningQuota_one": {
+    "message": "Achtung: $COUNT$ Video wurde wegen des Speicherlimits nicht synchronisiert. Dieses ältere Video gibt es nur auf diesem Gerät. Mit „Älteste Videos löschen“ schaffst du Platz.",
+    "description": "Sync diagnostics: sync storage is full, so the oldest watched videos are only stored on this device. 'Clear oldest videos' is settings_clearOldestTitle. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningQuota_other": {
+    "message": "Achtung: $COUNT$ Videos wurden wegen des Speicherlimits nicht synchronisiert. Diese älteren Videos gibt es nur auf diesem Gerät. Mit „Älteste Videos löschen“ schaffst du Platz.",
+    "description": "Sync diagnostics: sync storage is full, so the oldest watched videos are only stored on this device. 'Clear oldest videos' is settings_clearOldestTitle. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningNotSyncedYet_one": {
+    "message": "$COUNT$ Video auf diesem Gerät ist noch nicht im Sync-Speicher. Vielleicht hat dein Browser die Synchronisierung mit deinen anderen Geräten noch nicht abgeschlossen – warte ein paar Minuten oder starte sie von Hand (Firefox: Kontomenü > Jetzt synchronisieren). Nutze „Aus Sync holen“ erst, wenn die Zahlen übereinstimmen, da es den Verlauf dieses Geräts durch den Sync-Speicher ersetzt.",
+    "description": "Sync diagnostics: this device has more watched videos than sync storage, probably because syncing hasn't finished. 'Force Pull' is settings_forcePullButton; 'Sync Now' is Firefox's own menu item. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningNotSyncedYet_other": {
+    "message": "$COUNT$ Videos auf diesem Gerät sind noch nicht im Sync-Speicher. Vielleicht hat dein Browser die Synchronisierung mit deinen anderen Geräten noch nicht abgeschlossen – warte ein paar Minuten oder starte sie von Hand (Firefox: Kontomenü > Jetzt synchronisieren). Nutze „Aus Sync holen“ erst, wenn die Zahlen übereinstimmen, da es den Verlauf dieses Geräts durch den Sync-Speicher ersetzt.",
+    "description": "Sync diagnostics: this device has more watched videos than sync storage, probably because syncing hasn't finished. 'Force Pull' is settings_forcePullButton; 'Sync Now' is Firefox's own menu item. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsCount_one": {
+    "message": "$COUNT$ Titelmuster",
+    "description": "Shown next to settings_advancedFilters: how many title patterns are active. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsCount_other": {
+    "message": "$COUNT$ Titelmuster",
+    "description": "Shown next to settings_advancedFilters: how many title patterns are active. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsInvalid_one": {
+    "message": "$COUNT$ ungültig",
+    "description": "Shown next to settings_advancedFilters after settings_titlePatternsCount: how many lines are not valid patterns. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsInvalid_other": {
+    "message": "$COUNT$ ungültig",
+    "description": "Shown next to settings_advancedFilters after settings_titlePatternsCount: how many lines are not valid patterns. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forceSyncDone_one": {
+    "message": "$COUNT$ Video in den Cloud-Speicher synchronisiert",
+    "description": "Result of Force Sync. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forceSyncDone_other": {
+    "message": "$COUNT$ Videos in den Cloud-Speicher synchronisiert",
+    "description": "Result of Force Sync. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forcePullDone_one": {
+    "message": "$COUNT$ Video aus dem Sync-Speicher geholt",
+    "description": "Result of Force Pull. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forcePullDone_other": {
+    "message": "$COUNT$ Videos aus dem Sync-Speicher geholt",
+    "description": "Result of Force Pull. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestRunning_one": {
+    "message": "Das älteste Video wird gelöscht …",
+    "description": "Status while Clear Oldest runs. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestRunning_other": {
+    "message": "Die $COUNT$ ältesten Videos werden gelöscht …",
+    "description": "Status while Clear Oldest runs. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestDone_one": {
+    "message": "$COUNT$ ältestes Video gelöscht. Speicher freigegeben.",
+    "description": "Result of Clear Oldest. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestDone_other": {
+    "message": "$COUNT$ älteste Videos gelöscht. Speicher freigegeben.",
+    "description": "Result of Clear Oldest. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastExported_one": {
+    "message": "$COUNT$ Video exportiert",
+    "description": "Notice after an export. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastExported_other": {
+    "message": "$COUNT$ Videos exportiert",
+    "description": "Notice after an export. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImported_one": {
+    "message": "$COUNT$ Video importiert",
+    "description": "Notice after an import. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImported_other": {
+    "message": "$COUNT$ Videos importiert",
+    "description": "Notice after an import. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImportedPartly_one": {
+    "message": "$COUNT$ Video importiert ($SYNCED$ synchronisiert)",
+    "description": "Notice after an import when not all videos fit in sync storage. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "synced": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "settings_toastImportedPartly_other": {
+    "message": "$COUNT$ Videos importiert ($SYNCED$ synchronisiert)",
+    "description": "Notice after an import when not all videos fit in sync storage. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "synced": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  }
+}

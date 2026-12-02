@@ -87,3 +87,69 @@ function utf8ByteLength(text) {
 function syncItemBytes(key, value) {
     return utf8ByteLength(key) + utf8ByteLength(JSON.stringify(value));
 }
+
+// --- Interface text (#309) ---
+// Every text the extension shows comes from _locales/<language>/messages.json, in the browser's
+// language, falling back to English. Keys are string literals at every call, so the test that checks
+// them against messages.json can find them.
+
+// browser.i18n in Firefox, chrome.i18n in Chrome. Looked up on each call: this file runs before
+// common.js picks brwsr.
+function getI18nApi() {
+    if (typeof browser !== "undefined" && browser && browser.i18n) {
+        return browser.i18n;
+    }
+    if (typeof chrome !== "undefined" && chrome && chrome.i18n) {
+        return chrome.i18n;
+    }
+    return null;
+}
+
+// The message's text, with substitutions for its placeholders in order ($1, $2, … in messages.json).
+// A missing message comes back as its key, so it shows up rather than leaving an empty label.
+function msg(key, substitutions = []) {
+    let api = getI18nApi();
+    let text = api ? api.getMessage(key, substitutions.map(String)) : "";
+    return text || key;
+}
+
+// The language of the messages in use, from messages.json rather than the browser: a browser in a
+// language without a translation gets English text, and with it English plurals and number format.
+function uiLocale() {
+    let locale = msg("locale");
+    // without the i18n API (msg returns the key) Intl would fall back to the system's language
+    if (!locale || locale === "locale") {
+        return "en";
+    }
+    try {
+        return Intl.getCanonicalLocales(locale)[0] || "en";
+    } catch (e) {
+        return "en";
+    }
+}
+
+function formatNumber(number, options = {}) {
+    return new Intl.NumberFormat(uiLocale(), options).format(number);
+}
+
+// "a, b and c" in the language of the messages. English as it always read here, without the comma
+// before "and".
+function formatList(items) {
+    let locale = uiLocale();
+    return new Intl.ListFormat(locale === "en" ? "en-GB" : locale, {type: "conjunction"}).format(items);
+}
+
+// A message about a number of things: key + "_one", "_other" (or "_few", "_many", … where the
+// language has them) as the language's plural rules pick for the count, falling back to key +
+// "_other". The count, formatted for the language, is $1; further substitutions follow it.
+function msgCount(key, count, substitutions = []) {
+    let locale = uiLocale();
+    let api = getI18nApi();
+    let args = [formatNumber(count), ...substitutions].map(String);
+    let form = new Intl.PluralRules(locale).select(count);
+    let text = api ? api.getMessage(key + "_" + form, args) : "";
+    if (!text && api) {
+        text = api.getMessage(key + "_other", args);
+    }
+    return text || key;
+}
