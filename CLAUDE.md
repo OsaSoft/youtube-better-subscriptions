@@ -63,7 +63,8 @@ Scripts load sequentially on YouTube pages:
 8. `layoutCheck.js` - Warns when a YouTube layout change breaks the extension (#307)
 9. `subs.js` - Main subscription feed handler
 10. `vid.js` - Video watch page handlers
-11. `pageHandler.js` - Page routing and initialization
+11. `popupStatus.js` - Answers the toolbar popup (`pages/popup/`): hidden counts by reason, Hide watched switch
+12. `pageHandler.js` - Page routing and initialization
 
 ### Key Components
 

@@ -678,6 +678,10 @@ brwsr.storage.onChanged.addListener((changes, areaName) => {
     loadWatchedVideos();
 });
 
+// Messages from the toolbar popup (#308, pages/popup) to the content script (popupStatus.js)
+const POPUP_STATUS_ACTION = "ybs-popup-status";
+const POPUP_SET_HIDE_WATCHED_ACTION = "ybs-popup-set-hide-watched";
+
 function getCurrentPage() {
     let path = window.location.pathname;
     if (path != null) {

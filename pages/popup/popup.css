@@ -1,0 +1,161 @@
+/* Toolbar popup (#308): the settings page's cards, toggle and colours (common-pages.css,
+   settings.css), tightened to fit a small popup without scrolling */
+
+.popup {
+    width: 320px;
+    margin: 0;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.popup-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: 12px var(--spacing-md);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.popup-header__logo {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.popup-header__title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.popup-main {
+    padding: 12px 12px 0;
+}
+
+.popup-card {
+    margin-bottom: 12px;
+}
+
+.popup-card__header {
+    justify-content: space-between;
+    padding: 10px var(--spacing-md);
+}
+
+.popup-card__title {
+    font-size: var(--font-size-base);
+}
+
+/* total hidden, as a badge in the card's header */
+.popup-total {
+    min-width: 24px;
+    padding: 0 var(--spacing-sm);
+    border-radius: var(--radius-full);
+    background: var(--color-primary-strong);
+    color: #ffffff;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+}
+
+.popup-message {
+    margin: 0;
+    padding: 12px var(--spacing-md);
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+}
+
+.popup-counts {
+    list-style: none;
+    margin: 0;
+    padding: 6px var(--spacing-md);
+}
+
+.popup-counts__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    padding: 4px 0;
+}
+
+.popup-counts__label {
+    color: var(--color-text);
+    min-width: 0;
+}
+
+.popup-counts__count {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+}
+
+.popup-setting {
+    /* the settings page stacks the switch under its label below 600px wide; keep it beside */
+    flex-direction: row;
+    align-items: center;
+    padding: 10px var(--spacing-md);
+    border-top: 1px solid var(--color-divider);
+}
+
+.popup-setting .toggle {
+    align-self: center;
+}
+
+.popup-setting .setting-title {
+    margin-bottom: 0;
+}
+
+.popup-stats {
+    margin: 0;
+    padding: 6px var(--spacing-md);
+}
+
+.popup-stats__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    padding: 4px 0;
+}
+
+.popup-stats dt {
+    color: var(--color-text-secondary);
+}
+
+.popup-stats dd {
+    margin: 0;
+    font-weight: 500;
+    color: var(--color-text);
+    text-align: right;
+}
+
+.popup-stats dd.popup-stats__value--warning {
+    color: var(--color-warning-text);
+}
+
+.popup-footer {
+    padding: 0 12px 12px;
+}
+
+.popup-settings {
+    width: 100%;
+}
+
+/* keyboard focus, visible in both themes */
+.popup .toggle input:focus-visible + .toggle-slider,
+.popup .btn:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+}

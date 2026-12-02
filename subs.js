@@ -31,20 +31,25 @@ function isYouTubeWatched(item) {
 
 function hideWatchedChanged(event) {
     try {
+        // missing when the header had no place for it; the toolbar popup (#308) switches it too
         let toggle = document.getElementById(HIDE_WATCHED_TOGGLE);
         log("Hide Watched checkbox was changed. New value is: " + !hideWatched);
 
         if (hideWatched) {
             hideWatched = false;
-            toggle.classList.remove("subs-btn-hide-watched-checked");
-            toggle.classList.add("subs-btn-hide-watched-unchecked");
+            if (toggle) {
+                toggle.classList.remove("subs-btn-hide-watched-checked");
+                toggle.classList.add("subs-btn-hide-watched-unchecked");
+            }
             showWatched();
             // showWatched() shows every hidden card: hide again the ones the other filters hide
             removeWatchedAndAddButton();
         } else {
             hideWatched = true;
-            toggle.classList.remove("subs-btn-hide-watched-unchecked");
-            toggle.classList.add("subs-btn-hide-watched-checked");
+            if (toggle) {
+                toggle.classList.remove("subs-btn-hide-watched-unchecked");
+                toggle.classList.add("subs-btn-hide-watched-checked");
+            }
             removeWatchedAndAddButton();
         }
     } catch (e) {
