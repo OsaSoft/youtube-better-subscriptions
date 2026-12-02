@@ -256,3 +256,20 @@ describe('msg / msgCount / formatNumber / formatList (util.js)', () => {
         expect(formatList(['Premieren', 'Livestreams', 'Videos nur für Mitglieder'])).toBe('Premieren, Livestreams und Videos nur für Mitglieder');
     });
 });
+
+describe('extension pages', () => {
+    // Text the HTML shows itself must come from the messages: data-i18n (or the popup's data-text,
+    // filled from POPUP_STRINGS), or sit under an element in <body> with lang (the English release notes)
+    test.each(htmlFiles.map(file => path.relative(ROOT, file)))('%s has no text outside the messages', file => {
+        const doc = new DOMParser().parseFromString(fs.readFileSync(path.join(ROOT, file), 'utf8'), 'text/html');
+        const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+        const untranslated = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const text = node.textContent.trim();
+            if (text && !/^[\d.…]+$/.test(text) && !node.parentElement.closest('[data-i18n], [data-text], body [lang]')) {
+                untranslated.push(text);
+            }
+        }
+        expect(untranslated).toEqual([]);
+    });
+});

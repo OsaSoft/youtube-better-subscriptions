@@ -11,10 +11,6 @@ const popupApi = typeof browser !== "undefined" ? browser : chrome;
 
 let targetTabId = null;
 
-function formatPopupString(text, n) {
-    return text.replace("{n}", String(n));
-}
-
 function isYouTubeUrl(url) {
     return typeof url === "string" && /^https?:\/\/([a-z0-9-]+\.)*youtube\.com(\/|$)/i.test(url);
 }
@@ -26,7 +22,9 @@ function reasonLabel(reason, durationMinutes) {
         if (minutes == null) {
             return reason === "duration-shorter" ? POPUP_STRINGS.durationShorter : POPUP_STRINGS.durationLonger;
         }
-        return formatPopupString(label, minutes);
+        return reason === "duration-shorter"
+            ? msg("popup_reasonShorter", [formatNumber(minutes)])
+            : msg("popup_reasonLonger", [formatNumber(minutes)]);
     }
     return label;
 }
@@ -84,8 +82,9 @@ function buildPageView(status, isYouTube) {
 // The sync row's text from getSyncDiagnostics()
 function buildSyncText(diagnostics) {
     if (diagnostics.notSynced > 0) {
-        return formatPopupString(diagnostics.quotaFull ? POPUP_STRINGS.notSyncedQuota : POPUP_STRINGS.notSynced,
-                diagnostics.notSynced);
+        return diagnostics.quotaFull
+            ? msgCount("popup_notSyncedQuota", diagnostics.notSynced)
+            : msgCount("popup_notSynced", diagnostics.notSynced);
     }
     return POPUP_STRINGS.inSync;
 }
@@ -106,7 +105,7 @@ function renderPageView(view) {
         label.textContent = row.label;
         let count = document.createElement("span");
         count.className = "popup-counts__count";
-        count.textContent = row.count;
+        count.textContent = formatNumber(row.count);
         item.append(label, count);
         return item;
     }));
@@ -119,8 +118,8 @@ function renderPageView(view) {
     // a plain span's aria-label isn't read out: the label goes in as visually hidden text
     let totalLabel = document.createElement("span");
     totalLabel.className = "visually-hidden";
-    totalLabel.textContent = POPUP_STRINGS.totalLabel + ": ";
-    total.replaceChildren(totalLabel, String(view.total || ""));
+    totalLabel.textContent = msg("popup_totalLabelSpoken", [POPUP_STRINGS.totalLabel]) + " ";
+    total.replaceChildren(totalLabel, view.total ? formatNumber(view.total) : "");
 
     document.getElementById("popup-hide-watched-row").classList.toggle("hidden", !view.showSwitch);
     let toggle = document.getElementById("popup-hide-watched");
@@ -167,7 +166,7 @@ async function loadHistoryStatus() {
     let sync = document.getElementById("popup-sync");
     try {
         let diagnostics = await getSyncDiagnostics();
-        stored.textContent = diagnostics.watchedCount.toLocaleString();
+        stored.textContent = formatNumber(diagnostics.watchedCount);
         sync.textContent = buildSyncText(diagnostics);
         sync.classList.toggle("popup-stats__value--warning", diagnostics.notSynced > 0);
     } catch (e) {
@@ -188,6 +187,7 @@ async function hideWatchedToggled(event) {
 }
 
 function fillPopupTexts() {
+    document.documentElement.lang = uiLocale();
     document.title = POPUP_STRINGS.documentTitle;
     for (let elem of document.querySelectorAll("[data-text]")) {
         elem.textContent = POPUP_STRINGS[elem.dataset.text];

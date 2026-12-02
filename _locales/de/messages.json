@@ -99,9 +99,227 @@
     "message": "Schließen",
     "description": "Tooltip and accessible name of the button that closes the layout notice."
   },
+  "popup_documentTitle": {
+    "message": "Better Subscriptions for YouTube",
+    "description": "Toolbar popup: the page title (product name)."
+  },
+  "popup_title": {
+    "message": "Better Subscriptions",
+    "description": "Toolbar popup: heading (short product name)."
+  },
+  "popup_hiddenHeading": {
+    "message": "Auf dieser Seite ausgeblendet",
+    "description": "Toolbar popup: card heading when the tab is a page the extension filters."
+  },
+  "popup_pageHeading": {
+    "message": "Diese Seite",
+    "description": "Toolbar popup: card heading for any other tab."
+  },
+  "popup_totalLabel": {
+    "message": "Insgesamt ausgeblendet",
+    "description": "Toolbar popup: tooltip of the total count of hidden videos."
+  },
+  "popup_countsLabel": {
+    "message": "Ausgeblendete Videos nach Grund",
+    "description": "Toolbar popup: accessible name of the list of hidden-video counts."
+  },
+  "popup_reasonWatched": {
+    "message": "Gesehen",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonShorts": {
+    "message": "Shorts",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonPremiere": {
+    "message": "Premieren",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonLive": {
+    "message": "Livestreams",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonMembersOnly": {
+    "message": "Nur für Mitglieder",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonCollab": {
+    "message": "Collabs (nicht abonniert)",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonTitlePattern": {
+    "message": "Titelmuster",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_durationShorter": {
+    "message": "Zu kurz",
+    "description": "Toolbar popup: reason row when the minimum length isn't known."
+  },
+  "popup_durationLonger": {
+    "message": "Zu lang",
+    "description": "Toolbar popup: reason row when the maximum length isn't known."
+  },
+  "popup_nothingHidden": {
+    "message": "Auf dieser Seite ist gerade nichts ausgeblendet.",
+    "description": "Toolbar popup text."
+  },
+  "popup_notYouTube": {
+    "message": "Better Subscriptions funktioniert auf YouTube. Öffne YouTube in diesem Tab, um zu sehen, was ausgeblendet wird.",
+    "description": "Toolbar popup text."
+  },
+  "popup_reloadTab": {
+    "message": "Lade diesen YouTube-Tab neu, damit die Erweiterung ihn sieht.",
+    "description": "Toolbar popup text."
+  },
+  "popup_loading": {
+    "message": "Diese Seite lädt noch. Öffne das Pop-up gleich noch einmal.",
+    "description": "Toolbar popup text."
+  },
+  "popup_watchRecorded": {
+    "message": "Dieses Video ist als gesehen gespeichert. Auf Videoseiten wird nichts ausgeblendet.",
+    "description": "Toolbar popup text."
+  },
+  "popup_watchNotRecorded": {
+    "message": "Auf Videoseiten wird nichts ausgeblendet.",
+    "description": "Toolbar popup text."
+  },
+  "popup_shortRecorded": {
+    "message": "Dieser Short ist als gesehen gespeichert. Auf Shorts-Seiten wird nichts ausgeblendet.",
+    "description": "Toolbar popup text."
+  },
+  "popup_shortNotRecorded": {
+    "message": "Auf Shorts-Seiten wird nichts ausgeblendet.",
+    "description": "Toolbar popup text."
+  },
+  "popup_turnedOffHome": {
+    "message": "Das Ausblenden auf der Startseite ist in den Einstellungen ausgeschaltet.",
+    "description": "Toolbar popup text."
+  },
+  "popup_turnedOffChannel": {
+    "message": "Das Ausblenden auf Kanalseiten ist in den Einstellungen ausgeschaltet.",
+    "description": "Toolbar popup text."
+  },
+  "popup_turnedOffPlaylist": {
+    "message": "Das Ausblenden auf Playlist-Seiten ist in den Einstellungen ausgeschaltet.",
+    "description": "Toolbar popup text."
+  },
+  "popup_inactive": {
+    "message": "Hier wird nichts gefiltert. Better Subscriptions arbeitet im Abo-Feed und, wenn in den Einstellungen aktiviert, auf der Startseite, auf Kanal- und auf Playlist-Seiten.",
+    "description": "Toolbar popup text."
+  },
+  "popup_error": {
+    "message": "Diese Seite konnte nicht gelesen werden. Lade den Tab neu.",
+    "description": "Toolbar popup text."
+  },
+  "popup_hideWatched": {
+    "message": "Gesehene ausblenden",
+    "description": "Toolbar popup text."
+  },
+  "popup_hideWatchedDescription": {
+    "message": "Wie der Schalter auf der Seite",
+    "description": "Toolbar popup text."
+  },
+  "popup_historyHeading": {
+    "message": "Wiedergabeverlauf",
+    "description": "Toolbar popup text."
+  },
+  "popup_storedLabel": {
+    "message": "Gespeicherte gesehene Videos",
+    "description": "Toolbar popup text."
+  },
+  "popup_syncLabel": {
+    "message": "Sync",
+    "description": "Toolbar popup: row label for the sync status."
+  },
+  "popup_inSync": {
+    "message": "Synchronisiert",
+    "description": "Toolbar popup text."
+  },
+  "popup_unavailable": {
+    "message": "Nicht verfügbar",
+    "description": "Toolbar popup text."
+  },
+  "popup_openSettings": {
+    "message": "Einstellungen öffnen",
+    "description": "Toolbar popup text."
+  },
+  "popup_reasonShorter": {
+    "message": "Kürzer als $MINUTES$ Min.",
+    "description": "Toolbar popup: reason row for the minimum-length filter.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "popup_reasonLonger": {
+    "message": "Länger als $MINUTES$ Min.",
+    "description": "Toolbar popup: reason row for the maximum-length filter.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "popup_totalLabelSpoken": {
+    "message": "$LABEL$:",
+    "description": "Toolbar popup: read out by screen readers before the total count. $LABEL$ is popup_totalLabel.",
+    "placeholders": {
+      "label": {
+        "content": "$1",
+        "example": "Total hidden"
+      }
+    }
+  },
+  "popup_notSynced_one": {
+    "message": "$COUNT$ noch nicht synchronisiert",
+    "description": "Toolbar popup: sync status. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSynced_other": {
+    "message": "$COUNT$ noch nicht synchronisiert",
+    "description": "Toolbar popup: sync status. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSyncedQuota_one": {
+    "message": "$COUNT$ nicht synchronisiert: Speicher voll",
+    "description": "Toolbar popup: sync status when sync storage is full. Form for a count of one.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSyncedQuota_other": {
+    "message": "$COUNT$ nicht synchronisiert: Speicher voll",
+    "description": "Toolbar popup: sync status when sync storage is full. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
   "titlePatterns_matchesEveryTitle": {
     "message": "es passt auf jeden Titel",
     "description": "Why a line of the title patterns is skipped: it would hide every video. Shown as $REASON$ in settings_titlePatternsLineError."
+  },
+  "settings_heading": {
+    "message": "Better Subscriptions for YouTube",
+    "description": "Settings page heading: the product name, usually left as it is."
   },
   "settings_pageTitle": {
     "message": "Einstellungen - Better Subscriptions for YouTube",

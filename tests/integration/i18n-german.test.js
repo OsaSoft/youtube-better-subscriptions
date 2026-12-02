@@ -133,7 +133,7 @@ describe('settings page in German', () => {
 
         // nearly everything changed: what didn't is the same word in both languages
         const unchanged = [...english].filter(([elem, text]) => elem.textContent.trim() === text).map(([, text]) => text);
-        expect(unchanged.sort()).toEqual(['Info', 'Text', 'Version', 'ms']);
+        expect(unchanged.sort()).toEqual(['Better Subscriptions for YouTube', 'Info', 'Text', 'Version', 'ms']);
     });
 
     test('child elements keep their place in the translation', () => {
@@ -167,6 +167,7 @@ describe('settings page counts in German', () => {
             syncStorageGet: global.syncStorageGet,
             localStorageGet: global.localStorageGet,
             getSyncCountWarning: common.getSyncCountWarning,
+            getSyncDiagnostics: common.getSyncDiagnostics,
             SYNC_QUOTA_BYTES: readBinding(common, 'SYNC_QUOTA_BYTES'),
             VIDEO_WATCH_KEY: readBinding(common, 'VIDEO_WATCH_KEY'),
         });
@@ -177,6 +178,24 @@ describe('settings page counts in German', () => {
         expect(document.getElementById('sync-video-count').textContent).toBe('0');
         expect(document.getElementById('sync-storage-usage').textContent).toMatch(/^\d+,\d KB \/ 100 KB$/);
         expect(document.getElementById('sync-result').textContent).toMatch(/^1\.234 Videos auf diesem Gerät sind noch nicht im Sync-Speicher\./);
+    });
+});
+
+describe('toolbar popup in German', () => {
+    test('the reasons and the sync status, with German plurals and numbers', () => {
+        useGerman();
+        const vm = require('vm');
+        const context = { console, document, window, URLSearchParams, Promise, String, Number, Object, Boolean,
+            Intl, browser: global.browser, logError: jest.fn() };
+        vm.createContext(context);
+        for (const file of ['util.js', 'pages/popup/strings.js', 'pages/popup/popup.js']) {
+            vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), context, { filename: file });
+        }
+        expect(context.reasonLabel('watched')).toBe('Gesehen');
+        expect(context.reasonLabel('duration-shorter', { shorter: 10 })).toBe('Kürzer als 10 Min.');
+        expect(context.reasonLabel('duration-longer', {})).toBe('Zu lang');
+        expect(context.buildSyncText({ notSynced: 1234, quotaFull: false })).toBe('1.234 noch nicht synchronisiert');
+        expect(context.buildSyncText({ notSynced: 0 })).toBe('Synchronisiert');
     });
 });
 
