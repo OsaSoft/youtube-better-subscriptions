@@ -390,7 +390,7 @@ describe('settings page advanced filters (#70)', () => {
         brwsr._setSyncStore({});
         const tooLong = 'x'.repeat(MAX_TITLE_PATTERNS_BYTES);
         type(tooLong);
-        expect(error().textContent).toMatch(/^Too long to save: \d+ of 1024 bytes/);
+        expect(error().textContent).toMatch(/^Too long to save: [\d,]+ of 1,024 bytes/);
         expect(textarea().getAttribute('aria-invalid')).toBe('true');
 
         page.saveSettings();

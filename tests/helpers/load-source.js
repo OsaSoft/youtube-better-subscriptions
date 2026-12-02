@@ -76,6 +76,12 @@ function loadUtil() {
     global.isRendered = context.isRendered;
     global.utf8ByteLength = context.utf8ByteLength;
     global.syncItemBytes = context.syncItemBytes;
+    global.getI18nApi = context.getI18nApi;
+    global.msg = context.msg;
+    global.msgCount = context.msgCount;
+    global.uiLocale = context.uiLocale;
+    global.formatNumber = context.formatNumber;
+    global.formatList = context.formatList;
 
     return context;
 }

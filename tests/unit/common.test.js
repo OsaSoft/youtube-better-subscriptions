@@ -160,7 +160,7 @@ describe('common.js', () => {
             // Device whose sync storage copy is still stale (#271)
             const warning = commonContext.getSyncCountWarning(1200, 200, 4500);
 
-            expect(warning).toContain("1000 videos on this device are not in sync storage yet");
+            expect(warning).toContain("1,000 videos on this device are not in sync storage yet");
             expect(warning).toContain("Sync Now");
             expect(warning).not.toContain("quota");
         });
