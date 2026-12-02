@@ -84,9 +84,9 @@ function saveSettings() {
     brwsr.storage.sync.set({[SETTINGS_KEY]: values}, () => {
         if (brwsr.runtime.lastError) {
             logError("Warning: Failed to sync settings: " + brwsr.runtime.lastError.message);
-            showToast("Failed to sync settings", "error");
+            showToast(msg("settings_toastSyncFailed"), "error");
         } else {
-            showToast("Settings saved successfully", "success");
+            showToast(msg("settings_toastSaved"), "success");
         }
     });
     brwsr.storage.local.set({[SETTINGS_LOCAL_KEY]: values});
@@ -126,14 +126,14 @@ async function exportVideos() {
 
     const videoCount = Object.keys(watchedVideos).length;
     download("[Better Subs] video export " + new Date() + ".json", JSON.stringify(watchedVideos), "application/json");
-    showToast(`Exported ${videoCount} videos`, "success");
+    showToast(msgCount("settings_toastExported", videoCount), "success");
 }
 
 async function importVideos() {
     const file = document.getElementById("watched.import.file").files[0];
 
     if (!file) {
-        showToast("Please select a file first", "error");
+        showToast(msg("settings_toastSelectFile"), "error");
         return;
     }
 
@@ -161,16 +161,16 @@ async function importVideos() {
         const syncedVideos = await syncWatchedVideos();
 
         if (syncedVideos < parsedVideos) {
-            showToast(`Imported ${parsedVideos} videos (${syncedVideos} synced)`, "success");
+            showToast(msgCount("settings_toastImportedPartly", parsedVideos, [formatNumber(syncedVideos)]), "success");
         }
         else {
-            showToast(`Imported ${parsedVideos} videos successfully`, "success");
+            showToast(msgCount("settings_toastImported", parsedVideos), "success");
         }
 
         // Clear the file input
         document.getElementById("watched.import.file").value = "";
     } catch (e) {
-        showToast("Error parsing import file", "error");
+        showToast(msg("settings_toastImportError"), "error");
     }
 }
 
@@ -278,13 +278,13 @@ async function performClearVideos() {
         }
     }
 
-    const scopeLabels = {
-        both: "local and sync",
-        propagate: "all (propagated to synced devices)",
-        local: "local",
-        sync: "sync",
+    const clearedMessages = {
+        both: msg("settings_toastClearedBoth"),
+        propagate: msg("settings_toastClearedPropagate"),
+        local: msg("settings_toastClearedLocal"),
+        sync: msg("settings_toastClearedSync"),
     };
-    showToast("Cleared " + scopeLabels[scope] + " watched video data", "success");
+    showToast(clearedMessages[scope], "success");
 
     // Refresh diagnostics display
     await runSyncDiagnostics();
@@ -344,7 +344,7 @@ async function runSyncDiagnostics() {
         // Update UI
         const usagePercent = (syncBytes / SYNC_QUOTA_BYTES) * 100;
         const usageEl = document.getElementById("sync-storage-usage");
-        usageEl.textContent = (syncBytes / 1024).toFixed(1) + " KB / 100 KB";
+        usageEl.textContent = msg("settings_syncUsage", [formatNumber(syncBytes / 1024, {minimumFractionDigits: 1, maximumFractionDigits: 1})]);
 
         // Color-code usage based on quota usage
         if (usagePercent > 95) {
@@ -355,8 +355,8 @@ async function runSyncDiagnostics() {
             usageEl.style.color = "";  // Reset to default
         }
 
-        document.getElementById("sync-video-count").textContent = syncVideoCount;
-        document.getElementById("local-video-count").textContent = localVideoCount;
+        document.getElementById("sync-video-count").textContent = formatNumber(syncVideoCount);
+        document.getElementById("local-video-count").textContent = formatNumber(localVideoCount);
 
         // Show warning if videos not syncing
         const resultEl = document.getElementById("sync-result");
@@ -368,9 +368,9 @@ async function runSyncDiagnostics() {
             resultEl.className = "sync-result";
         }
     } catch (error) {
-        document.getElementById("sync-storage-usage").textContent = "Error";
-        document.getElementById("sync-video-count").textContent = "Error";
-        document.getElementById("local-video-count").textContent = "Error";
+        document.getElementById("sync-storage-usage").textContent = msg("settings_error");
+        document.getElementById("sync-video-count").textContent = msg("settings_error");
+        document.getElementById("local-video-count").textContent = msg("settings_error");
         logError({message: "Failed to run sync diagnostics", stack: error?.stack || ""});
     }
 }
@@ -380,7 +380,7 @@ async function testSyncConnectivity() {
     const testKey = "_sync_test_" + Date.now();
     const testValue = "test_" + Math.random();
 
-    resultEl.textContent = "Testing sync connectivity...";
+    resultEl.textContent = msg("settings_testSyncRunning");
     resultEl.className = "sync-result sync-result--info";
 
     try {
@@ -410,14 +410,14 @@ async function testSyncConnectivity() {
         });
 
         if (result[testKey] === testValue) {
-            resultEl.textContent = "Sync storage is working correctly";
+            resultEl.textContent = msg("settings_testSyncWorking");
             resultEl.className = "sync-result sync-result--success";
         } else {
-            resultEl.textContent = "Sync read/write mismatch - data may not be syncing properly";
+            resultEl.textContent = msg("settings_testSyncMismatch");
             resultEl.className = "sync-result sync-result--error";
         }
     } catch (error) {
-        resultEl.textContent = "Sync failed: " + error.message;
+        resultEl.textContent = msg("settings_testSyncFailed", [error.message]);
         resultEl.className = "sync-result sync-result--error";
     }
 }
@@ -425,20 +425,20 @@ async function testSyncConnectivity() {
 async function forceSyncAll() {
     const resultEl = document.getElementById("sync-result");
 
-    resultEl.textContent = "Syncing all watched videos...";
+    resultEl.textContent = msg("settings_forceSyncRunning");
     resultEl.className = "sync-result sync-result--info";
 
     try {
         await loadWatchedVideos();
         const syncedCount = await syncWatchedVideos();
 
-        resultEl.textContent = "Synced " + syncedCount + " videos to cloud storage";
+        resultEl.textContent = msgCount("settings_forceSyncDone", syncedCount);
         resultEl.className = "sync-result sync-result--success";
 
         // Refresh diagnostics display
         await runSyncDiagnostics();
     } catch (error) {
-        resultEl.textContent = "Force sync failed: " + error.message;
+        resultEl.textContent = msg("settings_forceSyncFailed", [error.message]);
         resultEl.className = "sync-result sync-result--error";
     }
 }
@@ -446,7 +446,7 @@ async function forceSyncAll() {
 async function forcePullFromSync() {
     const resultEl = document.getElementById("sync-result");
 
-    resultEl.textContent = "Pulling from sync storage...";
+    resultEl.textContent = msg("settings_forcePullRunning");
     resultEl.className = "sync-result sync-result--info";
 
     try {
@@ -473,12 +473,12 @@ async function forcePullFromSync() {
         await loadWatchedVideos();
 
         const pulledCount = Object.keys(watchedVideos).filter(isVideoKey).length;
-        resultEl.textContent = "Pulled " + pulledCount + " videos from sync storage";
+        resultEl.textContent = msgCount("settings_forcePullDone", pulledCount);
         resultEl.className = "sync-result sync-result--success";
 
         await runSyncDiagnostics();
     } catch (error) {
-        resultEl.textContent = "Force pull failed: " + error.message;
+        resultEl.textContent = msg("settings_forcePullFailed", [error.message]);
         resultEl.className = "sync-result sync-result--error";
     }
 }
@@ -488,20 +488,20 @@ async function clearOldestVideosHandler() {
     const count = parseInt(countInput.value, 10) || 500;
     const resultEl = document.getElementById("sync-result");
 
-    resultEl.textContent = "Clearing " + count + " oldest videos...";
+    resultEl.textContent = msgCount("settings_clearOldestRunning", count);
     resultEl.className = "sync-result sync-result--info";
 
     try {
         await loadWatchedVideos();
         const removed = await clearOldestVideos(count);
 
-        resultEl.textContent = "Cleared " + removed + " oldest videos. Quota freed up.";
+        resultEl.textContent = msgCount("settings_clearOldestDone", removed);
         resultEl.className = "sync-result sync-result--success";
 
         // Refresh diagnostics display
         await runSyncDiagnostics();
     } catch (error) {
-        resultEl.textContent = "Failed to clear videos: " + error.message;
+        resultEl.textContent = msg("settings_clearOldestFailed", [error.message]);
         resultEl.className = "sync-result sync-result--error";
     }
 }
@@ -575,8 +575,8 @@ function renderChannelExceptions(list) {
         const remove = document.createElement("button");
         remove.type = "button";
         remove.classList.add("btn", "btn-secondary", "channel-exceptions__remove");
-        remove.textContent = "Remove";
-        remove.setAttribute("aria-label", "Remove " + describeChannel(channel));
+        remove.textContent = msg("settings_exceptionsRemove");
+        remove.setAttribute("aria-label", msg("settings_exceptionsRemoveLabel", [describeChannel(channel)]));
         remove.addEventListener("click", () => removeChannelExceptionClicked(channel));
 
         item.appendChild(name);
@@ -592,7 +592,7 @@ async function addChannelExceptionFromInput(event) {
     const input = document.getElementById("channel-exceptions-input");
     const channel = parseChannelInput(input.value);
     if (!channel) {
-        showChannelExceptionError("Enter a channel as @handle, youtube.com/@handle or youtube.com/channel/UC…");
+        showChannelExceptionError(msg("settings_exceptionsInvalidInput"));
         return;
     }
 
@@ -610,17 +610,19 @@ async function addChannelExceptionFromInput(event) {
 
     input.value = "";
     showChannelExceptionError(null);
-    showToast(added ? "Added " + describeChannel(channel) + " to channel exceptions" : describeChannel(channel) + " is already on the list", "success");
+    showToast(added
+        ? msg("settings_toastExceptionAdded", [describeChannel(channel)])
+        : msg("settings_toastExceptionAlreadyListed", [describeChannel(channel)]), "success");
 }
 
 async function removeChannelExceptionClicked(channel) {
     try {
         const list = await updateChannelExceptions(current => removeChannelException(current, channel));
         renderChannelExceptions(list);
-        showToast("Removed " + describeChannel(channel) + " from channel exceptions", "success");
+        showToast(msg("settings_toastExceptionRemoved", [describeChannel(channel)]), "success");
     } catch (e) {
         logError(e);
-        showToast("Failed to remove " + describeChannel(channel) + ": " + e.message, "error");
+        showToast(msg("settings_toastExceptionRemoveFailed", [describeChannel(channel), e.message]), "error");
     }
 }
 
@@ -638,10 +640,6 @@ function initTitlePatterns() {
     updateTitlePatternsStatus();
 }
 
-function pluralize(count, singular, plural) {
-    return count + " " + (count === 1 ? singular : plural);
-}
-
 // The summary's status and the inline errors, for what's in the text area now
 function updateTitlePatternsStatus() {
     const textarea = document.getElementById("settings.hide.title.patterns");
@@ -657,17 +655,17 @@ function updateTitlePatternsStatus() {
 
     const parts = [];
     if (patterns.length > 0) {
-        parts.push(pluralize(patterns.length, "title pattern", "title patterns"));
+        parts.push(msgCount("settings_titlePatternsCount", patterns.length));
     }
     if (errors.length > 0) {
-        parts.push(errors.length + " invalid");
+        parts.push(msgCount("settings_titlePatternsInvalid", errors.length));
     }
     status.textContent = parts.join(" · ");
     status.classList.toggle("hidden", parts.length === 0);
 
-    const messages = errors.map(e => "Line " + e.line + " is not a valid pattern and is skipped (" + e.message + ")");
+    const messages = errors.map(e => msg("settings_titlePatternsLineError", [formatNumber(e.line), e.message]));
     if (tooLong) {
-        messages.unshift("Too long to save: " + bytes + " of " + MAX_TITLE_PATTERNS_BYTES + " bytes. Remove some patterns.");
+        messages.unshift(msg("settings_titlePatternsTooLong", [formatNumber(bytes), formatNumber(MAX_TITLE_PATTERNS_BYTES)]));
     }
     error.textContent = messages.join("\n");
     error.classList.toggle("hidden", messages.length === 0);
@@ -688,6 +686,6 @@ function checkTitlePatternsFit() {
     updateTitlePatternsStatus();
     document.getElementById("advanced-filters").open = true;
     textarea.focus();
-    showToast("Title patterns are too long to save", "error");
+    showToast(msg("settings_toastTitlePatternsTooLong"), "error");
     return false;
 }

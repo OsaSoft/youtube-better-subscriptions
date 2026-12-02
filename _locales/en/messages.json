@@ -111,10 +111,6 @@
     "message": "Subscriptions Feed",
     "description": "Heading of the settings card for the subscriptions feed."
   },
-  "settings_groupAntiEnshittification": {
-    "message": "Anti-Enshittification",
-    "description": "Heading of the group of settings that remove things YouTube pushes into the feed (Most Relevant, Shorts)."
-  },
   "settings_hideMostRelevantTitle": {
     "message": "Hide Most Relevant section",
     "description": "Setting: hide YouTube's \"Most relevant\" shelf. Use the name YouTube gives that shelf in your language."

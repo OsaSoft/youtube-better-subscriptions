@@ -118,6 +118,8 @@
 .setting-info {
     flex: 1;
     min-width: 0;
+    /* a word longer than the row (translations, #309) wraps rather than overflowing */
+    overflow-wrap: break-word;
 }
 
 .setting-title {
@@ -327,6 +329,7 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    overflow-wrap: break-word;
 }
 
 .data-action__title {
