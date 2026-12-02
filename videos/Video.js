@@ -262,15 +262,6 @@ class Video {
         return Boolean(hideWatched && this.isStored && !this.isMix);
     }
 
-    // The filters a channel on the exception list skips: premieres, live streams and members-only
-    hidesByChannelFilters() {
-        return Boolean(
-                (hidePremieres && this.isPremiere) ||
-                (hideLives && this.isLivestream) ||
-                (hideMembersOnly && this.isMembersOnly)
-        );
-    }
-
     // With exceptions set, a card whose channel isn't known yet counts as exempt for now: it stays
     // visible and the next scan checks it again, while a hidden card wouldn't be scanned again
     isFromExemptChannel() {
@@ -287,19 +278,27 @@ class Video {
     // streams, premieres and cards whose badge hasn't loaded yet are never hidden by it. A video
     // of exactly the limit stays visible.
     hidesByDuration() {
+        return this.durationHideReason() !== null;
+    }
+
+    // Which duration filter hides the card: "duration-shorter", "duration-longer" or null
+    durationHideReason() {
         if (this.isShort || this.isLivestream || this.isPremiere) {
-            return false;
+            return null;
         }
         let seconds = parseDurationSeconds(this.videoDuration);
         if (seconds === null) {
-            return false;
+            return null;
         }
         let shorterMinutes = durationFilterMinutes("settings.hide.duration.shorter", "settings.hide.duration.shorter.minutes");
+        if (shorterMinutes !== null && seconds < shorterMinutes * 60) {
+            return "duration-shorter";
+        }
         let longerMinutes = durationFilterMinutes("settings.hide.duration.longer", "settings.hide.duration.longer.minutes");
-        return Boolean(
-                (shorterMinutes !== null && seconds < shorterMinutes * 60) ||
-                (longerMinutes !== null && seconds > longerMinutes * 60)
-        );
+        if (longerMinutes !== null && seconds > longerMinutes * 60) {
+            return "duration-longer";
+        }
+        return null;
     }
 
     // "Hide videos by title" (#70): the title matches one of the patterns (one per line, regular
@@ -313,20 +312,61 @@ class Video {
         return matchesTitlePattern(getVideoTitle(this.containingDiv), text);
     }
 
+    // Which rule hides the card, the first that matches, or null when none does (#308: the toolbar
+    // popup counts hidden cards by it): "watched", "shorts", "duration-shorter", "duration-longer",
+    // "title-pattern", "collab", "premiere", "live" or "members-only". The exception never
+    // overrides "Hide watched", Hide Shorts, the duration and title filters or the collab filter.
+    hideReason() {
+        if (this.hidesAsWatched()) {
+            return "watched";
+        }
+        if (hideShorts && this.isShort) {
+            return "shorts";
+        }
+        let durationReason = this.durationHideReason();
+        if (durationReason !== null) {
+            return durationReason;
+        }
+        if (this.hidesByTitle()) {
+            return "title-pattern";
+        }
+        if (hideCollabsUnsubscribed && this.isCollaboration && isSubscriptionsPage() && !isSubscribedToChannel(getPosterChannelId(this))) {
+            return "collab";
+        }
+        let channelReason = this.channelFilterReason();
+        if (channelReason !== null && !this.isFromExemptChannel()) {
+            return channelReason;
+        }
+        return null;
+    }
+
+    // Which of the filters a channel on the exception list skips (premieres, live streams,
+    // members-only) matches the card, or null
+    channelFilterReason() {
+        if (hidePremieres && this.isPremiere) {
+            return "premiere";
+        }
+        if (hideLives && this.isLivestream) {
+            return "live";
+        }
+        if (hideMembersOnly && this.isMembersOnly) {
+            return "members-only";
+        }
+        return null;
+    }
+
     shouldHide() {
-        // the exception never overrides "Hide watched", Hide Shorts, the duration and title filters
-        // or the collab filter
-        return Boolean(
-                this.hidesAsWatched() ||
-                (hideShorts && this.isShort) ||
-                this.hidesByDuration() ||
-                this.hidesByTitle() ||
-                (hideCollabsUnsubscribed && this.isCollaboration && isSubscriptionsPage() && !isSubscribedToChannel(getPosterChannelId(this))) ||
-                (this.hidesByChannelFilters() && !this.isFromExemptChannel())
-        );
+        return this.hideReason() !== null;
     }
 
     hide() {
+        // for the popup's counts (#308); every caller hides on a rule hideReason() checks
+        let reason = this.hideReason();
+        if (reason !== null) {
+            this.containingDiv.dataset.ybsHiddenReason = reason;
+        } else {
+            delete this.containingDiv.dataset.ybsHiddenReason;
+        }
         hidden.push(this.containingDiv);
         this.containingDiv.style.display = 'none';
         this.containingDiv.classList.add(HIDDEN_CLASS);
