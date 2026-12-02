@@ -87,6 +87,18 @@
     "message": "Better Subscriptions: Einstellungen synchronisiert und übernommen.",
     "description": "Short notice on YouTube after the settings changed on another device or tab."
   },
+  "layout_warningMessage": {
+    "message": "YouTube hat sein Layout geändert; Better Subscriptions funktioniert womöglich nicht.",
+    "description": "Notice shown on the subscriptions feed when YouTube shows videos the extension can't recognise."
+  },
+  "layout_warningReport": {
+    "message": "Problem melden",
+    "description": "Link in the layout notice that opens a pre-filled GitHub issue (the issue itself stays in English)."
+  },
+  "layout_warningDismiss": {
+    "message": "Schließen",
+    "description": "Tooltip and accessible name of the button that closes the layout notice."
+  },
   "titlePatterns_matchesEveryTitle": {
     "message": "es passt auf jeden Titel",
     "description": "Why a line of the title patterns is skipped: it would hide every video. Shown as $REASON$ in settings_titlePatternsLineError."
@@ -490,6 +502,14 @@
   "settings_changelogAutoOpenDesc": {
     "message": "Öffnet die Seite mit den Änderungen automatisch, wenn die Erweiterung aktualisiert wurde",
     "description": "Description of settings_changelogAutoOpenTitle."
+  },
+  "settings_warnLayoutBreakTitle": {
+    "message": "Warnen, wenn YouTubes Layout die Erweiterung lahmlegt",
+    "description": "Setting: show a notice when YouTube's layout changes and the extension stops recognising the feed."
+  },
+  "settings_warnLayoutBreakDesc": {
+    "message": "Zeigt im Abo-Feed einen Hinweis mit einem Link zum Melden, wenn YouTube Videos zeigt, die die Erweiterung nicht erkennt",
+    "description": "Description of settings_warnLayoutBreakTitle."
   },
   "settings_viewChangelogTitle": {
     "message": "Änderungen ansehen",

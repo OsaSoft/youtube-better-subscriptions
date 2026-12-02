@@ -5,11 +5,11 @@
 // recognises. YouTube showing videos while the extension recognises none for a while is a break:
 // tell the user once per extension version per day, with a link to report it.
 
-// Every string the user sees, in one place (for #309, translations)
+// Every string the user sees, in one place: the banner's in the browser's language (#309)
 const LAYOUT_WARNING_STRINGS = Object.freeze({
-    message: "YouTube changed its layout; Better Subscriptions may not work right now.",
-    report: "Report the problem",
-    dismiss: "Dismiss",
+    message: msg("layout_warningMessage"),
+    report: msg("layout_warningReport"),
+    dismiss: msg("layout_warningDismiss"),
     // The issue's title and body stay in English whatever the UI language: the maintainer reads them
     issueTitle: "Layout change: the extension doesn't recognise the subscriptions feed",
     issueIntro: "Better Subscriptions showed its \"YouTube changed its layout\" warning.",

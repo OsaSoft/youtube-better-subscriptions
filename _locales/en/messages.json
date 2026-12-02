@@ -95,6 +95,18 @@
     "message": "Better Subscriptions: Settings synced and applied.",
     "description": "Short notice on YouTube after the settings changed on another device or tab."
   },
+  "layout_warningMessage": {
+    "message": "YouTube changed its layout; Better Subscriptions may not work right now.",
+    "description": "Notice shown on the subscriptions feed when YouTube shows videos the extension can't recognise."
+  },
+  "layout_warningReport": {
+    "message": "Report the problem",
+    "description": "Link in the layout notice that opens a pre-filled GitHub issue (the issue itself stays in English)."
+  },
+  "layout_warningDismiss": {
+    "message": "Dismiss",
+    "description": "Tooltip and accessible name of the button that closes the layout notice."
+  },
   "titlePatterns_matchesEveryTitle": {
     "message": "it matches every title",
     "description": "Why a line of the title patterns is skipped: it would hide every video. Shown as $REASON$ in settings_titlePatternsLineError."
@@ -498,6 +510,14 @@
   "settings_changelogAutoOpenDesc": {
     "message": "Automatically open the changelog page when the extension is updated",
     "description": "Description of settings_changelogAutoOpenTitle."
+  },
+  "settings_warnLayoutBreakTitle": {
+    "message": "Warn when YouTube's layout breaks the extension",
+    "description": "Setting: show a notice when YouTube's layout changes and the extension stops recognising the feed."
+  },
+  "settings_warnLayoutBreakDesc": {
+    "message": "Show a notice on the subscriptions feed when YouTube shows videos the extension can't recognise, with a link to report it",
+    "description": "Description of settings_warnLayoutBreakTitle."
   },
   "settings_viewChangelogTitle": {
     "message": "View changelog",

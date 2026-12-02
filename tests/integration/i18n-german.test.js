@@ -5,7 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { loadSource, readBinding, loadUtil, loadCommon, loadQueries, loadSubscriptionsVideo, loadSubsUI } = require('../helpers/load-source');
+const { loadSource, readBinding, loadUtil, loadCommon, loadQueries, loadSubscriptionsVideo, loadSubsUI, loadLayoutCheck } = require('../helpers/load-source');
 const { createI18nMock } = require('../mocks/browser-api');
 
 const ROOT = path.join(__dirname, '../..');
@@ -85,6 +85,16 @@ describe('controls on YouTube in German', () => {
             delete global.fetch;
             document.getElementById(PREFIX + 'watched-badge-style')?.remove();
         }
+    });
+
+    test('the layout warning is German, the issue it reports stays English', () => {
+        loadLayoutCheck();
+        expect(LAYOUT_WARNING_STRINGS.message).toBe('YouTube hat sein Layout geändert; Better Subscriptions funktioniert womöglich nicht.');
+        expect(LAYOUT_WARNING_STRINGS.report).toBe('Problem melden');
+        expect(LAYOUT_WARNING_STRINGS.dismiss).toBe('Schließen');
+        const url = new URL(buildLayoutIssueUrl({youtubeVideos: 20, cards: 0, videoIds: 0}, '1.0.0', 'Chrome 140'));
+        expect(url.searchParams.get('title')).toMatch(/^Layout change: /);
+        expect(url.searchParams.get('body')).toContain('Extension version: 1.0.0');
     });
 
     test('the channel switch: its label and the list in its tooltip', () => {
