@@ -98,6 +98,42 @@ describe('common.js', () => {
         });
     });
 
+    describe('getSyncDiagnostics', () => {
+        test('counts videos in sync and on this device, and what is not synced', async () => {
+            browser._setSyncStore({
+                vw_meta: { version: 2 },
+                vw_0: ['waaaaaaaaaaa:1', 'nbbbbbbbbbbb:2'],
+                vw_1: ['wccccccccccc:3'],
+                settings: {},
+            });
+            browser._setLocalStore({
+                waaaaaaaaaaa: 1, nbbbbbbbbbbb: 2, wccccccccccc: 3, wddddddddddd: 4, weeeeeeeeeee: 5,
+                settings_cache: {},
+            });
+
+            const result = await commonContext.getSyncDiagnostics();
+
+            expect(result.syncVideoCount).toBe(3);
+            expect(result.localVideoCount).toBe(5);
+            expect(result.watchedCount).toBe(4);
+            expect(result.notSynced).toBe(2);
+            expect(result.quotaFull).toBe(false);
+            expect(result.warning).toContain('2 videos on this device are not in sync storage yet');
+            expect(result.syncBytes).toBeGreaterThan(0);
+        });
+
+        test('reports everything in sync and a full quota', async () => {
+            browser._setSyncStore({ vw_0: ['waaaaaaaaaaa:1'], pad: 'x'.repeat(100000) });
+            browser._setLocalStore({ waaaaaaaaaaa: 1 });
+
+            const result = await commonContext.getSyncDiagnostics();
+
+            expect(result.notSynced).toBe(0);
+            expect(result.quotaFull).toBe(true);
+            expect(result.warning).toBeNull();
+        });
+    });
+
     describe('getSyncCountWarning', () => {
         test('returns null when sync has all local videos', () => {
             expect(commonContext.getSyncCountWarning(1200, 1200, 26000)).toBeNull();
