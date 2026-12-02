@@ -515,3 +515,104 @@ html[dark] #osasoft-better-subscriptions_channel-exception-toggle:focus-visible 
 html[dark] .subs-channel-exception-message {
   color: #ff6e6e;
 }
+
+/* Layout break warning (#307): a toast at the bottom left, like YouTube's own notifications (dark
+   in the light theme, light in the dark theme), clear of the stop-loading button at the bottom right */
+.subs-layout-warning {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  /* above the feed, below YouTube's masthead, popups and dialogs */
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: min(800px, calc(100vw - 48px));
+  padding: 10px 8px 10px 16px;
+  border-radius: 12px;
+  font-family: "Roboto", "Arial", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  background-color: #0f0f0f;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+html[dark] .subs-layout-warning {
+  background-color: #f1f1f1;
+  color: #0f0f0f;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.subs-layout-warning__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #ffb300;
+}
+
+html[dark] .subs-layout-warning__icon {
+  color: #b26a00;
+}
+
+.subs-layout-warning__text {
+  flex: 1 1 auto;
+}
+
+.subs-layout-warning__link {
+  flex: none;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-weight: 500;
+  color: #3ea6ff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+html[dark] .subs-layout-warning__link {
+  color: #065fd4;
+}
+
+.subs-layout-warning__link:hover {
+  text-decoration: underline;
+}
+
+.subs-layout-warning__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.subs-layout-warning__close:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+html[dark] .subs-layout-warning__close:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.subs-layout-warning__close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.subs-layout-warning__link:focus-visible,
+.subs-layout-warning__close:focus-visible {
+  outline: 2px solid #3ea6ff;
+  outline-offset: 2px;
+}
+
+html[dark] .subs-layout-warning__link:focus-visible,
+html[dark] .subs-layout-warning__close:focus-visible {
+  outline-color: #065fd4;
+}

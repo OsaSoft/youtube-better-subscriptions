@@ -60,9 +60,10 @@ Scripts load sequentially on YouTube pages:
 5. `videos/Video.js` - Base Video class
 6. `videos/SubscriptionsVideo.js` - Subscription feed video class
 7. `subs-ui.js` - UI building (buttons, overlays)
-8. `subs.js` - Main subscription feed handler
-9. `vid.js` - Video watch page handlers
-10. `pageHandler.js` - Page routing and initialization
+8. `layoutCheck.js` - Warns when a YouTube layout change breaks the extension (#307)
+9. `subs.js` - Main subscription feed handler
+10. `vid.js` - Video watch page handlers
+11. `pageHandler.js` - Page routing and initialization
 
 ### Key Components
 

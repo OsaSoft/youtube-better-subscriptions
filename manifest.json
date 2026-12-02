@@ -51,6 +51,7 @@
         "videos/Video.js",
         "videos/SubscriptionsVideo.js",
         "subs-ui.js",
+        "layoutCheck.js",
         "subs.js",
         "vid.js",
         "pageHandler.js"

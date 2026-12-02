@@ -232,6 +232,11 @@ async function initSubs() {
 
     removeWatchedAndAddButton();
 
+    // warn if YouTube shows videos the extension doesn't recognise (#307); subscriptions feed only
+    if (isSubscriptionsPage()) {
+        startLayoutCheck();
+    }
+
     log("Initializing subs page... DONE");
 }
 
@@ -272,6 +277,8 @@ function stopSubs() {
     log("Stopping subs page behaviour");
     subsRun++;
 
+    stopLayoutCheck();
+    removeLayoutWarning();
     removeUI();
     window.clearInterval(intervalId);
     if (feedObserver) {
