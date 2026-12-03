@@ -172,6 +172,161 @@ ytd-grid-video-renderer.style-scope.ytd-grid-renderer:hover .subs-btn-mark-watch
   cursor: pointer;
 }
 
+.subs-grid-menu-mark-all:focus-visible {
+  opacity: 1;
+  outline: 2px solid #065fd4;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+html[dark] .subs-grid-menu-mark-all:focus-visible {
+  outline-color: #3ea6ff;
+}
+
+/* Notice after "Mark all as watched" with its Undo (#306), coloured like YouTube's own toasts: dark on
+   the light theme and light on the dark theme, the action in blue. A popover under the button
+   (--anchored, placed by subs-ui.js), or a toast at the bottom left when the button isn't there. */
+.subs-mark-all-notice {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  /* above the guide sidebar (tp-yt-app-drawer#guide, z-index 2021), which it overlaps at this
+     spot and would otherwise take its clicks, and below YouTube's popups and dialogs */
+  z-index: 2030;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 48px);
+  min-height: 48px;
+  padding: 6px 4px 6px 16px;
+  border-radius: 8px;
+  font-family: "Roboto", "Arial", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  background-color: #0f0f0f;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.subs-mark-all-notice--anchored {
+  bottom: auto;
+}
+
+/* for screen readers only */
+.subs-mark-all-notice__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* the caret pointing up at the button */
+.subs-mark-all-notice--anchored::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: var(--subs-notice-caret, 50%);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background-color: inherit;
+}
+
+.subs-mark-all-notice__text {
+  flex: 1 1 auto;
+  padding: 4px 0;
+}
+
+.subs-mark-all-notice__undo {
+  flex: none;
+  /* room for its focus ring next to the text */
+  margin-left: 4px;
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 18px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 36px;
+  cursor: pointer;
+  background-color: transparent;
+  color: #3ea6ff;
+}
+
+.subs-mark-all-notice__undo:hover {
+  background-color: rgba(62, 166, 255, 0.15);
+}
+
+.subs-mark-all-notice__close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  font-family: inherit;
+  font-size: 22px;
+  line-height: 36px;
+  cursor: pointer;
+  background-color: transparent;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.subs-mark-all-notice__close:hover {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.subs-mark-all-notice__close:focus-visible {
+  opacity: 1;
+  outline: 2px solid #3ea6ff;
+  outline-offset: 0;
+}
+
+html[dark] .subs-mark-all-notice--anchored::before {
+  /* the popover's 1px edge, on the two sides of the caret that show */
+  box-shadow: -1px -1px 0 0 rgba(255, 255, 255, 0.2);
+}
+
+html[dark] .subs-mark-all-notice__close:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+html[dark] .subs-mark-all-notice__close:focus-visible {
+  outline-color: #065fd4;
+}
+
+.subs-mark-all-notice__undo:focus-visible {
+  outline: 2px solid #3ea6ff;
+  outline-offset: 0;
+}
+
+html[dark] .subs-mark-all-notice {
+  background-color: #f1f1f1;
+  color: #0f0f0f;
+  /* a light popover on a dark page needs a visible edge */
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+html[dark] .subs-mark-all-notice__undo {
+  color: #065fd4;
+}
+
+html[dark] .subs-mark-all-notice__undo:hover {
+  background-color: rgba(6, 95, 212, 0.1);
+}
+
+html[dark] .subs-mark-all-notice__undo:focus-visible {
+  outline-color: #065fd4;
+}
+
 #osasoft-better-subscriptions_subs-grid {
   vertical-align: -3px;
 }

@@ -13,6 +13,11 @@ const HIDDEN_CLASS = PREFIX + "hidden";
 const COLLAPSE_CLASS = PREFIX + "collapse-section";
 const EMPTY_SHELF_HIDDEN_CLASS = PREFIX + "empty-shelf-hidden";
 
+const MARK_ALL_NOTICE = PREFIX + "mark-all-notice";
+const MARK_ALL_UNDO_BTN = PREFIX + "mark-all-undo";
+// how long the notice stays up, unless hovered or focused
+const MARK_ALL_NOTICE_MS = 10000;
+
 const STOP_LOADING_BTN = PREFIX + "stop-loading-older";
 // set on <html> while loading is stopped; a rule in subs.css hides YouTube's continuation element under it
 const STOP_LOADING_ATTR = PREFIX + "stop-loading";
@@ -24,6 +29,13 @@ const STOP_LOADING_LABEL = "Stop loading older videos";
 const RESUME_LOADING_LABEL = "Resume loading older videos";
 const MARK_WATCHED_LABEL = "Mark as watched";
 const MARK_UNWATCHED_LABEL = "Watched: click to mark as unwatched";
+// The notice after "Mark all as watched" (#306); {count} is the number of videos
+const MARK_ALL_DONE_ONE = "Marked 1 video as watched";
+const MARK_ALL_DONE_MANY = "Marked {count} videos as watched";
+const MARK_ALL_DONE_NONE = "No unwatched videos to mark";
+const MARK_ALL_UNDO_LABEL = "Undo";
+const MARK_ALL_UNDO_TITLE = "Mark these videos as unwatched again";
+const MARK_ALL_CLOSE_LABEL = "Close";
 const SVG_NS = "http://www.w3.org/2000/svg";
 // crossed-out clock / rewind clock, drawn in currentColor so they follow the theme
 const STOP_LOADING_ICON = [
@@ -330,7 +342,241 @@ function addHideAllMenuButton() {
 
         addElementToMenuUI(hideAllButtonContainer);
 
+        hideAllButtonContainer.setAttribute("role", "button");
+        hideAllButtonContainer.setAttribute("tabindex", "0");
         hideAllButtonContainer.addEventListener("click", markAllAsWatched);
+        hideAllButtonContainer.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                markAllAsWatched(event);
+            }
+        });
+    }
+}
+
+// --- Notice after "Mark all as watched", with its Undo (#306) ---
+
+let markAllNoticeTimeout = null;
+// restarts the open notice's timer
+let restartMarkAllNotice = null;
+// removes the open notice's window and document listeners
+let markAllNoticeCleanup = null;
+
+function markAllNoticeText(count) {
+    if (count === 0) {
+        return MARK_ALL_DONE_NONE;
+    }
+    return count === 1 ? MARK_ALL_DONE_ONE : MARK_ALL_DONE_MANY.replace("{count}", String(count));
+}
+
+function closeMarkAllNotice() {
+    clearTimeout(markAllNoticeTimeout);
+    markAllNoticeTimeout = null;
+    restartMarkAllNotice = null;
+    if (markAllNoticeCleanup) {
+        markAllNoticeCleanup();
+        markAllNoticeCleanup = null;
+    }
+    let notice = document.getElementById(MARK_ALL_NOTICE);
+    if (!notice) {
+        return;
+    }
+    let hadFocus = notice.contains(document.activeElement);
+    notice.remove();
+    // keyboard users go back where they came from rather than to the top of the page
+    let markAllButton = hadFocus ? document.getElementById(MARK_ALL_WATCHED_BTN) : null;
+    if (markAllButton) {
+        markAllButton.focus({preventScroll: true});
+    }
+}
+
+// A small popover under the "Mark all as watched" button, pointing at it: "Marked N videos as
+// watched · Undo ×" (a toast at the bottom left when the button isn't on the page). It closes itself
+// after MARK_ALL_NOTICE_MS, but not while the pointer is on it or it has the focus, and when a menu of
+// the top bar is opened.
+// A new one replaces it, and only the latest batch can be undone. onUndo undoes the batch; focusUndo
+// moves the focus to Undo (the button was used from the keyboard).
+function showMarkAllNotice(count, onUndo, focusUndo = false) {
+    // a second click that found nothing new (a double click) mustn't take the Undo away
+    if (count === 0 && restartMarkAllNotice && document.getElementById(MARK_ALL_UNDO_BTN)) {
+        restartMarkAllNotice();
+        return;
+    }
+    closeMarkAllNotice();
+
+    let notice = document.createElement("div");
+    notice.setAttribute("id", MARK_ALL_NOTICE);
+    notice.classList.add("subs-mark-all-notice");
+
+    // the text shows at once (no empty or resizing notice on screen); screen readers get it from a
+    // hidden status line filled once that is in the page, as a live region inserted with its text
+    // in it may not be announced
+    let message = markAllNoticeText(count);
+    let text = document.createElement("span");
+    text.classList.add("subs-mark-all-notice__text");
+    text.setAttribute("aria-hidden", "true");
+    text.textContent = message;
+    notice.appendChild(text);
+    let status = document.createElement("span");
+    status.classList.add("subs-mark-all-notice__status");
+    status.setAttribute("role", "status");
+    notice.appendChild(status);
+
+    let undoButton = null;
+    if (count > 0) {
+        undoButton = document.createElement("button");
+        undoButton.setAttribute("id", MARK_ALL_UNDO_BTN);
+        undoButton.setAttribute("type", "button");
+        undoButton.setAttribute("title", MARK_ALL_UNDO_TITLE);
+        undoButton.classList.add("subs-mark-all-notice__undo");
+        undoButton.textContent = MARK_ALL_UNDO_LABEL;
+        undoButton.addEventListener("click", () => {
+            try {
+                onUndo();
+            } catch (e) {
+                logError(e);
+            }
+            closeMarkAllNotice();
+        });
+        notice.appendChild(undoButton);
+    }
+
+    let closeButton = document.createElement("button");
+    closeButton.setAttribute("type", "button");
+    closeButton.setAttribute("title", MARK_ALL_CLOSE_LABEL);
+    closeButton.setAttribute("aria-label", MARK_ALL_CLOSE_LABEL);
+    closeButton.classList.add("subs-mark-all-notice__close");
+    closeButton.textContent = "\u00d7";
+    closeButton.addEventListener("click", closeMarkAllNotice);
+    notice.appendChild(closeButton);
+
+    let hovered = false;
+    let focused = false;
+    let scheduleClose = () => {
+        // focusout as the notice is removed
+        if (!notice.isConnected) {
+            return;
+        }
+        clearTimeout(markAllNoticeTimeout);
+        markAllNoticeTimeout = hovered || focused ? null : setTimeout(closeMarkAllNotice, MARK_ALL_NOTICE_MS);
+    };
+    notice.addEventListener("mouseenter", () => {
+        hovered = true;
+        scheduleClose();
+    });
+    notice.addEventListener("mouseleave", () => {
+        hovered = false;
+        scheduleClose();
+    });
+    notice.addEventListener("focusin", () => {
+        focused = true;
+        scheduleClose();
+    });
+    notice.addEventListener("focusout", event => {
+        focused = notice.contains(event.relatedTarget);
+        scheduleClose();
+    });
+    notice.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            closeMarkAllNotice();
+        }
+    });
+
+    (document.body || document.documentElement).appendChild(notice);
+    placeMarkAllNotice(notice);
+    // at most once a frame while the page scrolls or resizes
+    let placeFrame = null;
+    let placeNotice = () => {
+        if (placeFrame == null) {
+            placeFrame = window.requestAnimationFrame(() => {
+                placeFrame = null;
+                placeMarkAllNotice(notice);
+            });
+        }
+    };
+    // a click in the top bar opens a menu there (YouTube's or the extension's): out of its way
+    let closeOnTopBarClick = event => {
+        let target = event.target;
+        // not the extension's own controls there (Hide watched, Mark all, settings): someone switching
+        // Hide watched off to see what was marked still wants the Undo
+        if (target && typeof target.closest === "function" && !notice.contains(target) &&
+                !addedElems.some(elem => elem.contains(target)) && target.closest("#masthead-container, ytd-masthead")) {
+            closeMarkAllNotice();
+        }
+    };
+    window.addEventListener("resize", placeNotice);
+    window.addEventListener("scroll", placeNotice, true);
+    document.addEventListener("pointerdown", closeOnTopBarClick, true);
+    markAllNoticeCleanup = () => {
+        window.removeEventListener("resize", placeNotice);
+        window.removeEventListener("scroll", placeNotice, true);
+        document.removeEventListener("pointerdown", closeOnTopBarClick, true);
+        if (placeFrame != null) {
+            window.cancelAnimationFrame(placeFrame);
+        }
+    };
+    setTimeout(() => {
+        status.textContent = message;
+    }, 50);
+    restartMarkAllNotice = scheduleClose;
+    scheduleClose();
+    if (focusUndo && undoButton) {
+        undoButton.focus();
+    }
+}
+
+// Puts the notice just under the "Mark all as watched" button, its caret pointing at the button and
+// kept inside the window. Without the button on the page (or not laid out) it stays at the bottom left.
+function placeMarkAllNotice(notice) {
+    if (!notice.isConnected) {
+        return;
+    }
+    let button = document.getElementById(MARK_ALL_WATCHED_BTN);
+    let rect = button ? button.getBoundingClientRect() : null;
+    // not laid out, or scrolled out of the window (a layout where it isn't in the fixed top bar)
+    if (!rect || rect.width === 0 || rect.height === 0 || rect.bottom <= 0 || rect.top >= window.innerHeight) {
+        notice.classList.remove("subs-mark-all-notice--anchored");
+        notice.style.left = "";
+        notice.style.top = "";
+        return;
+    }
+    notice.classList.add("subs-mark-all-notice--anchored");
+    let width = notice.offsetWidth;
+    let center = rect.left + rect.width / 2;
+    let left = Math.max(16, Math.min(center - width / 2, window.innerWidth - width - 16));
+    notice.style.left = left + "px";
+    notice.style.top = (rect.bottom + 12) + "px";
+    // the caret stays on the notice even when the notice is pushed in from the window's edge
+    notice.style.setProperty("--subs-notice-caret", Math.max(16, Math.min(center - left, width - 16)) + "px");
+}
+
+// Shows a card again whose video went back to unwatched (Undo of "Mark all as watched"), as it
+// would look had it loaded unwatched: visible unless another filter hides it, not faded, with the
+// "Mark as watched" button
+function showUnwatchedCard(item) {
+    let vid = new SubscriptionVideo(item);
+
+    item.style.display = '';
+    item.classList.remove(HIDDEN_CLASS);
+    let index = hidden.indexOf(item);
+    if (index !== -1) {
+        hidden.splice(index, 1);
+    }
+
+    (vid.getFadeTarget() || item).classList.remove("semitransparent");
+    vid.addButton();
+
+    if (vid.shouldHide()) {
+        vid.hide();
+        return;
+    }
+    // a shelf (e.g. Shorts) the scan hid once all of its videos were hidden
+    let shelf = item.closest("." + EMPTY_SHELF_HIDDEN_CLASS);
+    if (shelf) {
+        shelf.style.display = '';
+        shelf.classList.remove(EMPTY_SHELF_HIDDEN_CLASS);
     }
 }
 
@@ -747,21 +993,7 @@ function removeWatchedAndAddButton() {
         });
     }
 
-    // if shorts shelf is empty, hide it
-    if (gridElement && isRendered(gridElement)) {
-        [...gridElement.querySelectorAll(':scope > ytd-rich-section-renderer')].forEach(richSectionElement => {
-            const contents = richSectionElement.querySelector(':scope > #content > ytd-rich-shelf-renderer > #dismissible #contents');
-
-            // skip missing shelves and ones already hidden (e.g. "Most relevant" by its own setting)
-            if (!contents || richSectionElement.style.display === 'none') {
-                return;
-            }
-            if (![...contents.children].some(child => isRendered(child))) {
-                richSectionElement.style.display = 'none';
-                richSectionElement.classList.add(EMPTY_SHELF_HIDDEN_CLASS);
-            }
-        });
-    }
+    hideEmptyShelves();
     log("Removing watched from feed and adding overlay... Done");
 
     // if we hid any videos, see if sections need changing, or videos loading
@@ -769,6 +1001,26 @@ function removeWatchedAndAddButton() {
         processSections();
         loadMoreVideos();
     }
+}
+
+// Hides shelves (e.g. Shorts, "Most relevant") all of whose videos are hidden
+function hideEmptyShelves() {
+    const gridElement = document.querySelector('ytd-two-column-browse-results-renderer ytd-rich-grid-renderer #contents');
+    if (!gridElement || !isRendered(gridElement)) {
+        return;
+    }
+    [...gridElement.querySelectorAll(':scope > ytd-rich-section-renderer')].forEach(richSectionElement => {
+        const contents = richSectionElement.querySelector(':scope > #content > ytd-rich-shelf-renderer > #dismissible #contents');
+
+        // skip missing shelves and ones already hidden (e.g. "Most relevant" by its own setting)
+        if (!contents || richSectionElement.style.display === 'none') {
+            return;
+        }
+        if (![...contents.children].some(child => isRendered(child))) {
+            richSectionElement.style.display = 'none';
+            richSectionElement.classList.add(EMPTY_SHELF_HIDDEN_CLASS);
+        }
+    });
 }
 
 // Whether YouTube has finished building a card far enough to judge it: it has its link and, on
@@ -826,6 +1078,7 @@ function removeControlsOnNavigateStart() {
     addedElems.forEach(elem => elem.remove());
     addedElems = [];
     removeStopLoadingButton(true);
+    closeMarkAllNotice();
 }
 
 // A navigation started but never finished (e.g. the next page failed to load) and the page is still

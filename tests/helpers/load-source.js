@@ -497,6 +497,10 @@ function loadSubsUI() {
     global.addChannelExceptionToggle = context.addChannelExceptionToggle;
     global.pageChannelChanged = context.pageChannelChanged;
     global.buildSvgIcon = context.buildSvgIcon;
+    global.showMarkAllNotice = context.showMarkAllNotice;
+    global.closeMarkAllNotice = context.closeMarkAllNotice;
+    global.showUnwatchedCard = context.showUnwatchedCard;
+    global.hideEmptyShelves = context.hideEmptyShelves;
 
     return context;
 }
