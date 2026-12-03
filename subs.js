@@ -74,15 +74,81 @@ function collapseSectionChanged(event) {
     }
 }
 
-function markAllAsWatched() {
+function markAllAsWatched(event) {
+    // a held-down Enter or Space would run it again and again
+    if (event && event.repeat) {
+        return;
+    }
     let els = document.querySelectorAll(vidQuery());
+    // for the Undo (#306): the videos this changed from unwatched to watched, by id, each with the
+    // timestamp of the operation written and its cards (a video can be on more than one)
+    let batch = new Map();
 
     for (let item of els) {
         if (isPlaylistSection(item) || isOnInactivePage(item)) continue;
-        new SubscriptionVideo(item).markWatched();
+        let vid = new SubscriptionVideo(item);
+        if (!vid.videoId) continue;
+        let entry = batch.get(vid.videoId);
+        if (entry) {
+            // another card of a video this batch just marked
+            entry.items.push(item);
+            vid.markWatched({sync: false});
+            continue;
+        }
+        // videos already watched aren't part of the batch: Undo leaves them watched
+        let wasWatched = vid.isStored;
+        vid.markWatched({sync: false});
+        let markedAt = watchedVideos['w' + vid.videoId];
+        if (!wasWatched && markedAt) {
+            batch.set(vid.videoId, {markedAt, items: [item]});
+        }
     }
+    // once for the whole batch, not once per video, and not at all when nothing changed
+    if (batch.size > 0) {
+        syncWatchedVideos();
+    }
+    // now rather than at the next scan, so no empty shelf stays on screen
+    hideEmptyShelves();
+
+    // from the keyboard (Enter or Space on the button), focus goes to the notice's Undo button
+    let fromKeyboard = Boolean(event && (event.type === "keydown" || event.detail === 0));
+    showMarkAllNotice(batch.size, () => undoMarkAllAsWatched(batch), fromKeyboard);
 
     loadMoreVideos();
+}
+
+// Undo of a "Mark all as watched" (batch: see markAllAsWatched): its videos go back to unwatched and
+// their cards come back. A video marked unwatched (or watched again) since, here or on another
+// device, is left as it is. Returns how many videos went back to unwatched.
+function undoMarkAllAsWatched(batch) {
+    let undone = 0;
+    let shown = false;
+    for (let [videoId, {markedAt, items}] of batch) {
+        if (watchedVideos['w' + videoId] !== markedAt) {
+            continue;
+        }
+        // At least a second after the batch: sync keeps whole seconds, and on a tie other devices
+        // keep "watched" (see mergeSyncedVideoOperation). Marking it watched again within that
+        // second keeps "unwatched" on other devices.
+        unwatchVideo(videoId, Math.max(Date.now(), markedAt + 1000));
+        undone++;
+        for (let item of items) {
+            // YouTube may have reused the card for another video, or dropped it
+            if (item.isConnected && getVideoId(item) === videoId) {
+                showUnwatchedCard(item);
+                shown = true;
+            }
+        }
+    }
+
+    if (undone > 0) {
+        syncWatchedVideos();
+    }
+    if (shown) {
+        processSections();
+    }
+    log("Undid \"Mark all as watched\" for " + undone + " videos");
+    return undone;
 }
 
 function loadMoreVideos() {
@@ -285,6 +351,7 @@ function stopSubs() {
     stopLayoutCheck();
     removeLayoutWarning();
     removeUI();
+    closeMarkAllNotice();
     window.clearInterval(intervalId);
     if (feedObserver) {
         feedObserver.disconnect();
