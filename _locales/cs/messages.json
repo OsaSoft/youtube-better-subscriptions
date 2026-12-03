@@ -15,6 +15,52 @@
     "message": "Označit vše jako zhlédnuté",
     "description": "Button in YouTube's header that marks every video on the page as watched. Keep it short: it sits in YouTube's header next to the search box."
   },
+  "subs_markAllDone_one": {
+    "message": "$COUNT$ video označeno jako zhlédnuté",
+    "description": "Notice after \"Mark all as watched\" (it can be undone). Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "subs_markAllDone_few": {
+    "message": "$COUNT$ videa označena jako zhlédnutá",
+    "description": "Notice after \"Mark all as watched\" (it can be undone). Form for 2-4 (Czech).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "subs_markAllDone_other": {
+    "message": "$COUNT$ videí označeno jako zhlédnutá",
+    "description": "Notice after \"Mark all as watched\" (it can be undone). Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "subs_markAllNone": {
+    "message": "Žádná nezhlédnutá videa k označení",
+    "description": "Notice after \"Mark all as watched\" when there was nothing to mark."
+  },
+  "subs_markAllUndo": {
+    "message": "Vrátit zpět",
+    "description": "Button in the notice after \"Mark all as watched\" that undoes it."
+  },
+  "subs_markAllUndoTitle": {
+    "message": "Označit tato videa znovu jako nezhlédnutá",
+    "description": "Tooltip of subs_markAllUndo."
+  },
+  "subs_markAllClose": {
+    "message": "Zavřít",
+    "description": "Tooltip and accessible name of the button that closes the notice after \"Mark all as watched\"."
+  },
   "subs_markWatched": {
     "message": "Označit jako zhlédnuté",
     "description": "Tooltip and screen reader name of the button on a video that marks it as watched."
@@ -274,7 +320,7 @@
     }
   },
   "popup_notSynced_one": {
-    "message": "Nesynchronizováno: $COUNT$",
+    "message": "$COUNT$ čeká",
     "description": "Toolbar popup: sync status. Form for a count of one (as the language's plural rules decide).",
     "placeholders": {
       "count": {
@@ -284,7 +330,7 @@
     }
   },
   "popup_notSynced_few": {
-    "message": "Nesynchronizováno: $COUNT$",
+    "message": "$COUNT$ čekají",
     "description": "Toolbar popup: sync status. Form for other counts.",
     "placeholders": {
       "count": {
@@ -294,7 +340,7 @@
     }
   },
   "popup_notSynced_other": {
-    "message": "Nesynchronizováno: $COUNT$",
+    "message": "$COUNT$ čeká",
     "description": "Toolbar popup: sync status. Form for other counts.",
     "placeholders": {
       "count": {
@@ -304,7 +350,7 @@
     }
   },
   "popup_notSyncedQuota_one": {
-    "message": "Nesynchronizováno: $COUNT$ (úložiště je plné)",
+    "message": "$COUNT$ čeká: úložiště je plné",
     "description": "Toolbar popup: sync status when sync storage is full. Form for a count of one.",
     "placeholders": {
       "count": {
@@ -314,7 +360,7 @@
     }
   },
   "popup_notSyncedQuota_few": {
-    "message": "Nesynchronizováno: $COUNT$ (úložiště je plné)",
+    "message": "$COUNT$ čekají: úložiště je plné",
     "description": "Toolbar popup: sync status when sync storage is full. Form for other counts.",
     "placeholders": {
       "count": {
@@ -324,7 +370,7 @@
     }
   },
   "popup_notSyncedQuota_other": {
-    "message": "Nesynchronizováno: $COUNT$ (úložiště je plné)",
+    "message": "$COUNT$ čeká: úložiště je plné",
     "description": "Toolbar popup: sync status when sync storage is full. Form for other counts.",
     "placeholders": {
       "count": {
@@ -402,7 +448,7 @@
     "description": "Setting: a list of channels whose premieres, live streams and members-only videos stay visible."
   },
   "settings_exceptionsDesc": {
-    "message": "Premiéry, živé přenosy a videa pouze pro členy z těchto kanálů zůstanou viditelné, i když je tři výše uvedené možnosti u všech ostatních kanálů skrývají. Skrýt zhlédnuté, Skrýt Shorts, filtry délky a vzory názvů platí dál. Na kartě Videa nebo Živě na stránce kanálu ho přepínač „Zobrazit zde …“ přidá nebo odebere.",
+    "message": "Premiéry, živé přenosy a videa pouze pro členy z těchto kanálů zůstanou viditelné, i když je tři výše uvedené možnosti u všech ostatních kanálů skrývají. „Skrýt zhlédnuté“, „Skrýt Shorts“, filtry délky a vzory názvů platí dál. Na kartě Videa nebo Živě na stránce kanálu ho přepínač „Zobrazit zde …“ přidá nebo odebere.",
     "description": "Description of settings_exceptionsTitle. \"Show … here\" is the switch subs_exceptionShowHiddenTypes and its variants."
   },
   "settings_exceptionsPlaceholder": {
@@ -614,7 +660,7 @@
     "description": "Description of settings_youtubeWatchedTitle."
   },
   "settings_refreshRateTitle": {
-    "message": "Interval kontroly feedu",
+    "message": "Interval kontroly stránky Odběry",
     "description": "Setting: how often the feed is checked for watched videos, in milliseconds."
   },
   "settings_refreshRateDesc": {
@@ -642,11 +688,11 @@
     "description": "Setting: show the button subs_markAllWatched."
   },
   "settings_markAllLabelDesc": {
-    "message": "Zobrazit text tlačítka pro označení všech videí",
+    "message": "Zobrazit tlačítko, které označí všechna videa jako zhlédnutá",
     "description": "Description of settings_markAllLabelTitle."
   },
   "settings_stickRightTitle": {
-    "message": "Připnout ovládání k pravé nabídce",
+    "message": "Ovládací prvky vpravo",
     "description": "Setting: put the extension's controls on the right of YouTube's header."
   },
   "settings_stickRightDesc": {
@@ -674,7 +720,7 @@
     "description": "Setting: how the floating button subs_stopLoading looks, or Off."
   },
   "settings_stopLoadingDesc": {
-    "message": "Plovoucí tlačítko na stránce Odběry, které zastaví načítání starších videí. Možnost Vypnuto tlačítko skryje a feed se pak načítá vždy",
+    "message": "Plovoucí tlačítko na stránce Odběry, které zastaví načítání starších videí. Možnost „Vypnuto“ tlačítko skryje a stránka se pak načte celá",
     "description": "Description of settings_stopLoadingTitle. \"Off\" is settings_stopLoadingStyleOff."
   },
   "settings_stopLoadingStyleText": {
@@ -774,7 +820,7 @@
     "description": "Option of settings_languageTitle: follow the browser's language (the default). The other options are each language's own name and aren't translated."
   },
   "settings_logLevelTitle": {
-    "message": "Úroveň logování",
+    "message": "Úroveň protokolování",
     "description": "Setting: how much the extension writes to the browser console."
   },
   "settings_logLevelDesc": {
@@ -1028,7 +1074,7 @@
     "description": "Footer of the settings page, followed by the link settings_footerOpenIssue."
   },
   "settings_footerOpenIssue": {
-    "message": "Založit issue na GitHubu",
+    "message": "Nahlásit problém na GitHubu",
     "description": "Link to the project's issues on GitHub."
   },
   "settings_footerVersion": {
@@ -1112,7 +1158,7 @@
     "description": "Paragraph of the help card."
   },
   "changelog_helpContribute": {
-    "message": "Pokud chceš přiložit ruku k dílu, můžeš přispět do zdrojového kódu přes $GITHUB$. A pokud neprogramuješ, je tu i pár neprogramátorských věcí, se kterými bych pomoc moc ocenil (třeba hezčí rozhraní, snímky obrazovky apod.). Podívej se na $HELP_WANTED$.",
+    "message": "Pokud chceš přiložit ruku k dílu, můžeš přispět do zdrojového kódu přes $GITHUB$. A pokud neprogramuješ, je tu i pár neprogramátorských věcí, se kterými by se mi pomoc hodila (třeba hezčí rozhraní, snímky obrazovky apod.). Podívej se na $HELP_WANTED$.",
     "description": "Paragraph of the help card. $GITHUB$ is a link reading GitHub; $HELP_WANTED$ is the link changelog_helpWantedLink.",
     "placeholders": {
       "github": {
@@ -1126,7 +1172,7 @@
     }
   },
   "changelog_helpWantedLink": {
-    "message": "issues se štítkem „Help Wanted“",
+    "message": "úkoly se štítkem „Help Wanted“",
     "description": "Link to the GitHub issues that ask for help, inside changelog_helpContribute. \"Help Wanted\" is the label's name on GitHub: keep it in English."
   },
   "changelog_fullTitle": {

@@ -23,6 +23,42 @@
     "message": "Mark all as watched",
     "description": "Button in YouTube's header that marks every video on the page as watched. Keep it short: it sits in YouTube's header next to the search box."
   },
+  "subs_markAllDone_one": {
+    "message": "Marked $COUNT$ video as watched",
+    "description": "Notice after \"Mark all as watched\" (it can be undone). Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "subs_markAllDone_other": {
+    "message": "Marked $COUNT$ videos as watched",
+    "description": "Notice after \"Mark all as watched\" (it can be undone). Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "subs_markAllNone": {
+    "message": "No unwatched videos to mark",
+    "description": "Notice after \"Mark all as watched\" when there was nothing to mark."
+  },
+  "subs_markAllUndo": {
+    "message": "Undo",
+    "description": "Button in the notice after \"Mark all as watched\" that undoes it."
+  },
+  "subs_markAllUndoTitle": {
+    "message": "Mark these videos as unwatched again",
+    "description": "Tooltip of subs_markAllUndo."
+  },
+  "subs_markAllClose": {
+    "message": "Close",
+    "description": "Tooltip and accessible name of the button that closes the notice after \"Mark all as watched\"."
+  },
   "subs_markWatched": {
     "message": "Mark as watched",
     "description": "Tooltip and screen reader name of the button on a video that marks it as watched."

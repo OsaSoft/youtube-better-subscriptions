@@ -26,13 +26,6 @@ const STOP_LOADING_ATTR = PREFIX + "stop-loading";
 // storage.local and treats such keys as (old format) video ids.
 const STOP_LOADING_KEY = "subs_stop_loading_older";
 const STOP_LOADING_STYLES = ["text", "icon-text", "icon", "off"];
-// The notice after "Mark all as watched" (#306); {count} is the number of videos
-const MARK_ALL_DONE_ONE = "Marked 1 video as watched";
-const MARK_ALL_DONE_MANY = "Marked {count} videos as watched";
-const MARK_ALL_DONE_NONE = "No unwatched videos to mark";
-const MARK_ALL_UNDO_LABEL = "Undo";
-const MARK_ALL_UNDO_TITLE = "Mark these videos as unwatched again";
-const MARK_ALL_CLOSE_LABEL = "Close";
 const SVG_NS = "http://www.w3.org/2000/svg";
 // crossed-out clock / rewind clock, drawn in currentColor so they follow the theme
 const STOP_LOADING_ICON = [
@@ -361,10 +354,11 @@ let restartMarkAllNotice = null;
 let markAllNoticeCleanup = null;
 
 function markAllNoticeText(count) {
+    // in the interface language, with its plural forms (#309)
     if (count === 0) {
-        return MARK_ALL_DONE_NONE;
+        return msg("subs_markAllNone");
     }
-    return count === 1 ? MARK_ALL_DONE_ONE : MARK_ALL_DONE_MANY.replace("{count}", String(count));
+    return msgCount("subs_markAllDone", count);
 }
 
 function closeMarkAllNotice() {
@@ -425,9 +419,9 @@ function showMarkAllNotice(count, onUndo, focusUndo = false) {
         undoButton = document.createElement("button");
         undoButton.setAttribute("id", MARK_ALL_UNDO_BTN);
         undoButton.setAttribute("type", "button");
-        undoButton.setAttribute("title", MARK_ALL_UNDO_TITLE);
+        undoButton.setAttribute("title", msg("subs_markAllUndoTitle"));
         undoButton.classList.add("subs-mark-all-notice__undo");
-        undoButton.textContent = MARK_ALL_UNDO_LABEL;
+        undoButton.textContent = msg("subs_markAllUndo");
         undoButton.addEventListener("click", () => {
             try {
                 onUndo();
@@ -441,8 +435,9 @@ function showMarkAllNotice(count, onUndo, focusUndo = false) {
 
     let closeButton = document.createElement("button");
     closeButton.setAttribute("type", "button");
-    closeButton.setAttribute("title", MARK_ALL_CLOSE_LABEL);
-    closeButton.setAttribute("aria-label", MARK_ALL_CLOSE_LABEL);
+    let closeLabel = msg("subs_markAllClose");
+    closeButton.setAttribute("title", closeLabel);
+    closeButton.setAttribute("aria-label", closeLabel);
     closeButton.classList.add("subs-mark-all-notice__close");
     closeButton.textContent = "\u00d7";
     closeButton.addEventListener("click", closeMarkAllNotice);

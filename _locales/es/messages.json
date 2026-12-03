@@ -15,6 +15,42 @@
     "message": "Marcar todos como vistos",
     "description": "Button in YouTube's header that marks every video on the page as watched. Keep it short: it sits in YouTube's header next to the search box."
   },
+  "subs_markAllDone_one": {
+    "message": "$COUNT$ vídeo marcado como visto",
+    "description": "Notice after \"Mark all as watched\" (it can be undone). Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "subs_markAllDone_other": {
+    "message": "$COUNT$ vídeos marcados como vistos",
+    "description": "Notice after \"Mark all as watched\" (it can be undone). Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "subs_markAllNone": {
+    "message": "No hay vídeos sin ver que marcar",
+    "description": "Notice after \"Mark all as watched\" when there was nothing to mark."
+  },
+  "subs_markAllUndo": {
+    "message": "Deshacer",
+    "description": "Button in the notice after \"Mark all as watched\" that undoes it."
+  },
+  "subs_markAllUndoTitle": {
+    "message": "Volver a marcar estos vídeos como no vistos",
+    "description": "Tooltip of subs_markAllUndo."
+  },
+  "subs_markAllClose": {
+    "message": "Cerrar",
+    "description": "Tooltip and accessible name of the button that closes the notice after \"Mark all as watched\"."
+  },
   "subs_markWatched": {
     "message": "Marcar como visto",
     "description": "Tooltip and screen reader name of the button on a video that marks it as watched."
@@ -274,7 +310,7 @@
     }
   },
   "popup_notSynced_one": {
-    "message": "$COUNT$ sin sincronizar todavía",
+    "message": "$COUNT$ sin sincronizar",
     "description": "Toolbar popup: sync status. Form for a count of one (as the language's plural rules decide).",
     "placeholders": {
       "count": {
@@ -284,7 +320,7 @@
     }
   },
   "popup_notSynced_other": {
-    "message": "$COUNT$ sin sincronizar todavía",
+    "message": "$COUNT$ sin sincronizar",
     "description": "Toolbar popup: sync status. Form for other counts.",
     "placeholders": {
       "count": {
@@ -642,7 +678,7 @@
     "description": "Description of settings_hideMarkButtonTitle."
   },
   "settings_compactTitle": {
-    "message": "Botones compactos",
+    "message": "Botón compacto",
     "description": "Setting: a smaller mark-as-watched button next to the video's menu."
   },
   "settings_compactDesc": {
@@ -1076,7 +1112,7 @@
     }
   },
   "changelog_latestBadge": {
-    "message": "ÚLTIMA",
+    "message": "MÁS RECIENTE",
     "description": "Badge next to the latest release's heading."
   },
   "changelog_helpTitle": {
