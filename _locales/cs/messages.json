@@ -1,0 +1,1540 @@
+{
+  "locale": {
+    "message": "cs",
+    "description": "Not shown. The BCP 47 language tag of this translation (e.g. de, or pt-BR for the folder pt_BR): picks the plural rules and the number and list format. Use the folder name of the translation, with a hyphen for the underscore."
+  },
+  "common_logoAlt": {
+    "message": "Ikona rozšíření",
+    "description": "Alternative text of the extension's icon in the header of the settings and changelog pages."
+  },
+  "subs_hideWatched": {
+    "message": "Skrýt zhlédnuté",
+    "description": "Label next to the switch in YouTube's header that hides watched videos. Keep it short: it sits in YouTube's header next to the search box."
+  },
+  "subs_markAllWatched": {
+    "message": "Označit vše jako zhlédnuté",
+    "description": "Button in YouTube's header that marks every video on the page as watched. Keep it short: it sits in YouTube's header next to the search box."
+  },
+  "subs_markWatched": {
+    "message": "Označit jako zhlédnuté",
+    "description": "Tooltip and screen reader name of the button on a video that marks it as watched."
+  },
+  "subs_markUnwatched": {
+    "message": "Zhlédnuto: kliknutím označíš jako nezhlédnuté",
+    "description": "Tooltip and screen reader name of the button on a watched video that marks it as not watched again."
+  },
+  "subs_watchedBadge": {
+    "message": "ZHLÉDNUTO",
+    "description": "Word on the button of a watched video in the row layout (compact layout off), drawn in capitals at 12px. Keep it to about 7-9 letters."
+  },
+  "subs_stopLoading": {
+    "message": "Přestat načítat starší videa",
+    "description": "Floating button on the subscriptions feed that stops YouTube from loading older videos."
+  },
+  "subs_resumeLoading": {
+    "message": "Znovu načítat starší videa",
+    "description": "The same floating button while loading is stopped: lets YouTube load older videos again."
+  },
+  "subs_exceptionShowPremieres": {
+    "message": "Zobrazit zde premiéry",
+    "description": "Label of the switch on a channel page that shows this channel's premieres although Hide Premieres is on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionShowLives": {
+    "message": "Zobrazit zde živé přenosy",
+    "description": "Label of the switch on a channel page that shows this channel's live streams although Hide live streams is on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionShowMembersOnly": {
+    "message": "Zobrazit zde videa pro členy",
+    "description": "Label of the switch on a channel page that shows this channel's members-only videos although Hide members-only is on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionShowHiddenTypes": {
+    "message": "Zobrazit zde skryté",
+    "description": "Label of the same switch while several of the filters (premieres, live streams, members-only) are on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionTypePremieres": {
+    "message": "premiéry",
+    "description": "One item of the list in the channel switch's tooltip ($TYPES$ in subs_exceptionOnTooltip): premiere videos."
+  },
+  "subs_exceptionTypeLives": {
+    "message": "živé přenosy",
+    "description": "One item of the list in the channel switch's tooltip ($TYPES$ in subs_exceptionOnTooltip): live streams."
+  },
+  "subs_exceptionTypeMembersOnly": {
+    "message": "videa pouze pro členy",
+    "description": "One item of the list in the channel switch's tooltip ($TYPES$ in subs_exceptionOnTooltip): videos only channel members can watch."
+  },
+  "subs_exceptionOnTooltip": {
+    "message": "Zapnuto: $TYPES$ z tohoto kanálu se zobrazují. Kliknutím je znovu skryješ.",
+    "description": "Tooltip of the channel switch while it is on.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": "premieres, live streams and members-only videos"
+      }
+    }
+  },
+  "subs_exceptionOffTooltip": {
+    "message": "Vypnuto: $TYPES$ z tohoto kanálu jsou skryté. Kliknutím je zobrazíš (ostatní kanály zůstanou filtrované).",
+    "description": "Tooltip of the channel switch while it is off.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": "premieres, live streams and members-only videos"
+      }
+    }
+  },
+  "subs_settingsSyncedBanner": {
+    "message": "Better Subscriptions: Nastavení bylo synchronizováno a použito.",
+    "description": "Short notice on YouTube after the settings changed on another device or tab."
+  },
+  "layout_warningMessage": {
+    "message": "YouTube změnil rozvržení stránky; Better Subscriptions teď možná nebude fungovat správně.",
+    "description": "Notice shown on the subscriptions feed when YouTube shows videos the extension can't recognise."
+  },
+  "layout_warningReport": {
+    "message": "Nahlásit problém",
+    "description": "Link in the layout notice that opens a pre-filled GitHub issue (the issue itself stays in English)."
+  },
+  "layout_warningDismiss": {
+    "message": "Zavřít",
+    "description": "Tooltip and accessible name of the button that closes the layout notice."
+  },
+  "popup_documentTitle": {
+    "message": "Better Subscriptions for YouTube",
+    "description": "Toolbar popup: the page title (product name)."
+  },
+  "popup_title": {
+    "message": "Better Subscriptions",
+    "description": "Toolbar popup: heading (short product name)."
+  },
+  "popup_hiddenHeading": {
+    "message": "Skryto na této stránce",
+    "description": "Toolbar popup: card heading when the tab is a page the extension filters."
+  },
+  "popup_pageHeading": {
+    "message": "Tato stránka",
+    "description": "Toolbar popup: card heading for any other tab."
+  },
+  "popup_totalLabel": {
+    "message": "Celkem skryto",
+    "description": "Toolbar popup: tooltip of the total count of hidden videos."
+  },
+  "popup_countsLabel": {
+    "message": "Skrytá videa podle důvodu",
+    "description": "Toolbar popup: accessible name of the list of hidden-video counts."
+  },
+  "popup_reasonWatched": {
+    "message": "Zhlédnutá",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonShorts": {
+    "message": "Shorts",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonPremiere": {
+    "message": "Premiéry",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonLive": {
+    "message": "Živé přenosy",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonMembersOnly": {
+    "message": "Pouze členové",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonCollab": {
+    "message": "Spolupráce (neodebírané)",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonTitlePattern": {
+    "message": "Vzory názvů",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_durationShorter": {
+    "message": "Příliš krátká",
+    "description": "Toolbar popup: reason row when the minimum length isn't known."
+  },
+  "popup_durationLonger": {
+    "message": "Příliš dlouhá",
+    "description": "Toolbar popup: reason row when the maximum length isn't known."
+  },
+  "popup_nothingHidden": {
+    "message": "Na této stránce teď není nic skryto.",
+    "description": "Toolbar popup text."
+  },
+  "popup_notYouTube": {
+    "message": "Better Subscriptions funguje na YouTube. Otevři YouTube v této kartě a uvidíš, co skrývá.",
+    "description": "Toolbar popup text."
+  },
+  "popup_reloadTab": {
+    "message": "Načti tuto kartu YouTube znovu, aby ji rozšíření vidělo.",
+    "description": "Toolbar popup text."
+  },
+  "popup_loading": {
+    "message": "Stránka se ještě načítá. Za chvíli otevři vyskakovací okno znovu.",
+    "description": "Toolbar popup text."
+  },
+  "popup_watchRecorded": {
+    "message": "Toto video je uložené jako zhlédnuté. Na stránkách videí se nic neskrývá.",
+    "description": "Toolbar popup text."
+  },
+  "popup_watchNotRecorded": {
+    "message": "Na stránkách videí se nic neskrývá.",
+    "description": "Toolbar popup text."
+  },
+  "popup_shortRecorded": {
+    "message": "Tento Short je uložený jako zhlédnutý. Na stránkách Shorts se nic neskrývá.",
+    "description": "Toolbar popup text."
+  },
+  "popup_shortNotRecorded": {
+    "message": "Na stránkách Shorts se nic neskrývá.",
+    "description": "Toolbar popup text."
+  },
+  "popup_turnedOffHome": {
+    "message": "Skrývání videí na domovské stránce je v nastavení vypnuté.",
+    "description": "Toolbar popup text."
+  },
+  "popup_turnedOffChannel": {
+    "message": "Skrývání videí na stránkách kanálů je v nastavení vypnuté.",
+    "description": "Toolbar popup text."
+  },
+  "popup_turnedOffPlaylist": {
+    "message": "Skrývání videí na stránkách playlistů je v nastavení vypnuté.",
+    "description": "Toolbar popup text."
+  },
+  "popup_inactive": {
+    "message": "Tady se videa nefiltrují. Better Subscriptions funguje v Odběrech a, pokud je to zapnuté v nastavení, také na domovské stránce a na stránkách kanálů a playlistů.",
+    "description": "Toolbar popup text."
+  },
+  "popup_error": {
+    "message": "Stránku se nepodařilo přečíst. Zkus kartu načíst znovu.",
+    "description": "Toolbar popup text."
+  },
+  "popup_hideWatched": {
+    "message": "Skrýt zhlédnuté",
+    "description": "Toolbar popup text."
+  },
+  "popup_hideWatchedDescription": {
+    "message": "Stejné jako přepínač na stránce",
+    "description": "Toolbar popup text."
+  },
+  "popup_historyHeading": {
+    "message": "Historie sledování",
+    "description": "Toolbar popup text."
+  },
+  "popup_storedLabel": {
+    "message": "Uložená zhlédnutá videa",
+    "description": "Toolbar popup text."
+  },
+  "popup_syncLabel": {
+    "message": "Synchronizace",
+    "description": "Toolbar popup: row label for the sync status."
+  },
+  "popup_inSync": {
+    "message": "Synchronizováno",
+    "description": "Toolbar popup text."
+  },
+  "popup_unavailable": {
+    "message": "Nedostupné",
+    "description": "Toolbar popup text."
+  },
+  "popup_openSettings": {
+    "message": "Otevřít nastavení",
+    "description": "Toolbar popup text."
+  },
+  "popup_reasonShorter": {
+    "message": "Kratší než $MINUTES$ min",
+    "description": "Toolbar popup: reason row for the minimum-length filter.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "popup_reasonLonger": {
+    "message": "Delší než $MINUTES$ min",
+    "description": "Toolbar popup: reason row for the maximum-length filter.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "popup_totalLabelSpoken": {
+    "message": "$LABEL$:",
+    "description": "Toolbar popup: read out by screen readers before the total count. $LABEL$ is popup_totalLabel.",
+    "placeholders": {
+      "label": {
+        "content": "$1",
+        "example": "Total hidden"
+      }
+    }
+  },
+  "popup_notSynced_one": {
+    "message": "Nesynchronizováno: $COUNT$",
+    "description": "Toolbar popup: sync status. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSynced_few": {
+    "message": "Nesynchronizováno: $COUNT$",
+    "description": "Toolbar popup: sync status. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSynced_other": {
+    "message": "Nesynchronizováno: $COUNT$",
+    "description": "Toolbar popup: sync status. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSyncedQuota_one": {
+    "message": "Nesynchronizováno: $COUNT$ (úložiště je plné)",
+    "description": "Toolbar popup: sync status when sync storage is full. Form for a count of one.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSyncedQuota_few": {
+    "message": "Nesynchronizováno: $COUNT$ (úložiště je plné)",
+    "description": "Toolbar popup: sync status when sync storage is full. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSyncedQuota_other": {
+    "message": "Nesynchronizováno: $COUNT$ (úložiště je plné)",
+    "description": "Toolbar popup: sync status when sync storage is full. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "titlePatterns_matchesEveryTitle": {
+    "message": "odpovídá každému názvu",
+    "description": "Why a line of the title patterns is skipped: it would hide every video. Shown as $REASON$ in settings_titlePatternsLineError."
+  },
+  "settings_heading": {
+    "message": "Better Subscriptions for YouTube",
+    "description": "Settings page heading: the product name, usually left as it is."
+  },
+  "settings_pageTitle": {
+    "message": "Nastavení – Better Subscriptions for YouTube",
+    "description": "Browser tab title of the settings page."
+  },
+  "settings_subtitle": {
+    "message": "Přizpůsob si stránku Odběry",
+    "description": "Subtitle under the extension's name at the top of the settings page."
+  },
+  "settings_cardSubscriptions": {
+    "message": "Odběry",
+    "description": "Heading of the settings card for the subscriptions feed."
+  },
+  "settings_hideMostRelevantTitle": {
+    "message": "Skrýt sekci Nejrelevantnější",
+    "description": "Setting: hide YouTube's \"Most relevant\" shelf. Use the name YouTube gives that shelf in your language."
+  },
+  "settings_hideMostRelevantDesc": {
+    "message": "Skrýt sekci Nejrelevantnější na stránce Odběry",
+    "description": "Description of settings_hideMostRelevantTitle."
+  },
+  "settings_hideShortsTitle": {
+    "message": "Skrýt Shorts",
+    "description": "Setting: hide YouTube Shorts."
+  },
+  "settings_hideShortsDesc": {
+    "message": "Automaticky skrývat Shorts v Odběrech",
+    "description": "Description of settings_hideShortsTitle."
+  },
+  "settings_groupContentFilters": {
+    "message": "Filtry obsahu",
+    "description": "Heading of the group of settings that hide kinds of videos."
+  },
+  "settings_hidePremieresTitle": {
+    "message": "Skrýt premiéry",
+    "description": "Setting: hide premieres that haven't started."
+  },
+  "settings_hidePremieresDesc": {
+    "message": "Skrývat premiéry, dokud nebudou k dispozici ke zhlédnutí",
+    "description": "Description of settings_hidePremieresTitle."
+  },
+  "settings_hideLivesTitle": {
+    "message": "Skrýt právě probíhající živé přenosy",
+    "description": "Setting: hide streams while they are live."
+  },
+  "settings_hideLivesDesc": {
+    "message": "Skrývat přenosy, dokud běží živě. Po skončení se zobrazí jako běžná videa.",
+    "description": "Description of settings_hideLivesTitle."
+  },
+  "settings_hideMembersOnlyTitle": {
+    "message": "Skrýt obsah pouze pro členy",
+    "description": "Setting: hide videos only channel members can watch."
+  },
+  "settings_hideMembersOnlyDesc": {
+    "message": "Skrývat videa, ke kterým je potřeba členství v kanálu",
+    "description": "Description of settings_hideMembersOnlyTitle."
+  },
+  "settings_exceptionsTitle": {
+    "message": "Výjimky pro kanály",
+    "description": "Setting: a list of channels whose premieres, live streams and members-only videos stay visible."
+  },
+  "settings_exceptionsDesc": {
+    "message": "Premiéry, živé přenosy a videa pouze pro členy z těchto kanálů zůstanou viditelné, i když je tři výše uvedené možnosti u všech ostatních kanálů skrývají. Skrýt zhlédnuté, Skrýt Shorts, filtry délky a vzory názvů platí dál. Na kartě Videa nebo Živě na stránce kanálu ho přepínač „Zobrazit zde …“ přidá nebo odebere.",
+    "description": "Description of settings_exceptionsTitle. \"Show … here\" is the switch subs_exceptionShowHiddenTypes and its variants."
+  },
+  "settings_exceptionsPlaceholder": {
+    "message": "@identifikátor nebo URL kanálu",
+    "description": "Placeholder of the field for adding a channel exception."
+  },
+  "settings_exceptionsInputLabel": {
+    "message": "Kanál k přidání jako @identifikátor nebo URL kanálu",
+    "description": "Screen reader name of the field for adding a channel exception."
+  },
+  "settings_exceptionsAdd": {
+    "message": "Přidat",
+    "description": "Button that adds the channel typed in the field to the channel exceptions."
+  },
+  "settings_exceptionsEmpty": {
+    "message": "Zatím žádné kanály.",
+    "description": "Shown when the channel exceptions list is empty."
+  },
+  "settings_exceptionsRemove": {
+    "message": "Odebrat",
+    "description": "Button next to a channel in the channel exceptions list."
+  },
+  "settings_exceptionsRemoveLabel": {
+    "message": "Odebrat $CHANNEL$",
+    "description": "Screen reader name of the remove button next to a channel.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_exceptionsInvalidInput": {
+    "message": "Zadej kanál jako @identifikátor, youtube.com/@identifikátor nebo youtube.com/channel/UC…",
+    "description": "Error when the text typed is not a channel. Keep \"youtube.com/@\" and \"youtube.com/channel/UC…\" as they are."
+  },
+  "settings_toastExceptionAdded": {
+    "message": "Kanál $CHANNEL$ byl přidán do výjimek",
+    "description": "Notice after a channel was added to the channel exceptions.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_toastExceptionAlreadyListed": {
+    "message": "Kanál $CHANNEL$ už v seznamu je",
+    "description": "Notice when the channel added is already a channel exception.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_toastExceptionRemoved": {
+    "message": "Kanál $CHANNEL$ byl odebrán z výjimek",
+    "description": "Notice after a channel was removed from the channel exceptions.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_toastExceptionRemoveFailed": {
+    "message": "Kanál $CHANNEL$ se nepodařilo odebrat: $ERROR$",
+    "description": "Error when a channel couldn't be removed. $ERROR$ is the browser's reason, often in English.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      },
+      "error": {
+        "content": "$2",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
+  },
+  "settings_hideCollabsTitle": {
+    "message": "Skrýt společná videa od neodebíraných kanálů",
+    "description": "Setting: hide videos uploaded by a channel you don't follow that appear because a channel you follow is tagged in them."
+  },
+  "settings_badgeExperimental": {
+    "message": "Experimentální",
+    "description": "Small badge after the name of an experimental setting."
+  },
+  "settings_hideCollabsDesc": {
+    "message": "Skrývat videa, která nahrál kanál, který neodebíráš (zobrazují se kvůli označenému spolupracovníkovi, kterého sleduješ)",
+    "description": "Description of settings_hideCollabsTitle."
+  },
+  "settings_durationShorterTitle": {
+    "message": "Skrýt videa kratší než",
+    "description": "Setting: hide videos shorter than the number of minutes in the field next to it."
+  },
+  "settings_durationShorterDesc": {
+    "message": "Netýká se Shorts, premiér ani živých přenosů",
+    "description": "Description of settings_durationShorterTitle."
+  },
+  "settings_durationShorterInputLabel": {
+    "message": "Skrýt videa kratší než (v minutách)",
+    "description": "Screen reader name of the minutes field of settings_durationShorterTitle."
+  },
+  "settings_durationLongerTitle": {
+    "message": "Skrýt videa delší než",
+    "description": "Setting: hide videos longer than the number of minutes in the field next to it."
+  },
+  "settings_durationLongerDesc": {
+    "message": "Netýká se premiér ani živých přenosů",
+    "description": "Description of settings_durationLongerTitle."
+  },
+  "settings_durationLongerInputLabel": {
+    "message": "Skrýt videa delší než (v minutách)",
+    "description": "Screen reader name of the minutes field of settings_durationLongerTitle."
+  },
+  "settings_minutesUnit": {
+    "message": "min",
+    "description": "Unit after a field in minutes (abbreviation)."
+  },
+  "settings_advancedFilters": {
+    "message": "Pokročilé filtry",
+    "description": "Title of a collapsed section with rarely used filters."
+  },
+  "settings_titlePatternsTitle": {
+    "message": "Skrýt videa podle názvu",
+    "description": "Setting: hide videos whose title matches one of the lines typed in the field below."
+  },
+  "settings_titlePatternsDesc": {
+    "message": "Jeden vzor na řádek, na velikosti písmen nezáleží. Video, jehož název obsahuje některý z řádků, se skryje. Řádky jsou regulární výrazy, takže funguje i $ALTERNATIVES$ nebo $START$ a $WORD$ najde celé slovo (mezery na začátku a konci řádku se ignorují). Videa se jen skryjí, neoznačí se jako zhlédnutá: smazáním řádku je vrátíš zpět.",
+    "description": "Description of settings_titlePatternsTitle. The placeholders are code examples shown in a code font; keep all three.",
+    "placeholders": {
+      "alternatives": {
+        "content": "$1",
+        "example": "trailer|teaser"
+      },
+      "start": {
+        "content": "$2",
+        "example": "^live:"
+      },
+      "word": {
+        "content": "$3",
+        "example": "\\blive\\b"
+      }
+    }
+  },
+  "settings_titlePatternsPlaceholder": {
+    "message": "např. trailer|teaser",
+    "description": "Placeholder of the title patterns field. Keep \"trailer|teaser\" or use two words common in video titles in your language."
+  },
+  "settings_titlePatternsLineError": {
+    "message": "Řádek $LINE$ není platný vzor a přeskakuje se ($REASON$)",
+    "description": "Error under the title patterns field. $REASON$ is the browser's reason (often in English) or titlePatterns_matchesEveryTitle.",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "2"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Unterminated group"
+      }
+    }
+  },
+  "settings_titlePatternsTooLong": {
+    "message": "Příliš dlouhé na uložení: $BYTES$ z $MAX$ bajtů. Odeber některé vzory.",
+    "description": "Error under the title patterns field when they take more sync storage than they may.",
+    "placeholders": {
+      "bytes": {
+        "content": "$1",
+        "example": "1,100"
+      },
+      "max": {
+        "content": "$2",
+        "example": "1,024"
+      }
+    }
+  },
+  "settings_toastTitlePatternsTooLong": {
+    "message": "Vzory názvů jsou příliš dlouhé na uložení",
+    "description": "Error notice when Save Settings is pressed while the title patterns are too long."
+  },
+  "settings_groupWatchedVideos": {
+    "message": "Zhlédnutá videa",
+    "description": "Heading of the group of settings about watched videos."
+  },
+  "settings_hideWatchedDefaultTitle": {
+    "message": "Ve výchozím stavu skrývat zhlédnutá",
+    "description": "Setting: hide watched videos as soon as the subscriptions page opens."
+  },
+  "settings_hideWatchedDefaultDesc": {
+    "message": "Automaticky skrývat zhlédnutá videa při načtení stránky Odběry",
+    "description": "Description of settings_hideWatchedDefaultTitle."
+  },
+  "settings_keepStateTitle": {
+    "message": "Zachovat skrývání při přechodu mezi stránkami",
+    "description": "Setting: remember whether Hide watched is on when moving between pages."
+  },
+  "settings_keepStateDesc": {
+    "message": "Zachovat stav přepínače „Skrýt zhlédnuté“ při přechodu na jiné stránky a zpět",
+    "description": "Description of settings_keepStateTitle. \"Hide Watched\" is subs_hideWatched."
+  },
+  "settings_youtubeWatchedTitle": {
+    "message": "Použít indikátor zhlédnutí z YouTube",
+    "description": "Setting: treat videos YouTube shows as watched (red progress bar) as watched."
+  },
+  "settings_youtubeWatchedDesc": {
+    "message": "Označovat videa jako zhlédnutá podle červeného ukazatele průběhu na YouTube. Projeví se po opětovném načtení stránky.",
+    "description": "Description of settings_youtubeWatchedTitle."
+  },
+  "settings_refreshRateTitle": {
+    "message": "Interval kontroly feedu",
+    "description": "Setting: how often the feed is checked for watched videos, in milliseconds."
+  },
+  "settings_refreshRateDesc": {
+    "message": "Jak často hledat a skrývat zhlédnutá videa (jen když je zapnuté „Skrýt zhlédnuté“)",
+    "description": "Description of settings_refreshRateTitle. \"Hide Watched\" is subs_hideWatched."
+  },
+  "settings_millisecondsUnit": {
+    "message": "ms",
+    "description": "Unit after a field in milliseconds (abbreviation)."
+  },
+  "settings_groupInterface": {
+    "message": "Rozhraní",
+    "description": "Heading of the group of settings about the extension's buttons."
+  },
+  "settings_hideWatchedLabelTitle": {
+    "message": "Zobrazit popisek „Skrýt zhlédnuté“",
+    "description": "Setting: show the text subs_hideWatched next to its switch."
+  },
+  "settings_hideWatchedLabelDesc": {
+    "message": "Zobrazit text vedle přepínače pro skrývání zhlédnutých",
+    "description": "Description of settings_hideWatchedLabelTitle."
+  },
+  "settings_markAllLabelTitle": {
+    "message": "Zobrazit tlačítko „Označit vše jako zhlédnuté“",
+    "description": "Setting: show the button subs_markAllWatched."
+  },
+  "settings_markAllLabelDesc": {
+    "message": "Zobrazit text tlačítka pro označení všech videí",
+    "description": "Description of settings_markAllLabelTitle."
+  },
+  "settings_stickRightTitle": {
+    "message": "Připnout ovládání k pravé nabídce",
+    "description": "Setting: put the extension's controls on the right of YouTube's header."
+  },
+  "settings_stickRightDesc": {
+    "message": "Umístit ovládací prvky rozšíření na pravou stranu stránky",
+    "description": "Description of settings_stickRightTitle."
+  },
+  "settings_hideMarkButtonTitle": {
+    "message": "Skrýt tlačítko pro označení jako zhlédnuté",
+    "description": "Setting: don't put the mark-as-watched button on each video."
+  },
+  "settings_hideMarkButtonDesc": {
+    "message": "Skrýt tlačítko pro označení jednotlivých videí jako zhlédnutých/nezhlédnutých",
+    "description": "Description of settings_hideMarkButtonTitle."
+  },
+  "settings_compactTitle": {
+    "message": "Kompaktní rozložení tlačítka",
+    "description": "Setting: a smaller mark-as-watched button next to the video's menu."
+  },
+  "settings_compactDesc": {
+    "message": "Umístit tlačítko vedle nabídky místo do řádku pod metadaty",
+    "description": "Description of settings_compactTitle."
+  },
+  "settings_stopLoadingTitle": {
+    "message": "Tlačítko pro zastavení načítání",
+    "description": "Setting: how the floating button subs_stopLoading looks, or Off."
+  },
+  "settings_stopLoadingDesc": {
+    "message": "Plovoucí tlačítko na stránce Odběry, které zastaví načítání starších videí. Možnost Vypnuto tlačítko skryje a feed se pak načítá vždy",
+    "description": "Description of settings_stopLoadingTitle. \"Off\" is settings_stopLoadingStyleOff."
+  },
+  "settings_stopLoadingStyleText": {
+    "message": "Text",
+    "description": "Option of settings_stopLoadingTitle: the button shows text only."
+  },
+  "settings_stopLoadingStyleIconText": {
+    "message": "Ikona a text",
+    "description": "Option of settings_stopLoadingTitle: the button shows an icon and text."
+  },
+  "settings_stopLoadingStyleIcon": {
+    "message": "Jen ikona",
+    "description": "Option of settings_stopLoadingTitle: the button shows an icon only."
+  },
+  "settings_stopLoadingStyleOff": {
+    "message": "Vypnuto",
+    "description": "Option of settings_stopLoadingTitle: no button."
+  },
+  "settings_cardOtherPages": {
+    "message": "Další stránky YouTube",
+    "description": "Heading of the settings card about pages other than the subscriptions feed."
+  },
+  "settings_supportChannelTitle": {
+    "message": "Zapnout na stránkách kanálů",
+    "description": "Setting: use the extension on channel pages."
+  },
+  "settings_supportChannelDesc": {
+    "message": "Zobrazit ovládací prvky rozšíření na stránkách s videi kanálu",
+    "description": "Description of settings_supportChannelTitle."
+  },
+  "settings_supportHomeTitle": {
+    "message": "Zapnout na domovské stránce",
+    "description": "Setting: use the extension on YouTube's home page."
+  },
+  "settings_supportHomeDesc": {
+    "message": "Zobrazit ovládací prvky rozšíření na domovské stránce YouTube",
+    "description": "Description of settings_supportHomeTitle."
+  },
+  "settings_supportPlaylistTitle": {
+    "message": "Zapnout na stránkách playlistů",
+    "description": "Setting: use the extension on playlist pages."
+  },
+  "settings_supportPlaylistDesc": {
+    "message": "Zobrazit ovládací prvky rozšíření na stránkách playlistů",
+    "description": "Description of settings_supportPlaylistTitle."
+  },
+  "settings_cardGeneral": {
+    "message": "Obecné",
+    "description": "Heading of the settings card with general settings."
+  },
+  "settings_autoStoreTitle": {
+    "message": "Automaticky označovat videa jako zhlédnutá",
+    "description": "Setting: mark a video as watched when you open it."
+  },
+  "settings_autoStoreDesc": {
+    "message": "Automaticky označit video jako zhlédnuté, když na něj klikneš",
+    "description": "Description of settings_autoStoreTitle."
+  },
+  "settings_changelogAutoOpenTitle": {
+    "message": "Po aktualizaci zobrazit seznam změn",
+    "description": "Setting: open the changelog page after the extension updates."
+  },
+  "settings_changelogAutoOpenDesc": {
+    "message": "Po aktualizaci rozšíření automaticky otevřít stránku se seznamem změn",
+    "description": "Description of settings_changelogAutoOpenTitle."
+  },
+  "settings_warnLayoutBreakTitle": {
+    "message": "Upozornit, když změna rozvržení YouTube rozbije rozšíření",
+    "description": "Setting: show a notice when YouTube's layout changes and the extension stops recognising the feed."
+  },
+  "settings_warnLayoutBreakDesc": {
+    "message": "Zobrazit na stránce Odběry upozornění s odkazem pro nahlášení, když YouTube zobrazí videa, která rozšíření nerozpozná",
+    "description": "Description of settings_warnLayoutBreakTitle."
+  },
+  "settings_viewChangelogTitle": {
+    "message": "Zobrazit seznam změn",
+    "description": "Action: open the changelog page."
+  },
+  "settings_viewChangelogDesc": {
+    "message": "Otevřít stránku se seznamem změn a podívat se, co je nového",
+    "description": "Description of settings_viewChangelogTitle."
+  },
+  "settings_viewChangelogButton": {
+    "message": "Seznam změn",
+    "description": "Button that opens the changelog page."
+  },
+  "settings_logLevelTitle": {
+    "message": "Úroveň logování",
+    "description": "Setting: how much the extension writes to the browser console."
+  },
+  "settings_logLevelDesc": {
+    "message": "Kolik informací se zapisuje do konzole prohlížeče",
+    "description": "Description of settings_logLevelTitle."
+  },
+  "settings_logLevelErrors": {
+    "message": "Jen chyby",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_logLevelWarnings": {
+    "message": "Varování",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_logLevelInfo": {
+    "message": "Informace",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_logLevelDebug": {
+    "message": "Ladění (podrobné)",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_saveButton": {
+    "message": "Uložit nastavení",
+    "description": "Button that saves the settings."
+  },
+  "settings_toastSaved": {
+    "message": "Nastavení bylo uloženo",
+    "description": "Notice after the settings were saved."
+  },
+  "settings_toastSyncFailed": {
+    "message": "Nastavení se nepodařilo synchronizovat",
+    "description": "Error notice when the settings couldn't be saved to sync storage."
+  },
+  "settings_cardSyncDiagnostics": {
+    "message": "Diagnostika synchronizace",
+    "description": "Heading of the settings card about syncing between devices."
+  },
+  "settings_syncStorageLabel": {
+    "message": "Úložiště synchronizace:",
+    "description": "Label of how much sync storage is used."
+  },
+  "settings_syncVideosLabel": {
+    "message": "Videa v synchronizaci:",
+    "description": "Label of the number of watched videos in sync storage."
+  },
+  "settings_localVideosLabel": {
+    "message": "Videa v zařízení:",
+    "description": "Label of the number of watched videos stored on this device."
+  },
+  "settings_loading": {
+    "message": "Načítání…",
+    "description": "Shown in place of a value until it is loaded."
+  },
+  "settings_error": {
+    "message": "Chyba",
+    "description": "Shown in place of a value that couldn't be read."
+  },
+  "settings_syncUsage": {
+    "message": "$USED$ kB / 100 kB",
+    "description": "How much sync storage is used, out of the 100 KB browsers allow.",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "12.5"
+      }
+    }
+  },
+  "settings_testSyncTitle": {
+    "message": "Otestovat synchronizaci",
+    "description": "Action: check that sync storage works."
+  },
+  "settings_testSyncDesc": {
+    "message": "Zapsat a přečíst testovací hodnotu a ověřit, že úložiště synchronizace funguje",
+    "description": "Description of settings_testSyncTitle."
+  },
+  "settings_testSyncButton": {
+    "message": "Otestovat",
+    "description": "Button of settings_testSyncTitle."
+  },
+  "settings_testSyncRunning": {
+    "message": "Probíhá test synchronizace…",
+    "description": "Status while the sync test runs."
+  },
+  "settings_testSyncWorking": {
+    "message": "Úložiště synchronizace funguje správně",
+    "description": "Result of the sync test."
+  },
+  "settings_testSyncMismatch": {
+    "message": "Přečtená hodnota se liší od zapsané – data se možná nesynchronizují správně",
+    "description": "Result of the sync test when the value read back differs."
+  },
+  "settings_testSyncFailed": {
+    "message": "Synchronizace selhala: $ERROR$",
+    "description": "Result of the sync test when it failed. $ERROR$ is the browser's reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_forceSyncTitle": {
+    "message": "Vynutit synchronizaci",
+    "description": "Action: write every watched video to sync storage again."
+  },
+  "settings_forceSyncDesc": {
+    "message": "Odeslat všechna místní zhlédnutá videa do úložiště synchronizace",
+    "description": "Description of settings_forceSyncTitle."
+  },
+  "settings_forceSyncButton": {
+    "message": "Synchronizovat",
+    "description": "Button of settings_forceSyncTitle."
+  },
+  "settings_forceSyncRunning": {
+    "message": "Synchronizují se všechna zhlédnutá videa…",
+    "description": "Status while Force Sync runs."
+  },
+  "settings_forceSyncFailed": {
+    "message": "Vynucená synchronizace selhala: $ERROR$",
+    "description": "Result of Force Sync when it failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_forcePullTitle": {
+    "message": "Vynutit stažení ze synchronizace",
+    "description": "Action: replace this device's watched videos with sync storage."
+  },
+  "settings_forcePullDesc": {
+    "message": "Přepsat místní data o zhlédnutých videích daty z úložiště synchronizace. Použij, když je historie zhlédnutí v tomto zařízení zastaralá.",
+    "description": "Description of settings_forcePullTitle."
+  },
+  "settings_forcePullButton": {
+    "message": "Vynutit stažení",
+    "description": "Button of settings_forcePullTitle."
+  },
+  "settings_forcePullRunning": {
+    "message": "Stahování z úložiště synchronizace…",
+    "description": "Status while Force Pull runs."
+  },
+  "settings_forcePullFailed": {
+    "message": "Vynucené stažení selhalo: $ERROR$",
+    "description": "Result of Force Pull when it failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_clearOldestTitle": {
+    "message": "Smazat nejstarší videa",
+    "description": "Action: delete the oldest watched videos to free sync storage."
+  },
+  "settings_clearOldestDesc": {
+    "message": "Odebrat nejstarší zhlédnutá videa a uvolnit kvótu synchronizace",
+    "description": "Description of settings_clearOldestTitle."
+  },
+  "settings_clearOldestInputLabel": {
+    "message": "Počet videí ke smazání",
+    "description": "Screen reader name of the number field of settings_clearOldestTitle."
+  },
+  "settings_clearOldestUnit": {
+    "message": "videí",
+    "description": "Unit after the number field of settings_clearOldestTitle."
+  },
+  "settings_clearOldestButton": {
+    "message": "Smazat nejstarší",
+    "description": "Button of settings_clearOldestTitle."
+  },
+  "settings_clearOldestFailed": {
+    "message": "Videa se nepodařilo smazat: $ERROR$",
+    "description": "Result of Clear Oldest when it failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_cardDataManagement": {
+    "message": "Správa dat",
+    "description": "Heading of the settings card for exporting, importing and deleting watched videos."
+  },
+  "settings_exportTitle": {
+    "message": "Exportovat zhlédnutá videa",
+    "description": "Action: download the watched videos as a file."
+  },
+  "settings_exportDesc": {
+    "message": "Stáhnout zálohu všech zhlédnutých videí jako soubor JSON",
+    "description": "Description of settings_exportTitle."
+  },
+  "settings_exportButton": {
+    "message": "Exportovat",
+    "description": "Button of settings_exportTitle."
+  },
+  "settings_importTitle": {
+    "message": "Importovat zhlédnutá videa",
+    "description": "Action: load watched videos from an exported file."
+  },
+  "settings_importDesc": {
+    "message": "Obnovit zhlédnutá videa z dříve exportovaného souboru JSON",
+    "description": "Description of settings_importTitle."
+  },
+  "settings_importButton": {
+    "message": "Importovat",
+    "description": "Button of settings_importTitle."
+  },
+  "settings_toastSelectFile": {
+    "message": "Nejdřív vyber soubor",
+    "description": "Error notice when Import is pressed without a file."
+  },
+  "settings_toastImportError": {
+    "message": "Soubor pro import se nepodařilo zpracovat",
+    "description": "Error notice when the import file isn't valid."
+  },
+  "settings_clearAllTitle": {
+    "message": "Smazat všechna zhlédnutá videa",
+    "description": "Action: delete all watched videos."
+  },
+  "settings_clearAllDesc": {
+    "message": "Trvale smazat všechna data o zhlédnutých videích. Tuto akci nelze vrátit zpět.",
+    "description": "Description of settings_clearAllTitle."
+  },
+  "settings_clearDataButton": {
+    "message": "Smazat data",
+    "description": "Button that deletes watched video data (in the card and in the confirmation dialog)."
+  },
+  "settings_toastClearedBoth": {
+    "message": "Místní i synchronizovaná data o zhlédnutých videích byla smazána",
+    "description": "Notice after the watched videos were deleted on this device and in sync storage."
+  },
+  "settings_toastClearedPropagate": {
+    "message": "Všechna data o zhlédnutých videích byla smazána (i v synchronizovaných zařízeních)",
+    "description": "Notice after the watched videos were deleted everywhere, including other synced devices."
+  },
+  "settings_toastClearedLocal": {
+    "message": "Místní data o zhlédnutých videích byla smazána",
+    "description": "Notice after the watched videos were deleted on this device only."
+  },
+  "settings_toastClearedSync": {
+    "message": "Synchronizovaná data o zhlédnutých videích byla smazána",
+    "description": "Notice after the watched videos were deleted in sync storage only."
+  },
+  "settings_footerSuggestion": {
+    "message": "Máš návrh nebo chceš nahlásit chybu?",
+    "description": "Footer of the settings page, followed by the link settings_footerOpenIssue."
+  },
+  "settings_footerOpenIssue": {
+    "message": "Založit issue na GitHubu",
+    "description": "Link to the project's issues on GitHub."
+  },
+  "settings_footerVersion": {
+    "message": "Verze $VERSION$",
+    "description": "Footer of the settings page: the extension's version.",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.30.1"
+      }
+    }
+  },
+  "settings_modalTitle": {
+    "message": "Smazat zhlédnutá videa",
+    "description": "Title of the dialog that confirms deleting watched videos."
+  },
+  "settings_modalBody": {
+    "message": "Trvale smaže data o zhlédnutých videích z úložiště, které vybereš níže.",
+    "description": "Text of the confirmation dialog."
+  },
+  "settings_modalUndone": {
+    "message": "Tuto akci nelze vrátit zpět.",
+    "description": "Warning in bold in the confirmation dialog."
+  },
+  "settings_modalScopeBoth": {
+    "message": "Smazat místní úložiště i úložiště synchronizace",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalScopePropagate": {
+    "message": "Smazat vše a promítnout to do synchronizovaných zařízení",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalScopeLocal": {
+    "message": "Smazat jen místní úložiště",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalScopeSync": {
+    "message": "Smazat jen úložiště synchronizace",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalCancel": {
+    "message": "Zrušit",
+    "description": "Button that closes the confirmation dialog without deleting."
+  },
+  "changelog_pageTitle": {
+    "message": "Co je nového – Better Subscriptions for YouTube",
+    "description": "Browser tab title of the changelog page."
+  },
+  "changelog_heading": {
+    "message": "Díky, že používáš Better Subscriptions!",
+    "description": "Heading of the changelog page."
+  },
+  "changelog_subtitle": {
+    "message": "Podívej se, co se v rozšíření změnilo a co je nového",
+    "description": "Subtitle of the changelog page."
+  },
+  "changelog_whatsNew": {
+    "message": "Novinky ve verzi $VERSION$",
+    "description": "Heading of the latest release's highlights.",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.30.1"
+      }
+    }
+  },
+  "changelog_latestBadge": {
+    "message": "NEJNOVĚJŠÍ",
+    "description": "Badge next to the latest release's heading."
+  },
+  "changelog_helpTitle": {
+    "message": "Chceš pomoct?",
+    "description": "Heading of the card asking for help with the project."
+  },
+  "changelog_helpHobby": {
+    "message": "Toto rozšíření vyvíjím čistě jako hobby projekt ve volném čase. Pokud mi chceš pomoct, stačí i pár milých slov.",
+    "description": "Paragraph of the help card, written by the author."
+  },
+  "changelog_helpSpread": {
+    "message": "Budu rád, když rozšíření doporučíš dál a pomůžeš ho dostat k více lidem.",
+    "description": "Paragraph of the help card."
+  },
+  "changelog_helpContribute": {
+    "message": "Pokud chceš přiložit ruku k dílu, můžeš přispět do zdrojového kódu přes $GITHUB$. A pokud neprogramuješ, je tu i pár neprogramátorských věcí, se kterými bych pomoc moc ocenil (třeba hezčí rozhraní, snímky obrazovky apod.). Podívej se na $HELP_WANTED$.",
+    "description": "Paragraph of the help card. $GITHUB$ is a link reading GitHub; $HELP_WANTED$ is the link changelog_helpWantedLink.",
+    "placeholders": {
+      "github": {
+        "content": "$1",
+        "example": "GitHub"
+      },
+      "help_wanted": {
+        "content": "$2",
+        "example": "issues with the \"Help Wanted\" tag"
+      }
+    }
+  },
+  "changelog_helpWantedLink": {
+    "message": "issues se štítkem „Help Wanted“",
+    "description": "Link to the GitHub issues that ask for help, inside changelog_helpContribute. \"Help Wanted\" is the label's name on GitHub: keep it in English."
+  },
+  "changelog_fullTitle": {
+    "message": "Kompletní seznam změn",
+    "description": "Heading of the full list of releases (the release notes themselves are not translated)."
+  },
+  "changelog_footer": {
+    "message": "Ozvi se na Twitteru $TWITTER$ nebo nahlas problém přes $GITHUB$",
+    "description": "Footer of the changelog page. $TWITTER$ is a link reading @Osa_Soft, $GITHUB$ a link reading GitHub.",
+    "placeholders": {
+      "twitter": {
+        "content": "$1",
+        "example": "@Osa_Soft"
+      },
+      "github": {
+        "content": "$2",
+        "example": "GitHub"
+      }
+    }
+  },
+  "exceptions_listFullCount_one": {
+    "message": "Seznam výjimek je plný ($COUNT$ kanál). Nejdřív nějaký kanál odeber.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list holds the most channels it may. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullCount_few": {
+    "message": "Seznam výjimek je plný ($COUNT$ kanály). Nejdřív nějaký kanál odeber.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list holds the most channels it may. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullCount_other": {
+    "message": "Seznam výjimek je plný ($COUNT$ kanálů). Nejdřív nějaký kanál odeber.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list holds the most channels it may. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullBytes_one": {
+    "message": "Seznam výjimek je plný (smí zabírat nejvýš $COUNT$ bajt úložiště synchronizace). Nejdřív nějaký kanál odeber.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list would take more sync storage than it may. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullBytes_few": {
+    "message": "Seznam výjimek je plný (smí zabírat nejvýš $COUNT$ bajty úložiště synchronizace). Nejdřív nějaký kanál odeber.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list would take more sync storage than it may. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullBytes_other": {
+    "message": "Seznam výjimek je plný (smí zabírat nejvýš $COUNT$ bajtů úložiště synchronizace). Nejdřív nějaký kanál odeber.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list would take more sync storage than it may. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningQuota_one": {
+    "message": "Upozornění: $COUNT$ video není synchronizované kvůli limitu úložiště. Toto starší video bude jen v tomto zařízení. Místo uvolníš pomocí „Smazat nejstarší videa“.",
+    "description": "Sync diagnostics: sync storage is full, so the oldest watched videos are only stored on this device. 'Clear oldest videos' is settings_clearOldestTitle. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningQuota_few": {
+    "message": "Upozornění: $COUNT$ videa nejsou synchronizovaná kvůli limitu úložiště. Tato starší videa budou jen v tomto zařízení. Místo uvolníš pomocí „Smazat nejstarší videa“.",
+    "description": "Sync diagnostics: sync storage is full, so the oldest watched videos are only stored on this device. 'Clear oldest videos' is settings_clearOldestTitle. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningQuota_other": {
+    "message": "Upozornění: $COUNT$ videí není synchronizováno kvůli limitu úložiště. Tato starší videa budou jen v tomto zařízení. Místo uvolníš pomocí „Smazat nejstarší videa“.",
+    "description": "Sync diagnostics: sync storage is full, so the oldest watched videos are only stored on this device. 'Clear oldest videos' is settings_clearOldestTitle. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningNotSyncedYet_one": {
+    "message": "$COUNT$ video v tomto zařízení ještě není v úložišti synchronizace. Prohlížeč možná ještě nedokončil synchronizaci s ostatními zařízeními – počkej pár minut nebo spusť synchronizaci ručně (Firefox: nabídka účtu > Synchronizovat). Dokud se počty neshodují, nepoužívej „Vynutit stažení“: nahradilo by historii v tomto zařízení obsahem úložiště synchronizace.",
+    "description": "Sync diagnostics: this device has more watched videos than sync storage, probably because syncing hasn't finished. 'Force Pull' is settings_forcePullButton; 'Sync Now' is Firefox's own menu item. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningNotSyncedYet_few": {
+    "message": "$COUNT$ videa v tomto zařízení ještě nejsou v úložišti synchronizace. Prohlížeč možná ještě nedokončil synchronizaci s ostatními zařízeními – počkej pár minut nebo spusť synchronizaci ručně (Firefox: nabídka účtu > Synchronizovat). Dokud se počty neshodují, nepoužívej „Vynutit stažení“: nahradilo by historii v tomto zařízení obsahem úložiště synchronizace.",
+    "description": "Sync diagnostics: this device has more watched videos than sync storage, probably because syncing hasn't finished. 'Force Pull' is settings_forcePullButton; 'Sync Now' is Firefox's own menu item. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningNotSyncedYet_other": {
+    "message": "$COUNT$ videí v tomto zařízení ještě není v úložišti synchronizace. Prohlížeč možná ještě nedokončil synchronizaci s ostatními zařízeními – počkej pár minut nebo spusť synchronizaci ručně (Firefox: nabídka účtu > Synchronizovat). Dokud se počty neshodují, nepoužívej „Vynutit stažení“: nahradilo by historii v tomto zařízení obsahem úložiště synchronizace.",
+    "description": "Sync diagnostics: this device has more watched videos than sync storage, probably because syncing hasn't finished. 'Force Pull' is settings_forcePullButton; 'Sync Now' is Firefox's own menu item. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsCount_one": {
+    "message": "$COUNT$ vzor názvu",
+    "description": "Shown next to settings_advancedFilters: how many title patterns are active. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsCount_few": {
+    "message": "$COUNT$ vzory názvů",
+    "description": "Shown next to settings_advancedFilters: how many title patterns are active. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsCount_other": {
+    "message": "$COUNT$ vzorů názvů",
+    "description": "Shown next to settings_advancedFilters: how many title patterns are active. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsInvalid_one": {
+    "message": "$COUNT$ neplatný",
+    "description": "Shown next to settings_advancedFilters after settings_titlePatternsCount: how many lines are not valid patterns. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsInvalid_few": {
+    "message": "$COUNT$ neplatné",
+    "description": "Shown next to settings_advancedFilters after settings_titlePatternsCount: how many lines are not valid patterns. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsInvalid_other": {
+    "message": "$COUNT$ neplatných",
+    "description": "Shown next to settings_advancedFilters after settings_titlePatternsCount: how many lines are not valid patterns. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forceSyncDone_one": {
+    "message": "Synchronizováno $COUNT$ video do cloudového úložiště",
+    "description": "Result of Force Sync. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forceSyncDone_few": {
+    "message": "Synchronizována $COUNT$ videa do cloudového úložiště",
+    "description": "Result of Force Sync. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forceSyncDone_other": {
+    "message": "Synchronizováno $COUNT$ videí do cloudového úložiště",
+    "description": "Result of Force Sync. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forcePullDone_one": {
+    "message": "Staženo $COUNT$ video z úložiště synchronizace",
+    "description": "Result of Force Pull. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forcePullDone_few": {
+    "message": "Stažena $COUNT$ videa z úložiště synchronizace",
+    "description": "Result of Force Pull. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forcePullDone_other": {
+    "message": "Staženo $COUNT$ videí z úložiště synchronizace",
+    "description": "Result of Force Pull. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestRunning_one": {
+    "message": "Mazání $COUNT$ nejstaršího videa…",
+    "description": "Status while Clear Oldest runs. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestRunning_few": {
+    "message": "Mazání $COUNT$ nejstarších videí…",
+    "description": "Status while Clear Oldest runs. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestRunning_other": {
+    "message": "Mazání $COUNT$ nejstarších videí…",
+    "description": "Status while Clear Oldest runs. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestDone_one": {
+    "message": "Smazáno $COUNT$ nejstarší video. Kvóta byla uvolněna.",
+    "description": "Result of Clear Oldest. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestDone_few": {
+    "message": "Smazána $COUNT$ nejstarší videa. Kvóta byla uvolněna.",
+    "description": "Result of Clear Oldest. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestDone_other": {
+    "message": "Smazáno $COUNT$ nejstarších videí. Kvóta byla uvolněna.",
+    "description": "Result of Clear Oldest. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastExported_one": {
+    "message": "Exportováno $COUNT$ video",
+    "description": "Notice after an export. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastExported_few": {
+    "message": "Exportována $COUNT$ videa",
+    "description": "Notice after an export. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastExported_other": {
+    "message": "Exportováno $COUNT$ videí",
+    "description": "Notice after an export. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImported_one": {
+    "message": "Úspěšně importováno $COUNT$ video",
+    "description": "Notice after an import. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImported_few": {
+    "message": "Úspěšně importována $COUNT$ videa",
+    "description": "Notice after an import. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImported_other": {
+    "message": "Úspěšně importováno $COUNT$ videí",
+    "description": "Notice after an import. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImportedPartly_one": {
+    "message": "Importováno $COUNT$ video (synchronizováno: $SYNCED$)",
+    "description": "Notice after an import when not all videos fit in sync storage. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "synced": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "settings_toastImportedPartly_few": {
+    "message": "Importována $COUNT$ videa (synchronizováno: $SYNCED$)",
+    "description": "Notice after an import when not all videos fit in sync storage. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "synced": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "settings_toastImportedPartly_other": {
+    "message": "Importováno $COUNT$ videí (synchronizováno: $SYNCED$)",
+    "description": "Notice after an import when not all videos fit in sync storage. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "synced": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  }
+}
