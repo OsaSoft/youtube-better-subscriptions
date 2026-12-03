@@ -461,6 +461,23 @@
 
                     <div class="setting-item">
                         <div class="setting-info">
+                            <span class="setting-title" id="setting-ui-language-title" data-i18n="settings_languageTitle">Language</span>
+                            <span class="setting-description" id="setting-ui-language-desc" data-i18n="settings_languageDesc">The language of the extension's buttons and pages. Open YouTube tabs switch when reloaded.</span>
+                        </div>
+                        <div class="select-wrapper">
+                            <!-- each language by its own name (UI_LANGUAGES in util.js), not translated -->
+                            <select id="settings.ui.language" class="select-dropdown" aria-labelledby="setting-ui-language-title" aria-describedby="setting-ui-language-desc">
+                                <option value="" data-i18n="settings_languageBrowser">Browser language</option>
+                                <option value="en" lang="en">English</option>
+                                <option value="de" lang="de">Deutsch</option>
+                                <option value="es" lang="es">Español</option>
+                                <option value="cs" lang="cs">Čeština</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
                             <span class="setting-title" data-i18n="settings_logLevelTitle">Log level</span>
                             <span class="setting-description" data-i18n="settings_logLevelDesc">Control how much information is logged to the browser console</span>
                         </div>

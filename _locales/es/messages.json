@@ -741,6 +741,18 @@
     "message": "Novedades",
     "description": "Button that opens the changelog page."
   },
+  "settings_languageTitle": {
+    "message": "Idioma",
+    "description": "Setting: the language of the extension, instead of the browser's."
+  },
+  "settings_languageDesc": {
+    "message": "El idioma de los botones y páginas de la extensión. Las pestañas de YouTube abiertas cambian al recargarlas.",
+    "description": "Description of settings_languageTitle."
+  },
+  "settings_languageBrowser": {
+    "message": "Idioma del navegador",
+    "description": "Option of settings_languageTitle: follow the browser's language (the default). The other options are each language's own name and aren't translated."
+  },
   "settings_logLevelTitle": {
     "message": "Nivel de registro",
     "description": "Setting: how much the extension writes to the browser console."

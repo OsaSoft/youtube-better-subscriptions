@@ -761,6 +761,18 @@
     "message": "Seznam změn",
     "description": "Button that opens the changelog page."
   },
+  "settings_languageTitle": {
+    "message": "Jazyk",
+    "description": "Setting: the language of the extension, instead of the browser's."
+  },
+  "settings_languageDesc": {
+    "message": "Jazyk tlačítek a stránek rozšíření. Otevřené karty YouTube se přepnou po opětovném načtení.",
+    "description": "Description of settings_languageTitle."
+  },
+  "settings_languageBrowser": {
+    "message": "Jazyk prohlížeče",
+    "description": "Option of settings_languageTitle: follow the browser's language (the default). The other options are each language's own name and aren't translated."
+  },
   "settings_logLevelTitle": {
     "message": "Úroveň logování",
     "description": "Setting: how much the extension writes to the browser console."

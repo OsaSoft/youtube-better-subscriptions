@@ -26,10 +26,6 @@ const STOP_LOADING_ATTR = PREFIX + "stop-loading";
 // storage.local and treats such keys as (old format) video ids.
 const STOP_LOADING_KEY = "subs_stop_loading_older";
 const STOP_LOADING_STYLES = ["text", "icon-text", "icon", "off"];
-const STOP_LOADING_LABEL = msg("subs_stopLoading");
-const RESUME_LOADING_LABEL = msg("subs_resumeLoading");
-const MARK_WATCHED_LABEL = msg("subs_markWatched");
-const MARK_UNWATCHED_LABEL = msg("subs_markUnwatched");
 // The notice after "Mark all as watched" (#306); {count} is the number of videos
 const MARK_ALL_DONE_ONE = "Marked 1 video as watched";
 const MARK_ALL_DONE_MANY = "Marked {count} videos as watched";
@@ -151,7 +147,8 @@ function buildSvgIcon(shapes) {
 function renderStopLoadingButton(button) {
     let style = getStopLoadingStyle();
     let stopped = isLoadingOlderStopped();
-    let label = stopped ? RESUME_LOADING_LABEL : STOP_LOADING_LABEL;
+    // looked up here, not when the script loads: the language chosen in settings loads after that
+    let label = stopped ? msg("subs_resumeLoading") : msg("subs_stopLoading");
 
     button.setAttribute("data-state", stopped ? "stopped" : "loading");
     button.setAttribute("data-style", style);
@@ -893,7 +890,7 @@ function buildMarkWatchedButton(dismissibleDiv, item, videoId, isMarkWatchedBtn 
     button.classList.add(isMarkWatchedBtn ? "subs-btn-mark-watched" : "subs-btn-mark-unwatched");
     button.setAttribute("role", "button");
     // Both buttons are images (WATCHED is only its crossed eye in the compact layout): name them
-    let label = isMarkWatchedBtn ? MARK_WATCHED_LABEL : MARK_UNWATCHED_LABEL;
+    let label = isMarkWatchedBtn ? msg("subs_markWatched") : msg("subs_markUnwatched");
     button.setAttribute("title", label);
     button.setAttribute("aria-label", label);
 

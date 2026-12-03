@@ -741,6 +741,18 @@
     "message": "Änderungen",
     "description": "Button that opens the changelog page."
   },
+  "settings_languageTitle": {
+    "message": "Sprache",
+    "description": "Setting: the language of the extension, instead of the browser's."
+  },
+  "settings_languageDesc": {
+    "message": "Die Sprache der Schaltflächen und Seiten der Erweiterung. Offene YouTube-Tabs wechseln nach dem Neuladen.",
+    "description": "Description of settings_languageTitle."
+  },
+  "settings_languageBrowser": {
+    "message": "Sprache des Browsers",
+    "description": "Option of settings_languageTitle: follow the browser's language (the default). The other options are each language's own name and aren't translated."
+  },
   "settings_logLevelTitle": {
     "message": "Protokollstufe",
     "description": "Setting: how much the extension writes to the browser console."

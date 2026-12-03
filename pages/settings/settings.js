@@ -87,6 +87,8 @@ function saveSettings() {
             showToast(msg("settings_toastSyncFailed"), "error");
         } else {
             showToast(msg("settings_toastSaved"), "success");
+            // a new language: the page reloads in it, once "saved" could be read
+            setTimeout(() => followUiLanguage(values["settings.ui.language"]), 800);
         }
     });
     brwsr.storage.local.set({[SETTINGS_LOCAL_KEY]: values});

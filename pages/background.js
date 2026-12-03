@@ -11,11 +11,25 @@ try {
     }
 }
 
-brwsr.runtime.onMessage.addListener(function (message) {
+// The languages in _locales that settings.ui.language may pick (UI_LANGUAGES in util.js)
+const UI_LANGUAGE_CODES = ["en", "de", "es", "cs"];
+
+brwsr.runtime.onMessage.addListener(function (message, sender, sendResponse) {
     switch (message.action) {
         case "openOptionsPage":
             brwsr.runtime.openOptionsPage();
             break;
+        case "getUiCatalogs":
+            // A content script's messages in the language chosen in settings (#309): content scripts
+            // can't read _locales themselves, it isn't web accessible. Its own messages, then English's.
+            if (!UI_LANGUAGE_CODES.includes(message.language)) {
+                sendResponse(null);
+                break;
+            }
+            Promise.all((message.language === "en" ? ["en"] : [message.language, "en"]).map(language =>
+                fetch(brwsr.runtime.getURL("_locales/" + language + "/messages.json")).then(response => response.json())))
+                .then(catalogs => sendResponse(catalogs), () => sendResponse(null));
+            return true; // answers asynchronously
         default:
             break;
     }

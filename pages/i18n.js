@@ -1,4 +1,5 @@
-// Puts the extension's pages into the browser's language (#309), from _locales via msg() in util.js.
+// Puts the extension's pages into the browser's language, or the one chosen in settings (#309),
+// from _locales via msg() in util.js.
 // Loaded as the last script of <body>, without defer, so the text changes before the first paint.
 //
 // data-i18n="key"            the element's text. Child elements stay: they stand for the message's
@@ -43,4 +44,17 @@ function localizePage() {
     }
 }
 
+// The page shows the language from its own copy of the setting (util.js): bring that in line with
+// storage.sync, where the setting lives, e.g. after it changed on another device
+function checkPageUiLanguage() {
+    let api = typeof browser !== "undefined" ? browser : (typeof chrome !== "undefined" ? chrome : null);
+    if (!api || !api.storage || !isExtensionPage()) {
+        return;
+    }
+    Promise.resolve(api.storage.sync.get("settings"))
+        .then(items => followUiLanguage(items && items.settings ? items.settings["settings.ui.language"] : ""))
+        .catch(() => {});
+}
+
 localizePage();
+checkPageUiLanguage();

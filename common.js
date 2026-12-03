@@ -29,6 +29,7 @@ const DEFAULT_SETTINGS = {
     "settings.changelog.auto.open": true,
     "settings.warn.layout.break": true,
     "settings.stop.loading.button.style": "icon-text", // text | icon-text | icon | off
+    "settings.ui.language": "", // "" = the browser's language, else a key of UI_LANGUAGES (util.js)
 };
 
 const SETTINGS_KEY = "settings";

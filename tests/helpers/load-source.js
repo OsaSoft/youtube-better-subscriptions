@@ -82,6 +82,13 @@ function loadUtil() {
     global.uiLocale = context.uiLocale;
     global.formatNumber = context.formatNumber;
     global.formatList = context.formatList;
+    global.isUiLanguage = context.isUiLanguage;
+    global.setUiCatalogs = context.setUiCatalogs;
+    global.uiCatalogFiles = context.uiCatalogFiles;
+    global.UI_LANGUAGES = readBinding(context, 'UI_LANGUAGES');
+    global.isExtensionPage = context.isExtensionPage;
+    global.pageUiLanguage = context.pageUiLanguage;
+    global.followUiLanguage = context.followUiLanguage;
 
     return context;
 }

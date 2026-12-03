@@ -1,6 +1,12 @@
 let settings = {...DEFAULT_SETTINGS};
 let settingsLoadedCallbacks = [];
 let settingsLoaded = false;
+// settings are in and being applied (the language may still be loading): later sources are ignored
+let settingsLoadStarted = false;
+// how long to wait for the messages of the language chosen in settings
+const UI_LANGUAGE_TIMEOUT_MS = 2000;
+// counts applyUiLanguage() calls, so an older one answered late doesn't replace a newer language
+let uiLanguageRequest = 0;
 
 // Migrate old boolean log settings to new level system
 function migrateSettings(loadedSettings) {
@@ -59,6 +65,51 @@ function showSettingsUpdatedNotification() {
 }
 
 // Main loading logic
+// The language chosen in settings (#309) is loaded before anything shows text. With the browser's
+// language there's nothing to wait for and done() runs at once; otherwise it runs once the messages
+// are in, or without them (browser's language) if they can't be had.
+function applyUiLanguage(done) {
+    // the extension's own pages load the language themselves, before their first paint (util.js)
+    if (isExtensionPage()) {
+        done();
+        return;
+    }
+    let language = settings["settings.ui.language"];
+    let request = ++uiLanguageRequest;
+    if (!isUiLanguage(language)) {
+        setUiCatalogs(null);
+        done();
+        return;
+    }
+    let finished = false;
+    let timeout = setTimeout(() => finish(null), UI_LANGUAGE_TIMEOUT_MS);
+    let finish = catalogs => {
+        if (finished) {
+            return;
+        }
+        finished = true;
+        clearTimeout(timeout);
+        // a later call (the setting changed meanwhile) decides the language
+        if (request === uiLanguageRequest) {
+            setUiCatalogs(language, catalogs);
+        }
+        done();
+    };
+    try {
+        Promise.resolve(brwsr.runtime.sendMessage({action: "getUiCatalogs", language}))
+            .then(finish, () => finish(null));
+    } catch (e) {
+        finish(null);
+    }
+}
+
+function settingsLoadedNow() {
+    settingsLoaded = true;
+    for (let callback of settingsLoadedCallbacks) {
+        callback();
+    }
+}
+
 async function loadSettings() {
     // Step 1: Try local storage first (fast)
     const localItems = await new Promise(resolve =>
@@ -75,10 +126,8 @@ async function loadSettings() {
         if (localSettings["settings.log.enabled"] !== undefined) {
             brwsr.storage.local.set({[SETTINGS_LOCAL_KEY]: migratedLocal});
         }
-        settingsLoaded = true;
-        for (let callback of settingsLoadedCallbacks) {
-            callback();
-        }
+        settingsLoadStarted = true;
+        applyUiLanguage(settingsLoadedNow);
 
         // Background: fetch sync and update if different
         brwsr.storage.sync.get(SETTINGS_KEY, items => {
@@ -96,27 +145,35 @@ async function loadSettings() {
                 if (syncSettings["settings.log.enabled"] !== undefined) {
                     brwsr.storage.sync.set({[SETTINGS_KEY]: migratedSync});
                 }
-                showSettingsUpdatedNotification();
-                // Trigger UI rebuild if on subscriptions page
-                if (typeof rebuildUI === 'function') rebuildUI();
+                // the language may have changed too: its messages first. Not before the cached
+                // settings are applied, which may still wait for their own language.
+                const applySynced = () => applyUiLanguage(() => {
+                    showSettingsUpdatedNotification();
+                    // Trigger UI rebuild if on subscriptions page
+                    if (typeof rebuildUI === 'function') rebuildUI();
+                });
+                if (settingsLoaded) {
+                    applySynced();
+                } else {
+                    settingsLoadedCallbacks.push(applySynced);
+                }
             }
         });
     } else {
         // First install - wait briefly for sync
         log("No local cache, waiting for sync...");
         let syncTimeout = setTimeout(() => {
-            if (!settingsLoaded) {
+            if (!settingsLoadStarted) {
                 log("Sync timeout, using defaults");
-                settingsLoaded = true;
-                for (let callback of settingsLoadedCallbacks) {
-                    callback();
-                }
+                settingsLoadStarted = true;
+                applyUiLanguage(settingsLoadedNow);
             }
         }, 2000);
 
         brwsr.storage.sync.get(SETTINGS_KEY, items => {
             clearTimeout(syncTimeout);
-            if (settingsLoaded) return; // Timeout already fired
+            if (settingsLoadStarted) return; // Timeout already fired
+            settingsLoadStarted = true;
 
             log("Settings loaded from sync");
             const syncSettings = items[SETTINGS_KEY];
@@ -132,10 +189,7 @@ async function loadSettings() {
                 }
             }
 
-            settingsLoaded = true;
-            for (let callback of settingsLoadedCallbacks) {
-                callback();
-            }
+            applyUiLanguage(settingsLoadedNow);
         });
     }
 }
