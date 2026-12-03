@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings - Better Subscriptions for YouTube</title>
+    <title data-i18n="settings_pageTitle">Settings - Better Subscriptions for YouTube</title>
 
     <link rel="stylesheet" type="text/css" href="../../common.css"/>
     <link rel="stylesheet" type="text/css" href="../common-pages.css"/>
@@ -19,10 +19,10 @@
     <div class="settings-container">
         <!-- Header -->
         <header class="settings-header">
-            <img src="../../icons/icon.svg" alt="Extension icon" class="settings-header__logo">
+            <img src="../../icons/icon.svg" alt="Extension icon" data-i18n-alt="common_logoAlt" class="settings-header__logo">
             <div class="settings-header__content">
-                <h1 class="settings-header__title">Better Subscriptions for YouTube</h1>
-                <p class="settings-header__subtitle">Customize your subscription feed experience</p>
+                <h1 class="settings-header__title" data-i18n="settings_heading">Better Subscriptions for YouTube</h1>
+                <p class="settings-header__subtitle" data-i18n="settings_subtitle">Customize your subscription feed experience</p>
             </div>
         </header>
 
@@ -32,7 +32,7 @@
                 <svg class="settings-card__icon" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/>
                 </svg>
-                <h2 class="settings-card__title">Subscriptions Feed</h2>
+                <h2 class="settings-card__title" data-i18n="settings_cardSubscriptions">Subscriptions Feed</h2>
             </div>
             <div class="settings-card__content">
                 <!-- Loading spinner (single instance) -->
@@ -53,12 +53,13 @@
 
                 <div class="settings-list hidden">
                     <div class="settings-group">
-                        <h3 class="settings-group__title">Anti-Enshittification</h3>
+                        <!-- a fixed term, not translated (#309) -->
+                        <h3 class="settings-group__title" lang="en">Anti-Enshittification</h3>
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-most-relevant-title">Hide Most Relevant section</span>
-                                <span class="setting-description" id="setting-hide-most-relevant-desc">Hide the Most Relevant shelf from subscription feed</span>
+                                <span class="setting-title" id="setting-hide-most-relevant-title" data-i18n="settings_hideMostRelevantTitle">Hide Most Relevant section</span>
+                                <span class="setting-description" id="setting-hide-most-relevant-desc" data-i18n="settings_hideMostRelevantDesc">Hide the Most Relevant shelf from subscription feed</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.most.relevant" aria-labelledby="setting-hide-most-relevant-title" aria-describedby="setting-hide-most-relevant-desc">
@@ -68,8 +69,8 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-shorts-title">Hide Shorts</span>
-                                <span class="setting-description" id="setting-hide-shorts-desc">Automatically hide YouTube Shorts from your feed</span>
+                                <span class="setting-title" id="setting-hide-shorts-title" data-i18n="settings_hideShortsTitle">Hide Shorts</span>
+                                <span class="setting-description" id="setting-hide-shorts-desc" data-i18n="settings_hideShortsDesc">Automatically hide YouTube Shorts from your feed</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.shorts" aria-labelledby="setting-hide-shorts-title" aria-describedby="setting-hide-shorts-desc">
@@ -79,12 +80,12 @@
                     </div>
 
                     <div class="settings-group">
-                        <h3 class="settings-group__title">Content Filters</h3>
+                        <h3 class="settings-group__title" data-i18n="settings_groupContentFilters">Content Filters</h3>
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-premieres-title">Hide Premieres</span>
-                                <span class="setting-description" id="setting-hide-premieres-desc">Hide premiere videos until they are available to watch</span>
+                                <span class="setting-title" id="setting-hide-premieres-title" data-i18n="settings_hidePremieresTitle">Hide Premieres</span>
+                                <span class="setting-description" id="setting-hide-premieres-desc" data-i18n="settings_hidePremieresDesc">Hide premiere videos until they are available to watch</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.premieres" aria-labelledby="setting-hide-premieres-title" aria-describedby="setting-hide-premieres-desc">
@@ -94,8 +95,8 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-lives-title">Hide currently live streams</span>
-                                <span class="setting-description" id="setting-hide-lives-desc">Hide streams while they are live. Once ended, they will appear as regular videos.</span>
+                                <span class="setting-title" id="setting-hide-lives-title" data-i18n="settings_hideLivesTitle">Hide currently live streams</span>
+                                <span class="setting-description" id="setting-hide-lives-desc" data-i18n="settings_hideLivesDesc">Hide streams while they are live. Once ended, they will appear as regular videos.</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.lives" aria-labelledby="setting-hide-lives-title" aria-describedby="setting-hide-lives-desc">
@@ -105,8 +106,8 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-members-only-title">Hide members-only content</span>
-                                <span class="setting-description" id="setting-hide-members-only-desc">Hide videos that require YouTube channel membership to watch</span>
+                                <span class="setting-title" id="setting-hide-members-only-title" data-i18n="settings_hideMembersOnlyTitle">Hide members-only content</span>
+                                <span class="setting-description" id="setting-hide-members-only-desc" data-i18n="settings_hideMembersOnlyDesc">Hide videos that require YouTube channel membership to watch</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.members.only" aria-labelledby="setting-hide-members-only-title" aria-describedby="setting-hide-members-only-desc">
@@ -117,26 +118,26 @@
                         <!-- Channel exceptions (#280): saved on add/remove under their own storage key, not by "Save Settings" -->
                         <div class="setting-item channel-exceptions" id="channel-exceptions">
                             <div class="setting-info">
-                                <span class="setting-title" id="channel-exceptions-title">Channel exceptions</span>
-                                <span class="setting-description" id="channel-exceptions-desc">Premieres, live streams and members-only videos from these channels stay visible while the three options above hide them from everyone else. Hide watched, Hide Shorts, the duration filters and the title patterns still apply. On a channel's Videos or Live page, the "Show … here" switch adds the channel or removes it.</span>
+                                <span class="setting-title" id="channel-exceptions-title" data-i18n="settings_exceptionsTitle">Channel exceptions</span>
+                                <span class="setting-description" id="channel-exceptions-desc" data-i18n="settings_exceptionsDesc">Premieres, live streams and members-only videos from these channels stay visible while the three options above hide them from everyone else. Hide watched, Hide Shorts, the duration filters and the title patterns still apply. On a channel's Videos or Live page, the "Show … here" switch adds the channel or removes it.</span>
                                 <form class="channel-exceptions__form" id="channel-exceptions-form" novalidate>
                                     <input type="text" id="channel-exceptions-input" class="input-text"
-                                           placeholder="@handle or channel URL"
+                                           placeholder="@handle or channel URL" data-i18n-placeholder="settings_exceptionsPlaceholder"
                                            autocomplete="off" spellcheck="false"
-                                           aria-label="Channel to add, as @handle or channel URL"
+                                           aria-label="Channel to add, as @handle or channel URL" data-i18n-aria-label="settings_exceptionsInputLabel"
                                            aria-describedby="channel-exceptions-desc channel-exceptions-error">
-                                    <button type="submit" id="channel-exceptions-add" class="btn btn-secondary">Add</button>
+                                    <button type="submit" id="channel-exceptions-add" class="btn btn-secondary" data-i18n="settings_exceptionsAdd">Add</button>
                                 </form>
                                 <p class="channel-exceptions__error hidden" id="channel-exceptions-error" role="alert"></p>
                                 <ul class="channel-exceptions__list" id="channel-exceptions-list" aria-labelledby="channel-exceptions-title"></ul>
-                                <p class="channel-exceptions__empty" id="channel-exceptions-empty">No channels yet.</p>
+                                <p class="channel-exceptions__empty" id="channel-exceptions-empty" data-i18n="settings_exceptionsEmpty">No channels yet.</p>
                             </div>
                         </div>
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-collabs-title">Hide collaboration videos from non-subscribed channels <span class="badge-experimental">Experimental</span></span>
-                                <span class="setting-description" id="setting-hide-collabs-desc">Hide videos where the uploader is a channel you're not subscribed to (shown because of a tagged collaborator you follow)</span>
+                                <span class="setting-title" id="setting-hide-collabs-title"><span data-i18n="settings_hideCollabsTitle">Hide collaboration videos from non-subscribed channels</span> <span class="badge-experimental" data-i18n="settings_badgeExperimental">Experimental</span></span>
+                                <span class="setting-description" id="setting-hide-collabs-desc" data-i18n="settings_hideCollabsDesc">Hide videos where the uploader is a channel you're not subscribed to (shown because of a tagged collaborator you follow)</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.collabs.unsubscribed" aria-labelledby="setting-hide-collabs-title" aria-describedby="setting-hide-collabs-desc">
@@ -146,13 +147,13 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-duration-shorter-title">Hide videos shorter than</span>
-                                <span class="setting-description" id="setting-hide-duration-shorter-desc">Shorts, premieres and live streams are not affected</span>
+                                <span class="setting-title" id="setting-hide-duration-shorter-title" data-i18n="settings_durationShorterTitle">Hide videos shorter than</span>
+                                <span class="setting-description" id="setting-hide-duration-shorter-desc" data-i18n="settings_durationShorterDesc">Shorts, premieres and live streams are not affected</span>
                             </div>
                             <div class="setting-controls">
                                 <div class="input-group">
-                                    <input type="number" id="settings.hide.duration.shorter.minutes" class="input-number" min="1" step="1" aria-label="Hide videos shorter than, in minutes" aria-describedby="setting-hide-duration-shorter-desc">
-                                    <span class="input-unit" aria-hidden="true">min</span>
+                                    <input type="number" id="settings.hide.duration.shorter.minutes" class="input-number" min="1" step="1" aria-label="Hide videos shorter than, in minutes" data-i18n-aria-label="settings_durationShorterInputLabel" aria-describedby="setting-hide-duration-shorter-desc">
+                                    <span class="input-unit" aria-hidden="true" data-i18n="settings_minutesUnit">min</span>
                                 </div>
                                 <label class="toggle">
                                     <input type="checkbox" id="settings.hide.duration.shorter" aria-labelledby="setting-hide-duration-shorter-title" aria-describedby="setting-hide-duration-shorter-desc">
@@ -163,13 +164,13 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-duration-longer-title">Hide videos longer than</span>
-                                <span class="setting-description" id="setting-hide-duration-longer-desc">Premieres and live streams are not affected</span>
+                                <span class="setting-title" id="setting-hide-duration-longer-title" data-i18n="settings_durationLongerTitle">Hide videos longer than</span>
+                                <span class="setting-description" id="setting-hide-duration-longer-desc" data-i18n="settings_durationLongerDesc">Premieres and live streams are not affected</span>
                             </div>
                             <div class="setting-controls">
                                 <div class="input-group">
-                                    <input type="number" id="settings.hide.duration.longer.minutes" class="input-number" min="1" step="1" aria-label="Hide videos longer than, in minutes" aria-describedby="setting-hide-duration-longer-desc">
-                                    <span class="input-unit" aria-hidden="true">min</span>
+                                    <input type="number" id="settings.hide.duration.longer.minutes" class="input-number" min="1" step="1" aria-label="Hide videos longer than, in minutes" data-i18n-aria-label="settings_durationLongerInputLabel" aria-describedby="setting-hide-duration-longer-desc">
+                                    <span class="input-unit" aria-hidden="true" data-i18n="settings_minutesUnit">min</span>
                                 </div>
                                 <label class="toggle">
                                     <input type="checkbox" id="settings.hide.duration.longer" aria-labelledby="setting-hide-duration-longer-title" aria-describedby="setting-hide-duration-longer-desc">
@@ -181,7 +182,7 @@
                         <!-- Advanced filters (#70): collapsed by default, as most people never use them -->
                         <details class="advanced-filters" id="advanced-filters">
                             <summary class="advanced-filters__summary">
-                                <span class="advanced-filters__title">Advanced filters</span>
+                                <span class="advanced-filters__title" data-i18n="settings_advancedFilters">Advanced filters</span>
                                 <span class="advanced-filters__status hidden" id="advanced-filters-status"></span>
                                 <svg class="advanced-filters__chevron" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/>
@@ -189,11 +190,11 @@
                             </summary>
                             <div class="setting-item advanced-filters__item">
                                 <div class="setting-info">
-                                    <label class="setting-title" for="settings.hide.title.patterns" id="setting-hide-title-patterns-title">Hide videos by title</label>
-                                    <span class="setting-description" id="setting-hide-title-patterns-desc">One pattern per line, ignoring upper and lower case. A video whose title contains a line is hidden. Lines are regular expressions, so <code>trailer|teaser</code> or <code>^live:</code> work too, and <code>\blive\b</code> matches a whole word (spaces at the ends of a line are ignored). Videos are hidden, not marked as watched: delete the line to bring them back.</span>
+                                    <label class="setting-title" for="settings.hide.title.patterns" id="setting-hide-title-patterns-title" data-i18n="settings_titlePatternsTitle">Hide videos by title</label>
+                                    <span class="setting-description" id="setting-hide-title-patterns-desc" data-i18n="settings_titlePatternsDesc">One pattern per line, ignoring upper and lower case. A video whose title contains a line is hidden. Lines are regular expressions, so <code>trailer|teaser</code> or <code>^live:</code> work too, and <code>\blive\b</code> matches a whole word (spaces at the ends of a line are ignored). Videos are hidden, not marked as watched: delete the line to bring them back.</span>
                                     <textarea id="settings.hide.title.patterns" class="input-text input-textarea" rows="4"
                                               spellcheck="false" autocomplete="off" autocapitalize="off"
-                                              placeholder="e.g. trailer|teaser"
+                                              placeholder="e.g. trailer|teaser" data-i18n-placeholder="settings_titlePatternsPlaceholder"
                                               aria-describedby="setting-hide-title-patterns-desc title-patterns-error"></textarea>
                                     <p class="advanced-filters__error hidden" id="title-patterns-error" aria-live="polite"></p>
                                 </div>
@@ -202,12 +203,12 @@
                     </div>
 
                     <div class="settings-group">
-                        <h3 class="settings-group__title">Watched Videos</h3>
+                        <h3 class="settings-group__title" data-i18n="settings_groupWatchedVideos">Watched Videos</h3>
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-watched-default-title">Hide watched by default</span>
-                                <span class="setting-description" id="setting-hide-watched-default-desc">Automatically hide watched videos when loading the subscriptions page</span>
+                                <span class="setting-title" id="setting-hide-watched-default-title" data-i18n="settings_hideWatchedDefaultTitle">Hide watched by default</span>
+                                <span class="setting-description" id="setting-hide-watched-default-desc" data-i18n="settings_hideWatchedDefaultDesc">Automatically hide watched videos when loading the subscriptions page</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.watched.default" aria-labelledby="setting-hide-watched-default-title" aria-describedby="setting-hide-watched-default-desc">
@@ -217,8 +218,8 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-keep-state-title">Keep hide state through navigation</span>
-                                <span class="setting-description" id="setting-keep-state-desc">Preserve the "Hide Watched" checkbox state when navigating to other pages and back</span>
+                                <span class="setting-title" id="setting-keep-state-title" data-i18n="settings_keepStateTitle">Keep hide state through navigation</span>
+                                <span class="setting-description" id="setting-keep-state-desc" data-i18n="settings_keepStateDesc">Preserve the "Hide Watched" checkbox state when navigating to other pages and back</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.watched.keep.state" aria-labelledby="setting-keep-state-title" aria-describedby="setting-keep-state-desc">
@@ -228,8 +229,8 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-youtube-watched-title">Use YouTube's watched indicator</span>
-                                <span class="setting-description" id="setting-youtube-watched-desc">Mark videos as watched based on YouTube's red progress bar. Requires page reload to apply.</span>
+                                <span class="setting-title" id="setting-youtube-watched-title" data-i18n="settings_youtubeWatchedTitle">Use YouTube's watched indicator</span>
+                                <span class="setting-description" id="setting-youtube-watched-desc" data-i18n="settings_youtubeWatchedDesc">Mark videos as watched based on YouTube's red progress bar. Requires page reload to apply.</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.mark.watched.youtube.watched" aria-labelledby="setting-youtube-watched-title" aria-describedby="setting-youtube-watched-desc">
@@ -239,23 +240,23 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title">Feed refresh rate</span>
-                                <span class="setting-description">How often to check for and hide watched videos (only when "Hide Watched" is active)</span>
+                                <span class="setting-title" data-i18n="settings_refreshRateTitle">Feed refresh rate</span>
+                                <span class="setting-description" data-i18n="settings_refreshRateDesc">How often to check for and hide watched videos (only when "Hide Watched" is active)</span>
                             </div>
                             <div class="input-group">
                                 <input type="number" id="settings.hide.watched.refresh.rate" class="input-number" min="100" step="100">
-                                <span class="input-unit">ms</span>
+                                <span class="input-unit" data-i18n="settings_millisecondsUnit">ms</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="settings-group">
-                        <h3 class="settings-group__title">Interface</h3>
+                        <h3 class="settings-group__title" data-i18n="settings_groupInterface">Interface</h3>
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-watched-label-title">Show "Hide Watched" label</span>
-                                <span class="setting-description" id="setting-hide-watched-label-desc">Display the label text next to the hide watched button</span>
+                                <span class="setting-title" id="setting-hide-watched-label-title" data-i18n="settings_hideWatchedLabelTitle">Show "Hide Watched" label</span>
+                                <span class="setting-description" id="setting-hide-watched-label-desc" data-i18n="settings_hideWatchedLabelDesc">Display the label text next to the hide watched button</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.watched.label" aria-labelledby="setting-hide-watched-label-title" aria-describedby="setting-hide-watched-label-desc">
@@ -265,8 +266,8 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-watched-all-label-title">Show "Mark all as watched" label</span>
-                                <span class="setting-description" id="setting-hide-watched-all-label-desc">Display the label text next to the mark all button</span>
+                                <span class="setting-title" id="setting-hide-watched-all-label-title" data-i18n="settings_markAllLabelTitle">Show "Mark all as watched" label</span>
+                                <span class="setting-description" id="setting-hide-watched-all-label-desc" data-i18n="settings_markAllLabelDesc">Display the label text next to the mark all button</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.watched.all.label" aria-labelledby="setting-hide-watched-all-label-title" aria-describedby="setting-hide-watched-all-label-desc">
@@ -276,8 +277,8 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-ui-stick-right-title">Stick UI to the right menu</span>
-                                <span class="setting-description" id="setting-ui-stick-right-desc">Position the extension controls on the right side of the page</span>
+                                <span class="setting-title" id="setting-ui-stick-right-title" data-i18n="settings_stickRightTitle">Stick UI to the right menu</span>
+                                <span class="setting-description" id="setting-ui-stick-right-desc" data-i18n="settings_stickRightDesc">Position the extension controls on the right side of the page</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.watched.ui.stick.right" aria-labelledby="setting-ui-stick-right-title" aria-describedby="setting-ui-stick-right-desc">
@@ -287,8 +288,8 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-hide-mark-watched-button-title">Hide mark as watched button</span>
-                                <span class="setting-description" id="setting-hide-mark-watched-button-desc">Hide the button to mark individual videos as watched/unwatched</span>
+                                <span class="setting-title" id="setting-hide-mark-watched-button-title" data-i18n="settings_hideMarkButtonTitle">Hide mark as watched button</span>
+                                <span class="setting-description" id="setting-hide-mark-watched-button-desc" data-i18n="settings_hideMarkButtonDesc">Hide the button to mark individual videos as watched/unwatched</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.hide.mark.watched.button" aria-labelledby="setting-hide-mark-watched-button-title" aria-describedby="setting-hide-mark-watched-button-desc">
@@ -298,8 +299,8 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-button-compact-title">Compact button layout</span>
-                                <span class="setting-description" id="setting-button-compact-desc">Place the button next to the menu instead of in a row below the metadata</span>
+                                <span class="setting-title" id="setting-button-compact-title" data-i18n="settings_compactTitle">Compact button layout</span>
+                                <span class="setting-description" id="setting-button-compact-desc" data-i18n="settings_compactDesc">Place the button next to the menu instead of in a row below the metadata</span>
                             </div>
                             <label class="toggle">
                                 <input type="checkbox" id="settings.mark.watched.button.compact"
@@ -311,17 +312,17 @@
 
                         <div class="setting-item">
                             <div class="setting-info">
-                                <span class="setting-title" id="setting-stop-loading-button-title">Stop-loading button</span>
-                                <span class="setting-description" id="setting-stop-loading-button-desc">Floating button on the subscriptions feed that stops YouTube from loading older videos. Off hides the button, and the feed always loads</span>
+                                <span class="setting-title" id="setting-stop-loading-button-title" data-i18n="settings_stopLoadingTitle">Stop-loading button</span>
+                                <span class="setting-description" id="setting-stop-loading-button-desc" data-i18n="settings_stopLoadingDesc">Floating button on the subscriptions feed that stops YouTube from loading older videos. Off hides the button, and the feed always loads</span>
                             </div>
                             <div class="select-wrapper">
                                 <select id="settings.stop.loading.button.style" class="select-dropdown"
                                         aria-labelledby="setting-stop-loading-button-title"
                                         aria-describedby="setting-stop-loading-button-desc">
-                                    <option value="text">Text</option>
-                                    <option value="icon-text">Icon and text</option>
-                                    <option value="icon">Icon only</option>
-                                    <option value="off">Off</option>
+                                    <option value="text" data-i18n="settings_stopLoadingStyleText">Text</option>
+                                    <option value="icon-text" data-i18n="settings_stopLoadingStyleIconText">Icon and text</option>
+                                    <option value="icon" data-i18n="settings_stopLoadingStyleIcon">Icon only</option>
+                                    <option value="off" data-i18n="settings_stopLoadingStyleOff">Off</option>
                                 </select>
                             </div>
                         </div>
@@ -337,7 +338,7 @@
                 <svg class="settings-card__icon" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
                 </svg>
-                <h2 class="settings-card__title">Other YouTube Pages</h2>
+                <h2 class="settings-card__title" data-i18n="settings_cardOtherPages">Other YouTube Pages</h2>
             </div>
             <div class="settings-card__content">
                 <div class="sk-circle loading-spinner">
@@ -358,8 +359,8 @@
                 <div class="settings-list hidden">
                     <div class="setting-item">
                         <div class="setting-info">
-                            <span class="setting-title" id="setting-support-channel-title">Enable on channel pages</span>
-                            <span class="setting-description" id="setting-support-channel-desc">Show extension controls on channel video pages</span>
+                            <span class="setting-title" id="setting-support-channel-title" data-i18n="settings_supportChannelTitle">Enable on channel pages</span>
+                            <span class="setting-description" id="setting-support-channel-desc" data-i18n="settings_supportChannelDesc">Show extension controls on channel video pages</span>
                         </div>
                         <label class="toggle">
                             <input type="checkbox" id="settings.hide.watched.support.channel" aria-labelledby="setting-support-channel-title" aria-describedby="setting-support-channel-desc">
@@ -369,8 +370,8 @@
 
                     <div class="setting-item">
                         <div class="setting-info">
-                            <span class="setting-title" id="setting-support-home-title">Enable on homepage</span>
-                            <span class="setting-description" id="setting-support-home-desc">Show extension controls on the YouTube homepage</span>
+                            <span class="setting-title" id="setting-support-home-title" data-i18n="settings_supportHomeTitle">Enable on homepage</span>
+                            <span class="setting-description" id="setting-support-home-desc" data-i18n="settings_supportHomeDesc">Show extension controls on the YouTube homepage</span>
                         </div>
                         <label class="toggle">
                             <input type="checkbox" id="settings.hide.watched.support.home" aria-labelledby="setting-support-home-title" aria-describedby="setting-support-home-desc">
@@ -380,8 +381,8 @@
 
                     <div class="setting-item">
                         <div class="setting-info">
-                            <span class="setting-title" id="setting-support-playlist-title">Enable on playlist pages</span>
-                            <span class="setting-description" id="setting-support-playlist-desc">Show extension controls on playlist pages</span>
+                            <span class="setting-title" id="setting-support-playlist-title" data-i18n="settings_supportPlaylistTitle">Enable on playlist pages</span>
+                            <span class="setting-description" id="setting-support-playlist-desc" data-i18n="settings_supportPlaylistDesc">Show extension controls on playlist pages</span>
                         </div>
                         <label class="toggle">
                             <input type="checkbox" id="settings.hide.watched.support.playlist" aria-labelledby="setting-support-playlist-title" aria-describedby="setting-support-playlist-desc">
@@ -398,7 +399,7 @@
                 <svg class="settings-card__icon" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
                 </svg>
-                <h2 class="settings-card__title">General</h2>
+                <h2 class="settings-card__title" data-i18n="settings_cardGeneral">General</h2>
             </div>
             <div class="settings-card__content">
                 <div class="sk-circle loading-spinner">
@@ -419,8 +420,8 @@
                 <div class="settings-list hidden">
                     <div class="setting-item">
                         <div class="setting-info">
-                            <span class="setting-title" id="setting-auto-store-title">Auto-mark videos as watched</span>
-                            <span class="setting-description" id="setting-auto-store-desc">Automatically mark videos as watched when you click on them</span>
+                            <span class="setting-title" id="setting-auto-store-title" data-i18n="settings_autoStoreTitle">Auto-mark videos as watched</span>
+                            <span class="setting-description" id="setting-auto-store-desc" data-i18n="settings_autoStoreDesc">Automatically mark videos as watched when you click on them</span>
                         </div>
                         <label class="toggle">
                             <input type="checkbox" id="settings.hide.watched.auto.store" aria-labelledby="setting-auto-store-title" aria-describedby="setting-auto-store-desc">
@@ -430,8 +431,8 @@
 
                     <div class="setting-item">
                         <div class="setting-info">
-                            <span class="setting-title" id="setting-changelog-auto-open-title">Show changelog on update</span>
-                            <span class="setting-description" id="setting-changelog-auto-open-desc">Automatically open the changelog page when the extension is updated</span>
+                            <span class="setting-title" id="setting-changelog-auto-open-title" data-i18n="settings_changelogAutoOpenTitle">Show changelog on update</span>
+                            <span class="setting-description" id="setting-changelog-auto-open-desc" data-i18n="settings_changelogAutoOpenDesc">Automatically open the changelog page when the extension is updated</span>
                         </div>
                         <label class="toggle">
                             <input type="checkbox" id="settings.changelog.auto.open" aria-labelledby="setting-changelog-auto-open-title" aria-describedby="setting-changelog-auto-open-desc">
@@ -441,8 +442,8 @@
 
                     <div class="setting-item">
                         <div class="setting-info">
-                            <span class="setting-title" id="setting-warn-layout-break-title">Warn when YouTube's layout breaks the extension</span>
-                            <span class="setting-description" id="setting-warn-layout-break-desc">Show a notice on the subscriptions feed when YouTube shows videos the extension can't recognise, with a link to report it</span>
+                            <span class="setting-title" id="setting-warn-layout-break-title" data-i18n="settings_warnLayoutBreakTitle">Warn when YouTube's layout breaks the extension</span>
+                            <span class="setting-description" id="setting-warn-layout-break-desc" data-i18n="settings_warnLayoutBreakDesc">Show a notice on the subscriptions feed when YouTube shows videos the extension can't recognise, with a link to report it</span>
                         </div>
                         <label class="toggle">
                             <input type="checkbox" id="settings.warn.layout.break" aria-labelledby="setting-warn-layout-break-title" aria-describedby="setting-warn-layout-break-desc">
@@ -452,23 +453,40 @@
 
                     <div class="data-action">
                         <div class="data-action__info">
-                            <span class="data-action__title">View changelog</span>
-                            <span class="data-action__description">Open the changelog page to see what's new</span>
+                            <span class="data-action__title" data-i18n="settings_viewChangelogTitle">View changelog</span>
+                            <span class="data-action__description" data-i18n="settings_viewChangelogDesc">Open the changelog page to see what's new</span>
                         </div>
-                        <button id="view-changelog" class="btn btn-secondary">View Changelog</button>
+                        <button id="view-changelog" class="btn btn-secondary" data-i18n="settings_viewChangelogButton">View Changelog</button>
                     </div>
 
                     <div class="setting-item">
                         <div class="setting-info">
-                            <span class="setting-title">Log level</span>
-                            <span class="setting-description">Control how much information is logged to the browser console</span>
+                            <span class="setting-title" id="setting-ui-language-title" data-i18n="settings_languageTitle">Language</span>
+                            <span class="setting-description" id="setting-ui-language-desc" data-i18n="settings_languageDesc">The language of the extension's buttons and pages. Open YouTube tabs switch when reloaded.</span>
+                        </div>
+                        <div class="select-wrapper">
+                            <!-- each language by its own name (UI_LANGUAGES in util.js), not translated -->
+                            <select id="settings.ui.language" class="select-dropdown" aria-labelledby="setting-ui-language-title" aria-describedby="setting-ui-language-desc">
+                                <option value="" data-i18n="settings_languageBrowser">Browser language</option>
+                                <option value="en" lang="en">English</option>
+                                <option value="de" lang="de">Deutsch</option>
+                                <option value="es" lang="es">Español</option>
+                                <option value="cs" lang="cs">Čeština</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-title" data-i18n="settings_logLevelTitle">Log level</span>
+                            <span class="setting-description" data-i18n="settings_logLevelDesc">Control how much information is logged to the browser console</span>
                         </div>
                         <div class="select-wrapper">
                             <select id="settings.log.level" class="select-dropdown">
-                                <option value="1">Errors only</option>
-                                <option value="2">Warnings</option>
-                                <option value="3">Info</option>
-                                <option value="4">Debug (verbose)</option>
+                                <option value="1" data-i18n="settings_logLevelErrors">Errors only</option>
+                                <option value="2" data-i18n="settings_logLevelWarnings">Warnings</option>
+                                <option value="3" data-i18n="settings_logLevelInfo">Info</option>
+                                <option value="4" data-i18n="settings_logLevelDebug">Debug (verbose)</option>
                             </select>
                         </div>
                     </div>
@@ -482,7 +500,7 @@
                 <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
                 </svg>
-                Save Settings
+                <span data-i18n="settings_saveButton">Save Settings</span>
             </button>
         </div>
 
@@ -492,59 +510,59 @@
                 <svg class="settings-card__icon" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
                 </svg>
-                <h2 class="settings-card__title">Sync Diagnostics</h2>
+                <h2 class="settings-card__title" data-i18n="settings_cardSyncDiagnostics">Sync Diagnostics</h2>
             </div>
             <div class="settings-card__content">
                 <div class="settings-list">
                     <div class="sync-status">
                         <div class="sync-status__row">
-                            <span class="sync-status__label">Sync storage:</span>
-                            <span class="sync-status__value" id="sync-storage-usage">Loading...</span>
+                            <span class="sync-status__label" data-i18n="settings_syncStorageLabel">Sync storage:</span>
+                            <span class="sync-status__value" id="sync-storage-usage" data-i18n="settings_loading">Loading...</span>
                         </div>
                         <div class="sync-status__row">
-                            <span class="sync-status__label">Videos in sync:</span>
-                            <span class="sync-status__value" id="sync-video-count">Loading...</span>
+                            <span class="sync-status__label" data-i18n="settings_syncVideosLabel">Videos in sync:</span>
+                            <span class="sync-status__value" id="sync-video-count" data-i18n="settings_loading">Loading...</span>
                         </div>
                         <div class="sync-status__row">
-                            <span class="sync-status__label">Videos in local:</span>
-                            <span class="sync-status__value" id="local-video-count">Loading...</span>
+                            <span class="sync-status__label" data-i18n="settings_localVideosLabel">Videos in local:</span>
+                            <span class="sync-status__value" id="local-video-count" data-i18n="settings_loading">Loading...</span>
                         </div>
                     </div>
 
                     <div class="data-action">
                         <div class="data-action__info">
-                            <span class="data-action__title">Test sync connectivity</span>
-                            <span class="data-action__description">Write and read a test value to verify sync storage is working</span>
+                            <span class="data-action__title" data-i18n="settings_testSyncTitle">Test sync connectivity</span>
+                            <span class="data-action__description" data-i18n="settings_testSyncDesc">Write and read a test value to verify sync storage is working</span>
                         </div>
-                        <button id="test-sync" class="btn btn-secondary">Test Sync</button>
+                        <button id="test-sync" class="btn btn-secondary" data-i18n="settings_testSyncButton">Test Sync</button>
                     </div>
 
                     <div class="data-action">
                         <div class="data-action__info">
-                            <span class="data-action__title">Force re-sync</span>
-                            <span class="data-action__description">Push all local watched videos to sync storage</span>
+                            <span class="data-action__title" data-i18n="settings_forceSyncTitle">Force re-sync</span>
+                            <span class="data-action__description" data-i18n="settings_forceSyncDesc">Push all local watched videos to sync storage</span>
                         </div>
-                        <button id="force-sync" class="btn btn-secondary">Force Sync</button>
+                        <button id="force-sync" class="btn btn-secondary" data-i18n="settings_forceSyncButton">Force Sync</button>
                     </div>
 
                     <div class="data-action">
                         <div class="data-action__info">
-                            <span class="data-action__title">Force pull from sync</span>
-                            <span class="data-action__description">Overwrite local watched video data with sync storage. Use when this device's watched history is out of date.</span>
+                            <span class="data-action__title" data-i18n="settings_forcePullTitle">Force pull from sync</span>
+                            <span class="data-action__description" data-i18n="settings_forcePullDesc">Overwrite local watched video data with sync storage. Use when this device's watched history is out of date.</span>
                         </div>
-                        <button id="force-pull" class="btn btn-secondary">Force Pull</button>
+                        <button id="force-pull" class="btn btn-secondary" data-i18n="settings_forcePullButton">Force Pull</button>
                     </div>
 
                     <div class="data-action">
                         <div class="data-action__info">
-                            <span class="data-action__title">Clear oldest videos</span>
-                            <span class="data-action__description">Remove the oldest watched videos to free up sync quota</span>
+                            <span class="data-action__title" data-i18n="settings_clearOldestTitle">Clear oldest videos</span>
+                            <span class="data-action__description" data-i18n="settings_clearOldestDesc">Remove the oldest watched videos to free up sync quota</span>
                             <div class="data-action__controls">
-                                <input type="number" id="clear-oldest-count" class="input-number" value="500" min="1" max="5000" style="width: 80px;" aria-label="Number of videos to clear">
-                                <span class="input-unit">videos</span>
+                                <input type="number" id="clear-oldest-count" class="input-number" value="500" min="1" max="5000" style="width: 80px;" aria-label="Number of videos to clear" data-i18n-aria-label="settings_clearOldestInputLabel">
+                                <span class="input-unit" data-i18n="settings_clearOldestUnit">videos</span>
                             </div>
                         </div>
-                        <button id="clear-oldest" class="btn btn-secondary">Clear Oldest</button>
+                        <button id="clear-oldest" class="btn btn-secondary" data-i18n="settings_clearOldestButton">Clear Oldest</button>
                     </div>
 
                     <div id="sync-result" class="sync-result"></div>
@@ -558,7 +576,7 @@
                 <svg class="settings-card__icon" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
                 </svg>
-                <h2 class="settings-card__title">Data Management</h2>
+                <h2 class="settings-card__title" data-i18n="settings_cardDataManagement">Data Management</h2>
             </div>
             <div class="settings-card__content">
                 <div class="sk-circle loading-spinner">
@@ -579,21 +597,21 @@
                 <div class="settings-list hidden">
                     <div class="data-action">
                         <div class="data-action__info">
-                            <span class="data-action__title">Export watched videos</span>
-                            <span class="data-action__description">Download a backup of all your watched videos as a JSON file</span>
+                            <span class="data-action__title" data-i18n="settings_exportTitle">Export watched videos</span>
+                            <span class="data-action__description" data-i18n="settings_exportDesc">Download a backup of all your watched videos as a JSON file</span>
                         </div>
                         <button id="watched.export" class="btn btn-secondary">
                             <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
                             </svg>
-                            Export
+                            <span data-i18n="settings_exportButton">Export</span>
                         </button>
                     </div>
 
                     <div class="data-action">
                         <div class="data-action__info">
-                            <span class="data-action__title">Import watched videos</span>
-                            <span class="data-action__description">Restore watched videos from a previously exported JSON file</span>
+                            <span class="data-action__title" data-i18n="settings_importTitle">Import watched videos</span>
+                            <span class="data-action__description" data-i18n="settings_importDesc">Restore watched videos from a previously exported JSON file</span>
                             <div class="data-action__controls">
                                 <input id="watched.import.file" type="file" accept=".json" class="file-input">
                             </div>
@@ -602,20 +620,20 @@
                             <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/>
                             </svg>
-                            Import
+                            <span data-i18n="settings_importButton">Import</span>
                         </button>
                     </div>
 
                     <div class="data-action">
                         <div class="data-action__info">
-                            <span class="data-action__title">Clear all watched videos</span>
-                            <span class="data-action__description">Permanently delete all watched video data. This action cannot be undone.</span>
+                            <span class="data-action__title" data-i18n="settings_clearAllTitle">Clear all watched videos</span>
+                            <span class="data-action__description" data-i18n="settings_clearAllDesc">Permanently delete all watched video data. This action cannot be undone.</span>
                         </div>
                         <button id="watched.clear" class="btn btn-danger">
                             <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
                             </svg>
-                            Clear Data
+                            <span data-i18n="settings_clearDataButton">Clear Data</span>
                         </button>
                     </div>
                 </div>
@@ -625,12 +643,12 @@
         <!-- Footer -->
         <footer class="settings-footer">
             <p class="settings-footer__text">
-                Have a suggestion or found a bug?
-                <a href="https://github.com/OsaSoft/youtube-better-subscriptions/issues" class="settings-footer__link" target="_blank" rel="noopener">
+                <span data-i18n="settings_footerSuggestion">Have a suggestion or found a bug?</span>
+                <a href="https://github.com/OsaSoft/youtube-better-subscriptions/issues" class="settings-footer__link" target="_blank" rel="noopener" data-i18n="settings_footerOpenIssue">
                     Open an issue on GitHub
                 </a>
             </p>
-            <p class="settings-footer__version">Version <span id="extension-version"></span></p>
+            <p class="settings-footer__version" data-i18n="settings_footerVersion">Version <span id="extension-version"></span></p>
         </footer>
     </div>
 
@@ -642,35 +660,37 @@
         <div class="modal__backdrop"></div>
         <div class="modal__dialog">
             <div class="modal__header">
-                <h3 class="modal__title" id="confirm-modal-title">Clear Watched Videos</h3>
+                <h3 class="modal__title" id="confirm-modal-title" data-i18n="settings_modalTitle">Clear Watched Videos</h3>
             </div>
             <div class="modal__body">
-                <p>This will permanently delete watched video data from the storage you select below.</p>
-                <p><strong>This action cannot be undone.</strong></p>
+                <p data-i18n="settings_modalBody">This will permanently delete watched video data from the storage you select below.</p>
+                <p><strong data-i18n="settings_modalUndone">This action cannot be undone.</strong></p>
                 <div class="modal__radio-group">
                     <label class="modal__radio-label">
                         <input type="radio" name="clear-scope" value="both" checked>
-                        Clear local and sync storage
+                        <span data-i18n="settings_modalScopeBoth">Clear local and sync storage</span>
                     </label>
                     <label class="modal__radio-label">
                         <input type="radio" name="clear-scope" value="propagate">
-                        Clear all and propagate to synced devices
+                        <span data-i18n="settings_modalScopePropagate">Clear all and propagate to synced devices</span>
                     </label>
                     <label class="modal__radio-label">
                         <input type="radio" name="clear-scope" value="local">
-                        Clear local storage only
+                        <span data-i18n="settings_modalScopeLocal">Clear local storage only</span>
                     </label>
                     <label class="modal__radio-label">
                         <input type="radio" name="clear-scope" value="sync">
-                        Clear sync storage only
+                        <span data-i18n="settings_modalScopeSync">Clear sync storage only</span>
                     </label>
                 </div>
             </div>
             <div class="modal__footer">
-                <button id="modal-cancel" class="btn btn-secondary">Cancel</button>
-                <button id="modal-confirm" class="btn btn-danger">Clear Data</button>
+                <button id="modal-cancel" class="btn btn-secondary" data-i18n="settings_modalCancel">Cancel</button>
+                <button id="modal-confirm" class="btn btn-danger" data-i18n="settings_clearDataButton">Clear Data</button>
             </div>
         </div>
     </div>
+    <!-- last, and not deferred: the page is in the browser's language before it is first shown -->
+    <script src="../i18n.js"></script>
 </body>
 </html>

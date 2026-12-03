@@ -29,6 +29,7 @@ const DEFAULT_SETTINGS = {
     "settings.changelog.auto.open": true,
     "settings.warn.layout.break": true,
     "settings.stop.loading.button.style": "icon-text", // text | icon-text | icon | off
+    "settings.ui.language": "", // "" = the browser's language, else a key of UI_LANGUAGES (util.js)
 };
 
 const SETTINGS_KEY = "settings";
@@ -85,7 +86,7 @@ function parseTitlePatterns(text) {
         }
         if (regex.test("")) {
             // it would hide every video, and the feed would keep loading older ones to fill up
-            errors.push({line: index + 1, source, message: "it matches every title"});
+            errors.push({line: index + 1, source, message: msg("titlePatterns_matchesEveryTitle")});
             return;
         }
         patterns.push({line: index + 1, source, regex});
@@ -575,14 +576,10 @@ function getSyncCountWarning(localVideoCount, syncVideoCount, syncBytes) {
 
     const notSynced = localVideoCount - syncVideoCount;
     if (syncBytes >= SYNC_QUOTA_NEARLY_FULL_BYTES) {
-        return "Warning: " + notSynced + " videos not synced due to storage quota limit. " +
-            "These older videos will only exist on this device. Use 'Clear oldest videos' to free up space.";
+        return msgCount("sync_warningQuota", notSynced);
     }
 
-    return notSynced + " videos on this device are not in sync storage yet. " +
-        "Your browser may not have finished syncing with your other devices - wait a few minutes " +
-        "or trigger a sync manually (Firefox: account menu > Sync Now). " +
-        "Avoid 'Force Pull' until the counts match, as it would replace this device's history with sync storage.";
+    return msgCount("sync_warningNotSyncedYet", notSynced);
 }
 
 // What sync storage and this device hold, for the settings page's Sync Diagnostics and the toolbar

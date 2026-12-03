@@ -1,0 +1,1434 @@
+{
+  "locale": {
+    "message": "es",
+    "description": "Not shown. The BCP 47 language tag of this translation (e.g. de, or pt-BR for the folder pt_BR): picks the plural rules and the number and list format. Use the folder name of the translation, with a hyphen for the underscore."
+  },
+  "common_logoAlt": {
+    "message": "Icono de la extensión",
+    "description": "Alternative text of the extension's icon in the header of the settings and changelog pages."
+  },
+  "subs_hideWatched": {
+    "message": "Ocultar vistos",
+    "description": "Label next to the switch in YouTube's header that hides watched videos. Keep it short: it sits in YouTube's header next to the search box."
+  },
+  "subs_markAllWatched": {
+    "message": "Marcar todos como vistos",
+    "description": "Button in YouTube's header that marks every video on the page as watched. Keep it short: it sits in YouTube's header next to the search box."
+  },
+  "subs_markAllDone_one": {
+    "message": "$COUNT$ vídeo marcado como visto",
+    "description": "Notice after \"Mark all as watched\" (it can be undone). Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "subs_markAllDone_other": {
+    "message": "$COUNT$ vídeos marcados como vistos",
+    "description": "Notice after \"Mark all as watched\" (it can be undone). Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "subs_markAllNone": {
+    "message": "No hay vídeos sin ver que marcar",
+    "description": "Notice after \"Mark all as watched\" when there was nothing to mark."
+  },
+  "subs_markAllUndo": {
+    "message": "Deshacer",
+    "description": "Button in the notice after \"Mark all as watched\" that undoes it."
+  },
+  "subs_markAllUndoTitle": {
+    "message": "Volver a marcar estos vídeos como no vistos",
+    "description": "Tooltip of subs_markAllUndo."
+  },
+  "subs_markAllClose": {
+    "message": "Cerrar",
+    "description": "Tooltip and accessible name of the button that closes the notice after \"Mark all as watched\"."
+  },
+  "subs_markWatched": {
+    "message": "Marcar como visto",
+    "description": "Tooltip and screen reader name of the button on a video that marks it as watched."
+  },
+  "subs_markUnwatched": {
+    "message": "Visto: haz clic para marcarlo como no visto",
+    "description": "Tooltip and screen reader name of the button on a watched video that marks it as not watched again."
+  },
+  "subs_watchedBadge": {
+    "message": "VISTO",
+    "description": "Word on the button of a watched video in the row layout (compact layout off), drawn in capitals at 12px. Keep it to about 7-9 letters."
+  },
+  "subs_stopLoading": {
+    "message": "Dejar de cargar vídeos anteriores",
+    "description": "Floating button on the subscriptions feed that stops YouTube from loading older videos."
+  },
+  "subs_resumeLoading": {
+    "message": "Volver a cargar vídeos anteriores",
+    "description": "The same floating button while loading is stopped: lets YouTube load older videos again."
+  },
+  "subs_exceptionShowPremieres": {
+    "message": "Mostrar estrenos aquí",
+    "description": "Label of the switch on a channel page that shows this channel's premieres although Hide Premieres is on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionShowLives": {
+    "message": "Mostrar directos aquí",
+    "description": "Label of the switch on a channel page that shows this channel's live streams although Hide live streams is on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionShowMembersOnly": {
+    "message": "Mostrar para miembros aquí",
+    "description": "Label of the switch on a channel page that shows this channel's members-only videos although Hide members-only is on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionShowHiddenTypes": {
+    "message": "Mostrar ocultos aquí",
+    "description": "Label of the same switch while several of the filters (premieres, live streams, members-only) are on. Keep it short: it sits in YouTube's header."
+  },
+  "subs_exceptionTypePremieres": {
+    "message": "estrenos",
+    "description": "One item of the list in the channel switch's tooltip ($TYPES$ in subs_exceptionOnTooltip): premiere videos."
+  },
+  "subs_exceptionTypeLives": {
+    "message": "emisiones en directo",
+    "description": "One item of the list in the channel switch's tooltip ($TYPES$ in subs_exceptionOnTooltip): live streams."
+  },
+  "subs_exceptionTypeMembersOnly": {
+    "message": "vídeos solo para miembros",
+    "description": "One item of the list in the channel switch's tooltip ($TYPES$ in subs_exceptionOnTooltip): videos only channel members can watch."
+  },
+  "subs_exceptionOnTooltip": {
+    "message": "Activado: se muestran $TYPES$ de este canal. Haz clic para volver a ocultarlos.",
+    "description": "Tooltip of the channel switch while it is on.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": "premieres, live streams and members-only videos"
+      }
+    }
+  },
+  "subs_exceptionOffTooltip": {
+    "message": "Desactivado: se ocultan $TYPES$ de este canal. Haz clic para mostrarlos (los demás canales siguen filtrados).",
+    "description": "Tooltip of the channel switch while it is off.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": "premieres, live streams and members-only videos"
+      }
+    }
+  },
+  "subs_settingsSyncedBanner": {
+    "message": "Better Subscriptions: configuración sincronizada y aplicada.",
+    "description": "Short notice on YouTube after the settings changed on another device or tab."
+  },
+  "layout_warningMessage": {
+    "message": "YouTube ha cambiado su diseño; puede que Better Subscriptions no funcione bien ahora.",
+    "description": "Notice shown on the subscriptions feed when YouTube shows videos the extension can't recognise."
+  },
+  "layout_warningReport": {
+    "message": "Informar del problema",
+    "description": "Link in the layout notice that opens a pre-filled GitHub issue (the issue itself stays in English)."
+  },
+  "layout_warningDismiss": {
+    "message": "Cerrar",
+    "description": "Tooltip and accessible name of the button that closes the layout notice."
+  },
+  "popup_documentTitle": {
+    "message": "Better Subscriptions for YouTube",
+    "description": "Toolbar popup: the page title (product name)."
+  },
+  "popup_title": {
+    "message": "Better Subscriptions",
+    "description": "Toolbar popup: heading (short product name)."
+  },
+  "popup_hiddenHeading": {
+    "message": "Ocultos en esta página",
+    "description": "Toolbar popup: card heading when the tab is a page the extension filters."
+  },
+  "popup_pageHeading": {
+    "message": "Esta página",
+    "description": "Toolbar popup: card heading for any other tab."
+  },
+  "popup_totalLabel": {
+    "message": "Total ocultos",
+    "description": "Toolbar popup: tooltip of the total count of hidden videos."
+  },
+  "popup_countsLabel": {
+    "message": "Vídeos ocultos por motivo",
+    "description": "Toolbar popup: accessible name of the list of hidden-video counts."
+  },
+  "popup_reasonWatched": {
+    "message": "Vistos",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonShorts": {
+    "message": "Shorts",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonPremiere": {
+    "message": "Estrenos",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonLive": {
+    "message": "En directo",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonMembersOnly": {
+    "message": "Solo para miembros",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonCollab": {
+    "message": "Colaboraciones (sin suscripción)",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_reasonTitlePattern": {
+    "message": "Patrones de título",
+    "description": "Toolbar popup: reason a video is hidden (row label)."
+  },
+  "popup_durationShorter": {
+    "message": "Demasiado cortos",
+    "description": "Toolbar popup: reason row when the minimum length isn't known."
+  },
+  "popup_durationLonger": {
+    "message": "Demasiado largos",
+    "description": "Toolbar popup: reason row when the maximum length isn't known."
+  },
+  "popup_nothingHidden": {
+    "message": "Ahora mismo no hay nada oculto en esta página.",
+    "description": "Toolbar popup text."
+  },
+  "popup_notYouTube": {
+    "message": "Better Subscriptions funciona en YouTube. Abre YouTube en esta pestaña para ver qué oculta.",
+    "description": "Toolbar popup text."
+  },
+  "popup_reloadTab": {
+    "message": "Vuelve a cargar esta pestaña de YouTube para que la extensión pueda verla.",
+    "description": "Toolbar popup text."
+  },
+  "popup_loading": {
+    "message": "Esta página aún se está cargando. Vuelve a abrir la ventana emergente en un momento.",
+    "description": "Toolbar popup text."
+  },
+  "popup_watchRecorded": {
+    "message": "Este vídeo está guardado como visto. En las páginas de vídeo no se oculta nada.",
+    "description": "Toolbar popup text."
+  },
+  "popup_watchNotRecorded": {
+    "message": "En las páginas de vídeo no se oculta nada.",
+    "description": "Toolbar popup text."
+  },
+  "popup_shortRecorded": {
+    "message": "Este Short está guardado como visto. En las páginas de Shorts no se oculta nada.",
+    "description": "Toolbar popup text."
+  },
+  "popup_shortNotRecorded": {
+    "message": "En las páginas de Shorts no se oculta nada.",
+    "description": "Toolbar popup text."
+  },
+  "popup_turnedOffHome": {
+    "message": "Ocultar vídeos en la página principal está desactivado en la configuración.",
+    "description": "Toolbar popup text."
+  },
+  "popup_turnedOffChannel": {
+    "message": "Ocultar vídeos en las páginas de canal está desactivado en la configuración.",
+    "description": "Toolbar popup text."
+  },
+  "popup_turnedOffPlaylist": {
+    "message": "Ocultar vídeos en las páginas de listas de reproducción está desactivado en la configuración.",
+    "description": "Toolbar popup text."
+  },
+  "popup_inactive": {
+    "message": "Aquí no se filtran vídeos. Better Subscriptions funciona en tu feed de suscripciones y, si lo activas en la configuración, en la página principal y en las páginas de canal y de listas de reproducción.",
+    "description": "Toolbar popup text."
+  },
+  "popup_error": {
+    "message": "No se ha podido leer esta página. Prueba a volver a cargar la pestaña.",
+    "description": "Toolbar popup text."
+  },
+  "popup_hideWatched": {
+    "message": "Ocultar vistos",
+    "description": "Toolbar popup text."
+  },
+  "popup_hideWatchedDescription": {
+    "message": "Igual que el interruptor de la página",
+    "description": "Toolbar popup text."
+  },
+  "popup_historyHeading": {
+    "message": "Historial de reproducciones",
+    "description": "Toolbar popup text."
+  },
+  "popup_storedLabel": {
+    "message": "Vídeos vistos guardados",
+    "description": "Toolbar popup text."
+  },
+  "popup_syncLabel": {
+    "message": "Sincronización",
+    "description": "Toolbar popup: row label for the sync status."
+  },
+  "popup_inSync": {
+    "message": "Sincronizado",
+    "description": "Toolbar popup text."
+  },
+  "popup_unavailable": {
+    "message": "No disponible",
+    "description": "Toolbar popup text."
+  },
+  "popup_openSettings": {
+    "message": "Abrir configuración",
+    "description": "Toolbar popup text."
+  },
+  "popup_reasonShorter": {
+    "message": "Menos de $MINUTES$ min",
+    "description": "Toolbar popup: reason row for the minimum-length filter.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "popup_reasonLonger": {
+    "message": "Más de $MINUTES$ min",
+    "description": "Toolbar popup: reason row for the maximum-length filter.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "10"
+      }
+    }
+  },
+  "popup_totalLabelSpoken": {
+    "message": "$LABEL$:",
+    "description": "Toolbar popup: read out by screen readers before the total count. $LABEL$ is popup_totalLabel.",
+    "placeholders": {
+      "label": {
+        "content": "$1",
+        "example": "Total hidden"
+      }
+    }
+  },
+  "popup_notSynced_one": {
+    "message": "$COUNT$ sin sincronizar",
+    "description": "Toolbar popup: sync status. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSynced_other": {
+    "message": "$COUNT$ sin sincronizar",
+    "description": "Toolbar popup: sync status. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSyncedQuota_one": {
+    "message": "$COUNT$ sin sincronizar: almacenamiento lleno",
+    "description": "Toolbar popup: sync status when sync storage is full. Form for a count of one.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popup_notSyncedQuota_other": {
+    "message": "$COUNT$ sin sincronizar: almacenamiento lleno",
+    "description": "Toolbar popup: sync status when sync storage is full. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "titlePatterns_matchesEveryTitle": {
+    "message": "coincide con todos los títulos",
+    "description": "Why a line of the title patterns is skipped: it would hide every video. Shown as $REASON$ in settings_titlePatternsLineError."
+  },
+  "settings_heading": {
+    "message": "Better Subscriptions for YouTube",
+    "description": "Settings page heading: the product name, usually left as it is."
+  },
+  "settings_pageTitle": {
+    "message": "Configuración - Better Subscriptions for YouTube",
+    "description": "Browser tab title of the settings page."
+  },
+  "settings_subtitle": {
+    "message": "Personaliza tu feed de suscripciones",
+    "description": "Subtitle under the extension's name at the top of the settings page."
+  },
+  "settings_cardSubscriptions": {
+    "message": "Feed de suscripciones",
+    "description": "Heading of the settings card for the subscriptions feed."
+  },
+  "settings_hideMostRelevantTitle": {
+    "message": "Ocultar la sección «Más relevantes»",
+    "description": "Setting: hide YouTube's \"Most relevant\" shelf. Use the name YouTube gives that shelf in your language."
+  },
+  "settings_hideMostRelevantDesc": {
+    "message": "Oculta el estante «Más relevantes» del feed de suscripciones",
+    "description": "Description of settings_hideMostRelevantTitle."
+  },
+  "settings_hideShortsTitle": {
+    "message": "Ocultar Shorts",
+    "description": "Setting: hide YouTube Shorts."
+  },
+  "settings_hideShortsDesc": {
+    "message": "Oculta automáticamente los Shorts de YouTube de tu feed",
+    "description": "Description of settings_hideShortsTitle."
+  },
+  "settings_groupContentFilters": {
+    "message": "Filtros de contenido",
+    "description": "Heading of the group of settings that hide kinds of videos."
+  },
+  "settings_hidePremieresTitle": {
+    "message": "Ocultar estrenos",
+    "description": "Setting: hide premieres that haven't started."
+  },
+  "settings_hidePremieresDesc": {
+    "message": "Oculta los estrenos hasta que se puedan ver",
+    "description": "Description of settings_hidePremieresTitle."
+  },
+  "settings_hideLivesTitle": {
+    "message": "Ocultar emisiones en directo en curso",
+    "description": "Setting: hide streams while they are live."
+  },
+  "settings_hideLivesDesc": {
+    "message": "Oculta las emisiones mientras están en directo. Cuando terminan, aparecen como vídeos normales.",
+    "description": "Description of settings_hideLivesTitle."
+  },
+  "settings_hideMembersOnlyTitle": {
+    "message": "Ocultar contenido solo para miembros",
+    "description": "Setting: hide videos only channel members can watch."
+  },
+  "settings_hideMembersOnlyDesc": {
+    "message": "Oculta los vídeos que solo pueden ver los miembros del canal",
+    "description": "Description of settings_hideMembersOnlyTitle."
+  },
+  "settings_exceptionsTitle": {
+    "message": "Excepciones de canales",
+    "description": "Setting: a list of channels whose premieres, live streams and members-only videos stay visible."
+  },
+  "settings_exceptionsDesc": {
+    "message": "Los estrenos, las emisiones en directo y los vídeos solo para miembros de estos canales siguen visibles mientras las tres opciones de arriba los ocultan en todos los demás. «Ocultar vistos», «Ocultar Shorts», los filtros de duración y los patrones de título se siguen aplicando. En la página Vídeos o En directo de un canal, el interruptor «Mostrar … aquí» añade o quita el canal.",
+    "description": "Description of settings_exceptionsTitle. \"Show … here\" is the switch subs_exceptionShowHiddenTypes and its variants."
+  },
+  "settings_exceptionsPlaceholder": {
+    "message": "@identificador o URL del canal",
+    "description": "Placeholder of the field for adding a channel exception."
+  },
+  "settings_exceptionsInputLabel": {
+    "message": "Canal que añadir, como @identificador o URL del canal",
+    "description": "Screen reader name of the field for adding a channel exception."
+  },
+  "settings_exceptionsAdd": {
+    "message": "Añadir",
+    "description": "Button that adds the channel typed in the field to the channel exceptions."
+  },
+  "settings_exceptionsEmpty": {
+    "message": "Aún no hay canales.",
+    "description": "Shown when the channel exceptions list is empty."
+  },
+  "settings_exceptionsRemove": {
+    "message": "Quitar",
+    "description": "Button next to a channel in the channel exceptions list."
+  },
+  "settings_exceptionsRemoveLabel": {
+    "message": "Quitar $CHANNEL$",
+    "description": "Screen reader name of the remove button next to a channel.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_exceptionsInvalidInput": {
+    "message": "Escribe un canal como @identificador, youtube.com/@identificador o youtube.com/channel/UC…",
+    "description": "Error when the text typed is not a channel. Keep \"youtube.com/@\" and \"youtube.com/channel/UC…\" as they are."
+  },
+  "settings_toastExceptionAdded": {
+    "message": "$CHANNEL$ se ha añadido a las excepciones de canales",
+    "description": "Notice after a channel was added to the channel exceptions.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_toastExceptionAlreadyListed": {
+    "message": "$CHANNEL$ ya está en la lista",
+    "description": "Notice when the channel added is already a channel exception.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_toastExceptionRemoved": {
+    "message": "$CHANNEL$ se ha quitado de las excepciones de canales",
+    "description": "Notice after a channel was removed from the channel exceptions.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      }
+    }
+  },
+  "settings_toastExceptionRemoveFailed": {
+    "message": "No se ha podido quitar $CHANNEL$: $ERROR$",
+    "description": "Error when a channel couldn't be removed. $ERROR$ is the browser's reason, often in English.",
+    "placeholders": {
+      "channel": {
+        "content": "$1",
+        "example": "@linustechtips"
+      },
+      "error": {
+        "content": "$2",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
+  },
+  "settings_hideCollabsTitle": {
+    "message": "Ocultar colaboraciones de canales a los que no estás suscrito",
+    "description": "Setting: hide videos uploaded by a channel you don't follow that appear because a channel you follow is tagged in them."
+  },
+  "settings_badgeExperimental": {
+    "message": "Experimental",
+    "description": "Small badge after the name of an experimental setting."
+  },
+  "settings_hideCollabsDesc": {
+    "message": "Oculta los vídeos subidos por un canal al que no estás suscrito (aparecen porque etiquetan a un canal que sigues)",
+    "description": "Description of settings_hideCollabsTitle."
+  },
+  "settings_durationShorterTitle": {
+    "message": "Ocultar vídeos de menos de",
+    "description": "Setting: hide videos shorter than the number of minutes in the field next to it."
+  },
+  "settings_durationShorterDesc": {
+    "message": "No afecta a Shorts, estrenos ni emisiones en directo",
+    "description": "Description of settings_durationShorterTitle."
+  },
+  "settings_durationShorterInputLabel": {
+    "message": "Ocultar vídeos de menos de, en minutos",
+    "description": "Screen reader name of the minutes field of settings_durationShorterTitle."
+  },
+  "settings_durationLongerTitle": {
+    "message": "Ocultar vídeos de más de",
+    "description": "Setting: hide videos longer than the number of minutes in the field next to it."
+  },
+  "settings_durationLongerDesc": {
+    "message": "No afecta a estrenos ni emisiones en directo",
+    "description": "Description of settings_durationLongerTitle."
+  },
+  "settings_durationLongerInputLabel": {
+    "message": "Ocultar vídeos de más de, en minutos",
+    "description": "Screen reader name of the minutes field of settings_durationLongerTitle."
+  },
+  "settings_minutesUnit": {
+    "message": "min",
+    "description": "Unit after a field in minutes (abbreviation)."
+  },
+  "settings_advancedFilters": {
+    "message": "Filtros avanzados",
+    "description": "Title of a collapsed section with rarely used filters."
+  },
+  "settings_titlePatternsTitle": {
+    "message": "Ocultar vídeos por título",
+    "description": "Setting: hide videos whose title matches one of the lines typed in the field below."
+  },
+  "settings_titlePatternsDesc": {
+    "message": "Un patrón por línea, sin distinguir mayúsculas y minúsculas. Se oculta cada vídeo cuyo título contenga una línea. Las líneas son expresiones regulares, así que $ALTERNATIVES$ o $START$ también funcionan, y $WORD$ busca una palabra completa (los espacios al principio y al final de una línea se ignoran). Los vídeos se ocultan, no se marcan como vistos: borra la línea para que vuelvan a aparecer.",
+    "description": "Description of settings_titlePatternsTitle. The placeholders are code examples shown in a code font; keep all three.",
+    "placeholders": {
+      "alternatives": {
+        "content": "$1",
+        "example": "trailer|teaser"
+      },
+      "start": {
+        "content": "$2",
+        "example": "^live:"
+      },
+      "word": {
+        "content": "$3",
+        "example": "\\blive\\b"
+      }
+    }
+  },
+  "settings_titlePatternsPlaceholder": {
+    "message": "p. ej. tráiler|avance",
+    "description": "Placeholder of the title patterns field. Keep \"trailer|teaser\" or use two words common in video titles in your language."
+  },
+  "settings_titlePatternsLineError": {
+    "message": "La línea $LINE$ no es un patrón válido y se omite ($REASON$)",
+    "description": "Error under the title patterns field. $REASON$ is the browser's reason (often in English) or titlePatterns_matchesEveryTitle.",
+    "placeholders": {
+      "line": {
+        "content": "$1",
+        "example": "2"
+      },
+      "reason": {
+        "content": "$2",
+        "example": "Unterminated group"
+      }
+    }
+  },
+  "settings_titlePatternsTooLong": {
+    "message": "Demasiado largo para guardar: $BYTES$ de $MAX$ bytes. Quita algunos patrones.",
+    "description": "Error under the title patterns field when they take more sync storage than they may.",
+    "placeholders": {
+      "bytes": {
+        "content": "$1",
+        "example": "1,100"
+      },
+      "max": {
+        "content": "$2",
+        "example": "1,024"
+      }
+    }
+  },
+  "settings_toastTitlePatternsTooLong": {
+    "message": "Los patrones de título son demasiado largos para guardarlos",
+    "description": "Error notice when Save Settings is pressed while the title patterns are too long."
+  },
+  "settings_groupWatchedVideos": {
+    "message": "Vídeos vistos",
+    "description": "Heading of the group of settings about watched videos."
+  },
+  "settings_hideWatchedDefaultTitle": {
+    "message": "Ocultar vistos de forma predeterminada",
+    "description": "Setting: hide watched videos as soon as the subscriptions page opens."
+  },
+  "settings_hideWatchedDefaultDesc": {
+    "message": "Oculta automáticamente los vídeos vistos al cargar la página de suscripciones",
+    "description": "Description of settings_hideWatchedDefaultTitle."
+  },
+  "settings_keepStateTitle": {
+    "message": "Mantener la ocultación al navegar",
+    "description": "Setting: remember whether Hide watched is on when moving between pages."
+  },
+  "settings_keepStateDesc": {
+    "message": "Conserva el estado de «Ocultar vistos» al ir a otras páginas y volver",
+    "description": "Description of settings_keepStateTitle. \"Hide Watched\" is subs_hideWatched."
+  },
+  "settings_youtubeWatchedTitle": {
+    "message": "Usar el indicador de visto de YouTube",
+    "description": "Setting: treat videos YouTube shows as watched (red progress bar) as watched."
+  },
+  "settings_youtubeWatchedDesc": {
+    "message": "Marca los vídeos como vistos según la barra de progreso roja de YouTube. Se aplica al volver a cargar la página.",
+    "description": "Description of settings_youtubeWatchedTitle."
+  },
+  "settings_refreshRateTitle": {
+    "message": "Frecuencia de actualización del feed",
+    "description": "Setting: how often the feed is checked for watched videos, in milliseconds."
+  },
+  "settings_refreshRateDesc": {
+    "message": "Cada cuánto se buscan y ocultan los vídeos vistos (solo con «Ocultar vistos» activado)",
+    "description": "Description of settings_refreshRateTitle. \"Hide Watched\" is subs_hideWatched."
+  },
+  "settings_millisecondsUnit": {
+    "message": "ms",
+    "description": "Unit after a field in milliseconds (abbreviation)."
+  },
+  "settings_groupInterface": {
+    "message": "Interfaz",
+    "description": "Heading of the group of settings about the extension's buttons."
+  },
+  "settings_hideWatchedLabelTitle": {
+    "message": "Mostrar la etiqueta «Ocultar vistos»",
+    "description": "Setting: show the text subs_hideWatched next to its switch."
+  },
+  "settings_hideWatchedLabelDesc": {
+    "message": "Muestra el texto junto al interruptor para ocultar vistos",
+    "description": "Description of settings_hideWatchedLabelTitle."
+  },
+  "settings_markAllLabelTitle": {
+    "message": "Mostrar el botón «Marcar todos como vistos»",
+    "description": "Setting: show the button subs_markAllWatched."
+  },
+  "settings_markAllLabelDesc": {
+    "message": "Muestra el botón que marca todos los vídeos como vistos",
+    "description": "Description of settings_markAllLabelTitle."
+  },
+  "settings_stickRightTitle": {
+    "message": "Colocar los controles a la derecha",
+    "description": "Setting: put the extension's controls on the right of YouTube's header."
+  },
+  "settings_stickRightDesc": {
+    "message": "Coloca los controles de la extensión en el lado derecho de la página",
+    "description": "Description of settings_stickRightTitle."
+  },
+  "settings_hideMarkButtonTitle": {
+    "message": "Ocultar el botón «Marcar como visto»",
+    "description": "Setting: don't put the mark-as-watched button on each video."
+  },
+  "settings_hideMarkButtonDesc": {
+    "message": "Oculta el botón para marcar cada vídeo como visto o no visto",
+    "description": "Description of settings_hideMarkButtonTitle."
+  },
+  "settings_compactTitle": {
+    "message": "Botón compacto",
+    "description": "Setting: a smaller mark-as-watched button next to the video's menu."
+  },
+  "settings_compactDesc": {
+    "message": "Coloca el botón junto al menú en lugar de en una fila debajo de los datos del vídeo",
+    "description": "Description of settings_compactTitle."
+  },
+  "settings_stopLoadingTitle": {
+    "message": "Botón «Dejar de cargar»",
+    "description": "Setting: how the floating button subs_stopLoading looks, or Off."
+  },
+  "settings_stopLoadingDesc": {
+    "message": "Botón flotante en el feed de suscripciones que impide que YouTube cargue vídeos anteriores. «Desactivado» oculta el botón y el feed siempre se carga",
+    "description": "Description of settings_stopLoadingTitle. \"Off\" is settings_stopLoadingStyleOff."
+  },
+  "settings_stopLoadingStyleText": {
+    "message": "Texto",
+    "description": "Option of settings_stopLoadingTitle: the button shows text only."
+  },
+  "settings_stopLoadingStyleIconText": {
+    "message": "Icono y texto",
+    "description": "Option of settings_stopLoadingTitle: the button shows an icon and text."
+  },
+  "settings_stopLoadingStyleIcon": {
+    "message": "Solo icono",
+    "description": "Option of settings_stopLoadingTitle: the button shows an icon only."
+  },
+  "settings_stopLoadingStyleOff": {
+    "message": "Desactivado",
+    "description": "Option of settings_stopLoadingTitle: no button."
+  },
+  "settings_cardOtherPages": {
+    "message": "Otras páginas de YouTube",
+    "description": "Heading of the settings card about pages other than the subscriptions feed."
+  },
+  "settings_supportChannelTitle": {
+    "message": "Activar en las páginas de canal",
+    "description": "Setting: use the extension on channel pages."
+  },
+  "settings_supportChannelDesc": {
+    "message": "Muestra los controles de la extensión en las páginas de vídeos de los canales",
+    "description": "Description of settings_supportChannelTitle."
+  },
+  "settings_supportHomeTitle": {
+    "message": "Activar en la página principal",
+    "description": "Setting: use the extension on YouTube's home page."
+  },
+  "settings_supportHomeDesc": {
+    "message": "Muestra los controles de la extensión en la página principal de YouTube",
+    "description": "Description of settings_supportHomeTitle."
+  },
+  "settings_supportPlaylistTitle": {
+    "message": "Activar en las listas de reproducción",
+    "description": "Setting: use the extension on playlist pages."
+  },
+  "settings_supportPlaylistDesc": {
+    "message": "Muestra los controles de la extensión en las páginas de listas de reproducción",
+    "description": "Description of settings_supportPlaylistTitle."
+  },
+  "settings_cardGeneral": {
+    "message": "General",
+    "description": "Heading of the settings card with general settings."
+  },
+  "settings_autoStoreTitle": {
+    "message": "Marcar vídeos como vistos automáticamente",
+    "description": "Setting: mark a video as watched when you open it."
+  },
+  "settings_autoStoreDesc": {
+    "message": "Marca automáticamente los vídeos como vistos al hacer clic en ellos",
+    "description": "Description of settings_autoStoreTitle."
+  },
+  "settings_changelogAutoOpenTitle": {
+    "message": "Mostrar novedades al actualizar",
+    "description": "Setting: open the changelog page after the extension updates."
+  },
+  "settings_changelogAutoOpenDesc": {
+    "message": "Abre automáticamente la página de novedades cuando se actualiza la extensión",
+    "description": "Description of settings_changelogAutoOpenTitle."
+  },
+  "settings_warnLayoutBreakTitle": {
+    "message": "Avisar cuando el diseño de YouTube rompa la extensión",
+    "description": "Setting: show a notice when YouTube's layout changes and the extension stops recognising the feed."
+  },
+  "settings_warnLayoutBreakDesc": {
+    "message": "Muestra un aviso en el feed de suscripciones, con un enlace para informar del problema, cuando YouTube muestra vídeos que la extensión no reconoce",
+    "description": "Description of settings_warnLayoutBreakTitle."
+  },
+  "settings_viewChangelogTitle": {
+    "message": "Ver novedades",
+    "description": "Action: open the changelog page."
+  },
+  "settings_viewChangelogDesc": {
+    "message": "Abre la página de novedades para ver qué ha cambiado",
+    "description": "Description of settings_viewChangelogTitle."
+  },
+  "settings_viewChangelogButton": {
+    "message": "Novedades",
+    "description": "Button that opens the changelog page."
+  },
+  "settings_languageTitle": {
+    "message": "Idioma",
+    "description": "Setting: the language of the extension, instead of the browser's."
+  },
+  "settings_languageDesc": {
+    "message": "El idioma de los botones y páginas de la extensión. Las pestañas de YouTube abiertas cambian al recargarlas.",
+    "description": "Description of settings_languageTitle."
+  },
+  "settings_languageBrowser": {
+    "message": "Idioma del navegador",
+    "description": "Option of settings_languageTitle: follow the browser's language (the default). The other options are each language's own name and aren't translated."
+  },
+  "settings_logLevelTitle": {
+    "message": "Nivel de registro",
+    "description": "Setting: how much the extension writes to the browser console."
+  },
+  "settings_logLevelDesc": {
+    "message": "Controla cuánta información se escribe en la consola del navegador",
+    "description": "Description of settings_logLevelTitle."
+  },
+  "settings_logLevelErrors": {
+    "message": "Solo errores",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_logLevelWarnings": {
+    "message": "Advertencias",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_logLevelInfo": {
+    "message": "Información",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_logLevelDebug": {
+    "message": "Depuración (detallado)",
+    "description": "Option of settings_logLevelTitle."
+  },
+  "settings_saveButton": {
+    "message": "Guardar configuración",
+    "description": "Button that saves the settings."
+  },
+  "settings_toastSaved": {
+    "message": "Configuración guardada",
+    "description": "Notice after the settings were saved."
+  },
+  "settings_toastSyncFailed": {
+    "message": "No se ha podido sincronizar la configuración",
+    "description": "Error notice when the settings couldn't be saved to sync storage."
+  },
+  "settings_cardSyncDiagnostics": {
+    "message": "Diagnóstico de sincronización",
+    "description": "Heading of the settings card about syncing between devices."
+  },
+  "settings_syncStorageLabel": {
+    "message": "Almacenamiento sincronizado:",
+    "description": "Label of how much sync storage is used."
+  },
+  "settings_syncVideosLabel": {
+    "message": "Vídeos sincronizados:",
+    "description": "Label of the number of watched videos in sync storage."
+  },
+  "settings_localVideosLabel": {
+    "message": "Vídeos locales:",
+    "description": "Label of the number of watched videos stored on this device."
+  },
+  "settings_loading": {
+    "message": "Cargando…",
+    "description": "Shown in place of a value until it is loaded."
+  },
+  "settings_error": {
+    "message": "Error",
+    "description": "Shown in place of a value that couldn't be read."
+  },
+  "settings_syncUsage": {
+    "message": "$USED$ KB / 100 KB",
+    "description": "How much sync storage is used, out of the 100 KB browsers allow.",
+    "placeholders": {
+      "used": {
+        "content": "$1",
+        "example": "12.5"
+      }
+    }
+  },
+  "settings_testSyncTitle": {
+    "message": "Probar la sincronización",
+    "description": "Action: check that sync storage works."
+  },
+  "settings_testSyncDesc": {
+    "message": "Escribe y lee un valor de prueba para comprobar que el almacenamiento sincronizado funciona",
+    "description": "Description of settings_testSyncTitle."
+  },
+  "settings_testSyncButton": {
+    "message": "Probar",
+    "description": "Button of settings_testSyncTitle."
+  },
+  "settings_testSyncRunning": {
+    "message": "Probando la sincronización…",
+    "description": "Status while the sync test runs."
+  },
+  "settings_testSyncWorking": {
+    "message": "El almacenamiento sincronizado funciona correctamente",
+    "description": "Result of the sync test."
+  },
+  "settings_testSyncMismatch": {
+    "message": "El valor leído no coincide con el escrito: puede que los datos no se estén sincronizando bien",
+    "description": "Result of the sync test when the value read back differs."
+  },
+  "settings_testSyncFailed": {
+    "message": "Error de sincronización: $ERROR$",
+    "description": "Result of the sync test when it failed. $ERROR$ is the browser's reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_forceSyncTitle": {
+    "message": "Forzar la sincronización",
+    "description": "Action: write every watched video to sync storage again."
+  },
+  "settings_forceSyncDesc": {
+    "message": "Envía todos los vídeos vistos locales al almacenamiento sincronizado",
+    "description": "Description of settings_forceSyncTitle."
+  },
+  "settings_forceSyncButton": {
+    "message": "Sincronizar",
+    "description": "Button of settings_forceSyncTitle."
+  },
+  "settings_forceSyncRunning": {
+    "message": "Sincronizando todos los vídeos vistos…",
+    "description": "Status while Force Sync runs."
+  },
+  "settings_forceSyncFailed": {
+    "message": "No se ha podido forzar la sincronización: $ERROR$",
+    "description": "Result of Force Sync when it failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_forcePullTitle": {
+    "message": "Forzar la descarga desde la sincronización",
+    "description": "Action: replace this device's watched videos with sync storage."
+  },
+  "settings_forcePullDesc": {
+    "message": "Sobrescribe los datos locales de vídeos vistos con el almacenamiento sincronizado. Úsalo cuando el historial de este dispositivo esté desactualizado.",
+    "description": "Description of settings_forcePullTitle."
+  },
+  "settings_forcePullButton": {
+    "message": "Descargar",
+    "description": "Button of settings_forcePullTitle."
+  },
+  "settings_forcePullRunning": {
+    "message": "Descargando del almacenamiento sincronizado…",
+    "description": "Status while Force Pull runs."
+  },
+  "settings_forcePullFailed": {
+    "message": "No se ha podido forzar la descarga: $ERROR$",
+    "description": "Result of Force Pull when it failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_clearOldestTitle": {
+    "message": "Borrar los vídeos más antiguos",
+    "description": "Action: delete the oldest watched videos to free sync storage."
+  },
+  "settings_clearOldestDesc": {
+    "message": "Elimina los vídeos vistos más antiguos para liberar espacio de sincronización",
+    "description": "Description of settings_clearOldestTitle."
+  },
+  "settings_clearOldestInputLabel": {
+    "message": "Número de vídeos que borrar",
+    "description": "Screen reader name of the number field of settings_clearOldestTitle."
+  },
+  "settings_clearOldestUnit": {
+    "message": "vídeos",
+    "description": "Unit after the number field of settings_clearOldestTitle."
+  },
+  "settings_clearOldestButton": {
+    "message": "Borrar antiguos",
+    "description": "Button of settings_clearOldestTitle."
+  },
+  "settings_clearOldestFailed": {
+    "message": "No se han podido borrar los vídeos: $ERROR$",
+    "description": "Result of Clear Oldest when it failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_cardDataManagement": {
+    "message": "Gestión de datos",
+    "description": "Heading of the settings card for exporting, importing and deleting watched videos."
+  },
+  "settings_exportTitle": {
+    "message": "Exportar vídeos vistos",
+    "description": "Action: download the watched videos as a file."
+  },
+  "settings_exportDesc": {
+    "message": "Descarga una copia de seguridad de todos tus vídeos vistos como archivo JSON",
+    "description": "Description of settings_exportTitle."
+  },
+  "settings_exportButton": {
+    "message": "Exportar",
+    "description": "Button of settings_exportTitle."
+  },
+  "settings_importTitle": {
+    "message": "Importar vídeos vistos",
+    "description": "Action: load watched videos from an exported file."
+  },
+  "settings_importDesc": {
+    "message": "Restaura los vídeos vistos desde un archivo JSON exportado antes",
+    "description": "Description of settings_importTitle."
+  },
+  "settings_importButton": {
+    "message": "Importar",
+    "description": "Button of settings_importTitle."
+  },
+  "settings_toastSelectFile": {
+    "message": "Selecciona primero un archivo",
+    "description": "Error notice when Import is pressed without a file."
+  },
+  "settings_toastImportError": {
+    "message": "No se ha podido leer el archivo de importación",
+    "description": "Error notice when the import file isn't valid."
+  },
+  "settings_clearAllTitle": {
+    "message": "Borrar todos los vídeos vistos",
+    "description": "Action: delete all watched videos."
+  },
+  "settings_clearAllDesc": {
+    "message": "Elimina para siempre todos los datos de vídeos vistos. Esta acción no se puede deshacer.",
+    "description": "Description of settings_clearAllTitle."
+  },
+  "settings_clearDataButton": {
+    "message": "Borrar datos",
+    "description": "Button that deletes watched video data (in the card and in the confirmation dialog)."
+  },
+  "settings_toastClearedBoth": {
+    "message": "Se han borrado los vídeos vistos locales y sincronizados",
+    "description": "Notice after the watched videos were deleted on this device and in sync storage."
+  },
+  "settings_toastClearedPropagate": {
+    "message": "Se han borrado todos los vídeos vistos (también en los dispositivos sincronizados)",
+    "description": "Notice after the watched videos were deleted everywhere, including other synced devices."
+  },
+  "settings_toastClearedLocal": {
+    "message": "Se han borrado los vídeos vistos locales",
+    "description": "Notice after the watched videos were deleted on this device only."
+  },
+  "settings_toastClearedSync": {
+    "message": "Se han borrado los vídeos vistos sincronizados",
+    "description": "Notice after the watched videos were deleted in sync storage only."
+  },
+  "settings_footerSuggestion": {
+    "message": "¿Tienes una sugerencia o has encontrado un error?",
+    "description": "Footer of the settings page, followed by the link settings_footerOpenIssue."
+  },
+  "settings_footerOpenIssue": {
+    "message": "Abre una incidencia en GitHub",
+    "description": "Link to the project's issues on GitHub."
+  },
+  "settings_footerVersion": {
+    "message": "Versión $VERSION$",
+    "description": "Footer of the settings page: the extension's version.",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.30.1"
+      }
+    }
+  },
+  "settings_modalTitle": {
+    "message": "Borrar vídeos vistos",
+    "description": "Title of the dialog that confirms deleting watched videos."
+  },
+  "settings_modalBody": {
+    "message": "Se eliminarán para siempre los datos de vídeos vistos del almacenamiento que elijas abajo.",
+    "description": "Text of the confirmation dialog."
+  },
+  "settings_modalUndone": {
+    "message": "Esta acción no se puede deshacer.",
+    "description": "Warning in bold in the confirmation dialog."
+  },
+  "settings_modalScopeBoth": {
+    "message": "Borrar el almacenamiento local y el sincronizado",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalScopePropagate": {
+    "message": "Borrar todo y propagarlo a los dispositivos sincronizados",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalScopeLocal": {
+    "message": "Borrar solo el almacenamiento local",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalScopeSync": {
+    "message": "Borrar solo el almacenamiento sincronizado",
+    "description": "Option in the confirmation dialog."
+  },
+  "settings_modalCancel": {
+    "message": "Cancelar",
+    "description": "Button that closes the confirmation dialog without deleting."
+  },
+  "changelog_pageTitle": {
+    "message": "Novedades - Better Subscriptions for YouTube",
+    "description": "Browser tab title of the changelog page."
+  },
+  "changelog_heading": {
+    "message": "¡Gracias por usar Better Subscriptions!",
+    "description": "Heading of the changelog page."
+  },
+  "changelog_subtitle": {
+    "message": "Descubre qué ha cambiado y qué hay de nuevo en la extensión",
+    "description": "Subtitle of the changelog page."
+  },
+  "changelog_whatsNew": {
+    "message": "Novedades de la v$VERSION$",
+    "description": "Heading of the latest release's highlights.",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "0.30.1"
+      }
+    }
+  },
+  "changelog_latestBadge": {
+    "message": "MÁS RECIENTE",
+    "description": "Badge next to the latest release's heading."
+  },
+  "changelog_helpTitle": {
+    "message": "¿Quieres ayudar?",
+    "description": "Heading of the card asking for help with the project."
+  },
+  "changelog_helpHobby": {
+    "message": "Desarrollo esta extensión como un proyecto personal en mi tiempo libre. Si quieres ayudarme, basta con escribirme unas palabras amables.",
+    "description": "Paragraph of the help card, written by the author."
+  },
+  "changelog_helpSpread": {
+    "message": "Te agradecería que ayudaras a darla a conocer para que llegue a más personas.",
+    "description": "Paragraph of the help card."
+  },
+  "changelog_helpContribute": {
+    "message": "Si prefieres implicarte más, puedes contribuir al código fuente en $GITHUB$. Si no programas, hay cosas que no requieren programar con las que agradecería mucho tu ayuda (como una interfaz más bonita, capturas de pantalla, etc.). Echa un vistazo a las $HELP_WANTED$.",
+    "description": "Paragraph of the help card. $GITHUB$ is a link reading GitHub; $HELP_WANTED$ is the link changelog_helpWantedLink.",
+    "placeholders": {
+      "github": {
+        "content": "$1",
+        "example": "GitHub"
+      },
+      "help_wanted": {
+        "content": "$2",
+        "example": "issues with the \"Help Wanted\" tag"
+      }
+    }
+  },
+  "changelog_helpWantedLink": {
+    "message": "incidencias con la etiqueta «Help Wanted»",
+    "description": "Link to the GitHub issues that ask for help, inside changelog_helpContribute. \"Help Wanted\" is the label's name on GitHub: keep it in English."
+  },
+  "changelog_fullTitle": {
+    "message": "Historial completo de cambios",
+    "description": "Heading of the full list of releases (the release notes themselves are not translated)."
+  },
+  "changelog_footer": {
+    "message": "Escríbeme en Twitter $TWITTER$ o informa de problemas en $GITHUB$",
+    "description": "Footer of the changelog page. $TWITTER$ is a link reading @Osa_Soft, $GITHUB$ a link reading GitHub.",
+    "placeholders": {
+      "twitter": {
+        "content": "$1",
+        "example": "@Osa_Soft"
+      },
+      "github": {
+        "content": "$2",
+        "example": "GitHub"
+      }
+    }
+  },
+  "exceptions_listFullCount_one": {
+    "message": "La lista de excepciones está llena ($COUNT$ canal). Quita primero un canal.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list holds the most channels it may. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullCount_other": {
+    "message": "La lista de excepciones está llena ($COUNT$ canales). Quita primero un canal.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list holds the most channels it may. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullBytes_one": {
+    "message": "La lista de excepciones está llena (puede ocupar $COUNT$ byte del almacenamiento sincronizado). Quita primero un canal.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list would take more sync storage than it may. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "exceptions_listFullBytes_other": {
+    "message": "La lista de excepciones está llena (puede ocupar $COUNT$ bytes del almacenamiento sincronizado). Quita primero un canal.",
+    "description": "Error when a channel can't be added to the channel exceptions: the list would take more sync storage than it may. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningQuota_one": {
+    "message": "Atención: $COUNT$ vídeo no se ha sincronizado por el límite de almacenamiento. Este vídeo antiguo solo estará en este dispositivo. Usa «Borrar los vídeos más antiguos» para liberar espacio.",
+    "description": "Sync diagnostics: sync storage is full, so the oldest watched videos are only stored on this device. 'Clear oldest videos' is settings_clearOldestTitle. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningQuota_other": {
+    "message": "Atención: $COUNT$ vídeos no se han sincronizado por el límite de almacenamiento. Estos vídeos antiguos solo estarán en este dispositivo. Usa «Borrar los vídeos más antiguos» para liberar espacio.",
+    "description": "Sync diagnostics: sync storage is full, so the oldest watched videos are only stored on this device. 'Clear oldest videos' is settings_clearOldestTitle. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningNotSyncedYet_one": {
+    "message": "$COUNT$ vídeo de este dispositivo aún no está en el almacenamiento sincronizado. Puede que tu navegador no haya terminado de sincronizarse con tus otros dispositivos: espera unos minutos o inicia la sincronización a mano (Firefox: menú de la cuenta > Sincronizar ahora). No uses «Descargar» hasta que los números coincidan, porque reemplazaría el historial de este dispositivo con el almacenamiento sincronizado.",
+    "description": "Sync diagnostics: this device has more watched videos than sync storage, probably because syncing hasn't finished. 'Force Pull' is settings_forcePullButton; 'Sync Now' is Firefox's own menu item. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "sync_warningNotSyncedYet_other": {
+    "message": "$COUNT$ vídeos de este dispositivo aún no están en el almacenamiento sincronizado. Puede que tu navegador no haya terminado de sincronizarse con tus otros dispositivos: espera unos minutos o inicia la sincronización a mano (Firefox: menú de la cuenta > Sincronizar ahora). No uses «Descargar» hasta que los números coincidan, porque reemplazaría el historial de este dispositivo con el almacenamiento sincronizado.",
+    "description": "Sync diagnostics: this device has more watched videos than sync storage, probably because syncing hasn't finished. 'Force Pull' is settings_forcePullButton; 'Sync Now' is Firefox's own menu item. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsCount_one": {
+    "message": "$COUNT$ patrón de título",
+    "description": "Shown next to settings_advancedFilters: how many title patterns are active. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsCount_other": {
+    "message": "$COUNT$ patrones de título",
+    "description": "Shown next to settings_advancedFilters: how many title patterns are active. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsInvalid_one": {
+    "message": "$COUNT$ no válido",
+    "description": "Shown next to settings_advancedFilters after settings_titlePatternsCount: how many lines are not valid patterns. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_titlePatternsInvalid_other": {
+    "message": "$COUNT$ no válidos",
+    "description": "Shown next to settings_advancedFilters after settings_titlePatternsCount: how many lines are not valid patterns. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forceSyncDone_one": {
+    "message": "$COUNT$ vídeo sincronizado con el almacenamiento en la nube",
+    "description": "Result of Force Sync. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forceSyncDone_other": {
+    "message": "$COUNT$ vídeos sincronizados con el almacenamiento en la nube",
+    "description": "Result of Force Sync. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forcePullDone_one": {
+    "message": "$COUNT$ vídeo descargado del almacenamiento sincronizado",
+    "description": "Result of Force Pull. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_forcePullDone_other": {
+    "message": "$COUNT$ vídeos descargados del almacenamiento sincronizado",
+    "description": "Result of Force Pull. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestRunning_one": {
+    "message": "Borrando el vídeo más antiguo…",
+    "description": "Status while Clear Oldest runs. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestRunning_other": {
+    "message": "Borrando los $COUNT$ vídeos más antiguos…",
+    "description": "Status while Clear Oldest runs. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestDone_one": {
+    "message": "Se ha borrado $COUNT$ vídeo antiguo. Espacio liberado.",
+    "description": "Result of Clear Oldest. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_clearOldestDone_other": {
+    "message": "Se han borrado los $COUNT$ vídeos más antiguos. Espacio liberado.",
+    "description": "Result of Clear Oldest. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastExported_one": {
+    "message": "$COUNT$ vídeo exportado",
+    "description": "Notice after an export. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastExported_other": {
+    "message": "$COUNT$ vídeos exportados",
+    "description": "Notice after an export. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImported_one": {
+    "message": "$COUNT$ vídeo importado",
+    "description": "Notice after an import. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImported_other": {
+    "message": "$COUNT$ vídeos importados",
+    "description": "Notice after an import. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "settings_toastImportedPartly_one": {
+    "message": "$COUNT$ vídeo importado (sincronizados: $SYNCED$)",
+    "description": "Notice after an import when not all videos fit in sync storage. Form for a count of one (as the language's plural rules decide).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "synced": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "settings_toastImportedPartly_other": {
+    "message": "$COUNT$ vídeos importados (sincronizados: $SYNCED$)",
+    "description": "Notice after an import when not all videos fit in sync storage. Form for other counts.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "synced": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  }
+}

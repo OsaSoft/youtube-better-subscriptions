@@ -76,6 +76,19 @@ function loadUtil() {
     global.isRendered = context.isRendered;
     global.utf8ByteLength = context.utf8ByteLength;
     global.syncItemBytes = context.syncItemBytes;
+    global.getI18nApi = context.getI18nApi;
+    global.msg = context.msg;
+    global.msgCount = context.msgCount;
+    global.uiLocale = context.uiLocale;
+    global.formatNumber = context.formatNumber;
+    global.formatList = context.formatList;
+    global.isUiLanguage = context.isUiLanguage;
+    global.setUiCatalogs = context.setUiCatalogs;
+    global.uiCatalogFiles = context.uiCatalogFiles;
+    global.UI_LANGUAGES = readBinding(context, 'UI_LANGUAGES');
+    global.isExtensionPage = context.isExtensionPage;
+    global.pageUiLanguage = context.pageUiLanguage;
+    global.followUiLanguage = context.followUiLanguage;
 
     return context;
 }

@@ -1,7 +1,68 @@
 /**
  * Browser API Mock Factory
- * Creates mocks for browser.storage.sync, browser.storage.local, and browser.runtime
+ * Creates mocks for browser.storage.sync, browser.storage.local, browser.runtime and browser.i18n
  */
+
+const fs = require('fs');
+const path = require('path');
+
+const LOCALES_DIR = path.join(__dirname, '../../_locales');
+
+// read once per test file: every test gets a new mock
+const messagesCache = new Map();
+function readMessages(locale) {
+    if (!messagesCache.has(locale)) {
+        messagesCache.set(locale, JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, locale, 'messages.json'), 'utf8')));
+    }
+    return messagesCache.get(locale);
+}
+
+// One message with its placeholders filled in, as browsers do: each $NAME$ (any case) becomes its
+// placeholder's content, then $1..$9 in the result become the substitutions and $$ a literal $.
+function formatMessage(entry, substitutions) {
+    const subs = substitutions == null ? [] : (Array.isArray(substitutions) ? substitutions : [substitutions]);
+    const placeholders = {};
+    for (const [name, placeholder] of Object.entries(entry.placeholders || {})) {
+        placeholders[name.toLowerCase()] = placeholder.content;
+    }
+    const expanded = entry.message.replace(/\$([A-Za-z0-9_@]+)\$/g, (match, name) => {
+        const content = placeholders[name.toLowerCase()];
+        return content === undefined ? match : content;
+    });
+    return expanded.replace(/\$(\$|[1-9])/g, (match, ref) => {
+        if (ref === '$') {
+            return '$';
+        }
+        const value = subs[Number(ref) - 1];
+        return value === undefined ? '' : String(value);
+    });
+}
+
+/**
+ * browser.i18n backed by _locales: the locale's messages, English for keys it lacks, and "" for
+ * unknown keys, as in the browser. Stateless, so a context that keeps an older mock still works.
+ */
+function createI18nMock(locale = 'en') {
+    const english = readMessages('en');
+    const messages = locale === 'en' ? english : readMessages(locale);
+    const lookup = (key) => {
+        const lower = String(key).toLowerCase();
+        for (const source of [messages, english]) {
+            const found = Object.keys(source).find(name => name.toLowerCase() === lower);
+            if (found) {
+                return source[found];
+            }
+        }
+        return null;
+    };
+    return {
+        getMessage: jest.fn((key, substitutions) => {
+            const entry = lookup(key);
+            return entry ? formatMessage(entry, substitutions) : '';
+        }),
+        getUILanguage: jest.fn(() => locale),
+    };
+}
 
 function createStorageMock() {
     let syncStore = {};
@@ -144,6 +205,7 @@ function createStorageMock() {
             lastError: null,
             getManifest: jest.fn(() => ({ version: '1.0.0' }))
         },
+        i18n: createI18nMock(),
         // Helper methods for tests
         _getSyncStore: () => syncStore,
         _getLocalStore: () => localStore,
@@ -167,4 +229,4 @@ function createStorageMock() {
     };
 }
 
-module.exports = { createStorageMock };
+module.exports = { createStorageMock, createI18nMock };

@@ -175,12 +175,11 @@ function addChannelException(list, channel) {
         return completeChannelException(list, channel);
     }
     if (list.length >= MAX_CHANNEL_EXCEPTIONS) {
-        throw new Error("The exception list is full (" + MAX_CHANNEL_EXCEPTIONS + " channels). Remove a channel first.");
+        throw new Error(msgCount("exceptions_listFullCount", MAX_CHANNEL_EXCEPTIONS));
     }
     let updated = [...list, formatChannelException(channel)];
     if (getChannelExceptionsBytes(updated) > MAX_CHANNEL_EXCEPTIONS_BYTES) {
-        throw new Error("The exception list is full (it may take " + MAX_CHANNEL_EXCEPTIONS_BYTES +
-            " bytes of sync storage). Remove a channel first.");
+        throw new Error(msgCount("exceptions_listFullBytes", MAX_CHANNEL_EXCEPTIONS_BYTES));
     }
     return {list: updated, changed: true};
 }

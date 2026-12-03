@@ -8,6 +8,7 @@ const METADATA_LINE = PREFIX + "metadata-line";
 const COLLAPSE_SECTION_CHECKBOX = PREFIX + "collapse-section";
 const CHANNEL_EXCEPTION_TOGGLE = PREFIX + "channel-exception-toggle";
 const CHANNEL_EXCEPTION_MESSAGE = PREFIX + "channel-exception-message";
+const WATCHED_BADGE_STYLE = PREFIX + "watched-badge-style";
 
 const HIDDEN_CLASS = PREFIX + "hidden";
 const COLLAPSE_CLASS = PREFIX + "collapse-section";
@@ -25,17 +26,6 @@ const STOP_LOADING_ATTR = PREFIX + "stop-loading";
 // storage.local and treats such keys as (old format) video ids.
 const STOP_LOADING_KEY = "subs_stop_loading_older";
 const STOP_LOADING_STYLES = ["text", "icon-text", "icon", "off"];
-const STOP_LOADING_LABEL = "Stop loading older videos";
-const RESUME_LOADING_LABEL = "Resume loading older videos";
-const MARK_WATCHED_LABEL = "Mark as watched";
-const MARK_UNWATCHED_LABEL = "Watched: click to mark as unwatched";
-// The notice after "Mark all as watched" (#306); {count} is the number of videos
-const MARK_ALL_DONE_ONE = "Marked 1 video as watched";
-const MARK_ALL_DONE_MANY = "Marked {count} videos as watched";
-const MARK_ALL_DONE_NONE = "No unwatched videos to mark";
-const MARK_ALL_UNDO_LABEL = "Undo";
-const MARK_ALL_UNDO_TITLE = "Mark these videos as unwatched again";
-const MARK_ALL_CLOSE_LABEL = "Close";
 const SVG_NS = "http://www.w3.org/2000/svg";
 // crossed-out clock / rewind clock, drawn in currentColor so they follow the theme
 const STOP_LOADING_ICON = [
@@ -150,7 +140,8 @@ function buildSvgIcon(shapes) {
 function renderStopLoadingButton(button) {
     let style = getStopLoadingStyle();
     let stopped = isLoadingOlderStopped();
-    let label = stopped ? RESUME_LOADING_LABEL : STOP_LOADING_LABEL;
+    // looked up here, not when the script loads: the language chosen in settings loads after that
+    let label = stopped ? msg("subs_resumeLoading") : msg("subs_stopLoading");
 
     button.setAttribute("data-state", stopped ? "stopped" : "loading");
     button.setAttribute("data-style", style);
@@ -338,7 +329,7 @@ function addHideAllMenuButton() {
         hideAllButtonContainer.classList.add("subs-grid-menu-mark-all");
         hideAllButtonContainer.setAttribute("id", MARK_ALL_WATCHED_BTN);
 
-        hideAllButtonContainer.appendChild(document.createTextNode("Mark all as watched"));
+        hideAllButtonContainer.appendChild(document.createTextNode(msg("subs_markAllWatched")));
 
         addElementToMenuUI(hideAllButtonContainer);
 
@@ -363,10 +354,11 @@ let restartMarkAllNotice = null;
 let markAllNoticeCleanup = null;
 
 function markAllNoticeText(count) {
+    // in the interface language, with its plural forms (#309)
     if (count === 0) {
-        return MARK_ALL_DONE_NONE;
+        return msg("subs_markAllNone");
     }
-    return count === 1 ? MARK_ALL_DONE_ONE : MARK_ALL_DONE_MANY.replace("{count}", String(count));
+    return msgCount("subs_markAllDone", count);
 }
 
 function closeMarkAllNotice() {
@@ -427,9 +419,9 @@ function showMarkAllNotice(count, onUndo, focusUndo = false) {
         undoButton = document.createElement("button");
         undoButton.setAttribute("id", MARK_ALL_UNDO_BTN);
         undoButton.setAttribute("type", "button");
-        undoButton.setAttribute("title", MARK_ALL_UNDO_TITLE);
+        undoButton.setAttribute("title", msg("subs_markAllUndoTitle"));
         undoButton.classList.add("subs-mark-all-notice__undo");
-        undoButton.textContent = MARK_ALL_UNDO_LABEL;
+        undoButton.textContent = msg("subs_markAllUndo");
         undoButton.addEventListener("click", () => {
             try {
                 onUndo();
@@ -443,8 +435,9 @@ function showMarkAllNotice(count, onUndo, focusUndo = false) {
 
     let closeButton = document.createElement("button");
     closeButton.setAttribute("type", "button");
-    closeButton.setAttribute("title", MARK_ALL_CLOSE_LABEL);
-    closeButton.setAttribute("aria-label", MARK_ALL_CLOSE_LABEL);
+    let closeLabel = msg("subs_markAllClose");
+    closeButton.setAttribute("title", closeLabel);
+    closeButton.setAttribute("aria-label", closeLabel);
     closeButton.classList.add("subs-mark-all-notice__close");
     closeButton.textContent = "\u00d7";
     closeButton.addEventListener("click", closeMarkAllNotice);
@@ -586,7 +579,7 @@ function addHideWatchedCheckbox() {
 
         let hideWatchedLabel = buildMenuButtonContainer();
         hideWatchedLabel.setAttribute("id", HIDE_WATCHED_LABEL);
-        hideWatchedLabel.appendChild(document.createTextNode("Hide watched")); //TODO: translations
+        hideWatchedLabel.appendChild(document.createTextNode(msg("subs_hideWatched")));
         addElementToMenuUI(hideWatchedLabel);
 
         hideWatchedLabel.addEventListener("click", hideWatchedChanged);
@@ -618,32 +611,31 @@ function addHideWatchedCheckbox() {
 
 // --- Channel exception switch (#280) ---
 
-// Short names of the filters an exception skips that are on now, e.g. ["members-only", "lives"]
+// Names of the filters an exception skips that are on now, e.g. ["members-only videos", "live streams"]
 function getActiveChannelFilterNames() {
     let names = [];
-    if (hidePremieres) names.push("premieres");
-    if (hideLives) names.push("live streams");
-    if (hideMembersOnly) names.push("members-only videos");
+    if (hidePremieres) names.push(msg("subs_exceptionTypePremieres"));
+    if (hideLives) names.push(msg("subs_exceptionTypeLives"));
+    if (hideMembersOnly) names.push(msg("subs_exceptionTypeMembersOnly"));
     return names;
 }
 
 // What the switch says: the one filter that is on, or "hidden types" while several are; the title
 // lists them in full
 function getChannelExceptionLabel() {
-    let shortNames = [];
-    if (hidePremieres) shortNames.push("premieres");
-    if (hideLives) shortNames.push("live streams");
-    if (hideMembersOnly) shortNames.push("members-only");
-    return "Show " + (shortNames.length === 1 ? shortNames[0] : "hidden types") + " here";
+    let labels = [];
+    if (hidePremieres) labels.push(msg("subs_exceptionShowPremieres"));
+    if (hideLives) labels.push(msg("subs_exceptionShowLives"));
+    if (hideMembersOnly) labels.push(msg("subs_exceptionShowMembersOnly"));
+    return labels.length === 1 ? labels[0] : msg("subs_exceptionShowHiddenTypes");
 }
 
 function renderChannelExceptionToggle(toggle) {
     let exempt = isChannelExempt(getCurrentChannel());
-    let names = getActiveChannelFilterNames();
-    let list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+    let list = formatList(getActiveChannelFilterNames());
     let title = exempt
-        ? "On: " + list + " from this channel are shown. Click to hide them again."
-        : "Off: " + list + " from this channel are hidden. Click to show them (other channels stay filtered).";
+        ? msg("subs_exceptionOnTooltip", [list])
+        : msg("subs_exceptionOffTooltip", [list]);
 
     toggle.setAttribute("aria-checked", exempt ? "true" : "false");
     toggle.setAttribute("title", title);
@@ -852,17 +844,48 @@ function addElementToMenuUI(element) {
     }
 }
 
+// The row layout's WATCHED button (compact layout off) is a mask with the word drawn into
+// images/markunwatched.svg. In another language, draw the translated word into a copy (#309).
+function localizeWatchedBadge() {
+    let word = msg("subs_watchedBadge");
+    if (!word || word === "WATCHED" || typeof fetch !== "function" || document.getElementById(WATCHED_BADGE_STYLE)) {
+        return;
+    }
+    let style = document.createElement("style");
+    style.id = WATCHED_BADGE_STYLE;
+    document.head.appendChild(style);
+    Promise.resolve()
+        .then(() => fetch(brwsr.runtime.getURL("images/markunwatched.svg")))
+        .then(response => response.text())
+        .then(svg => {
+            let text = word.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+            // the icon takes 25px; a bold 12px capital is about 8.5px wide
+            let width = Math.max(95, Math.ceil(29 + word.length * 8.5));
+            svg = svg.replace(">WATCHED<", ">" + text + "<")
+                .replace(/\swidth="95"/, ` width="${width}"`)
+                .replace('viewBox="0 0 95 24"', `viewBox="0 0 ${width} 24"`);
+            let mask = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+            // one class: the compact layout's own rule (two classes) still wins there
+            style.textContent = `.subs-btn-mark-unwatched { width: ${width}px; -webkit-mask-image: ${mask}; mask-image: ${mask}; }`;
+        })
+        .catch(e => logWarn("Could not translate the WATCHED button: " + e));
+}
+
 function buildMarkWatchedButton(dismissibleDiv, item, videoId, isMarkWatchedBtn = true) {
     let enclosingDiv = document.createElement("div");
     enclosingDiv.setAttribute("id", METADATA_LINE);
     enclosingDiv.classList.add("style-scope", "ytd-thumbnail-overlay-toggle-button-renderer");
+
+    if (!isMarkWatchedBtn) {
+        localizeWatchedBadge();
+    }
 
     let button = document.createElement("button");
     button.setAttribute("id", isMarkWatchedBtn ? MARK_WATCHED_BTN : MARK_UNWATCHED_BTN);
     button.classList.add(isMarkWatchedBtn ? "subs-btn-mark-watched" : "subs-btn-mark-unwatched");
     button.setAttribute("role", "button");
     // Both buttons are images (WATCHED is only its crossed eye in the compact layout): name them
-    let label = isMarkWatchedBtn ? MARK_WATCHED_LABEL : MARK_UNWATCHED_LABEL;
+    let label = isMarkWatchedBtn ? msg("subs_markWatched") : msg("subs_markUnwatched");
     button.setAttribute("title", label);
     button.setAttribute("aria-label", label);
 

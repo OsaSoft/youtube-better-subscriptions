@@ -8,9 +8,11 @@
 //   node tools/visual/harness.mjs record --out <dir> [--ext <path>] [--url <url>] [--seconds N]
 //                                        [--theme light|dark] [--seed <storage.json>] [--headed]
 //                                        [--actions <steps.mjs>] [--init-script <file.js>]
+//                                        [--locale en-US|de|…]
 //       Launches Chromium with the extension from --ext (default: repo root; pass a worktree
 //       path to record another build), opens --url (default: subscriptions feed), records a
 //       video plus a screenshot at the end into --out. --actions runs a script of clicks first.
+//       --locale sets the browser language (default en-US), which picks the extension's UI language.
 //
 // The profile lives outside the repo (YBS_PROFILE, default ~/.local/share/ybs-harness/profile)
 // because it holds the test account's session cookies. Never commit or share it.
@@ -64,6 +66,9 @@ async function record(args) {
     const url = args.url || 'https://www.youtube.com/feed/subscriptions';
     const seconds = Number(args.seconds || 15);
     const theme = args.theme === 'dark' ? 'dark' : 'light';
+    // The browser language picks the extension's _locales: navigator.language alone (Playwright's
+    // `locale`) doesn't change chrome.i18n, so set --lang and LANGUAGE too.
+    const locale = typeof args.locale === 'string' ? args.locale : 'en-US';
     mkdirSync(out, { recursive: true });
 
     // Work on a throwaway copy so runs don't pollute each other (extension storage, cache),
@@ -79,13 +84,20 @@ async function record(args) {
             headless: !args.headed,
             viewport: { width: 1600, height: 1000 },
             colorScheme: theme,
-            locale: 'en-US', // stable English UI text for the scorer
+            locale, // en-US by default: stable English UI text for the scorer
             recordVideo: { dir: videoDir, size: { width: 1600, height: 1000 } },
-            args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
+            args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, `--lang=${locale}`],
+            env: { ...process.env, LANGUAGE: locale.replace('-', '_'), LANG: `${locale.replace('-', '_')}.UTF-8` },
         });
         let [worker] = ctx.serviceWorkers();
         if (!worker) worker = await ctx.waitForEvent('serviceworker', { timeout: 10000 });
-        console.log(`Extension loaded: ${worker.url().split('/')[2]}`);
+        const extensionId = worker.url().split('/')[2];
+        console.log(`Extension loaded: ${extensionId}`);
+        const uiLanguage = await worker.evaluate(() => chrome.i18n.getUILanguage());
+        console.log(`Extension UI language: ${uiLanguage}`);
+        if (uiLanguage.split('-')[0].toLowerCase() !== locale.split('-')[0].toLowerCase()) {
+            throw new Error(`Browser language is ${uiLanguage}, not the requested ${locale}`);
+        }
 
         if (args.seed) {
             const seed = JSON.parse(readFileSync(resolve(args.seed), 'utf8'));
@@ -121,9 +133,10 @@ async function record(args) {
         if (signInButtons > 0) console.warn('WARNING: not signed in to YouTube; run `login` first.');
 
         if (args.actions) {
-            // A module whose default export is `async (page, { theme }) => {}`: the clicks for this clip.
+            // A module whose default export is `async (page, { theme, extensionId, out }) => {}`: the
+            // clicks for this clip. extensionId opens the extension's own pages (chrome-extension://<id>/…).
             const { default: actions } = await import(pathToFileURL(resolve(args.actions)).href);
-            await actions(page, { theme });
+            await actions(page, { theme, extensionId, out });
             // Park the mouse so YouTube's hover previews don't play in the final frames.
             await page.mouse.move(5, 500);
         }
@@ -146,6 +159,6 @@ const cmd = args._[0];
 if (cmd === 'login') await login();
 else if (cmd === 'record') await record(args);
 else {
-    console.error('Usage: harness.mjs login | record --out <dir> [--ext <path>] [--url <url>] [--seconds N] [--theme light|dark] [--seed file] [--actions steps.mjs] [--init-script file.js] [--headed]');
+    console.error('Usage: harness.mjs login | record --out <dir> [--ext <path>] [--url <url>] [--seconds N] [--theme light|dark] [--seed file] [--actions steps.mjs] [--init-script file.js] [--locale de] [--headed]');
     process.exit(1);
 }

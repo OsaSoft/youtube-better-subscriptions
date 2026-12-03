@@ -10,9 +10,9 @@ const root = path.join(__dirname, '../..');
 
 function loadPopup() {
     const context = { console, document, window, URLSearchParams, Promise, String, Number, Object, Boolean,
-        browser: global.browser, logError: jest.fn() };
+        Intl, browser: global.browser, logError: jest.fn() };
     vm.createContext(context);
-    for (const file of ['pages/popup/strings.js', 'pages/popup/popup.js']) {
+    for (const file of ['util.js', 'pages/popup/strings.js', 'pages/popup/popup.js']) {
         vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });
     }
     return context;
