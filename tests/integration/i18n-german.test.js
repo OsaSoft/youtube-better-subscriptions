@@ -219,6 +219,10 @@ describe('changelog page in German', () => {
             'https://github.com/OsaSoft/youtube-better-subscriptions/issues',
         ]);
 
-        expect(document.querySelector('.version-entry__changes li').textContent).toMatch(/^Fix: watching a video/);
+        // the release notes are left as written in the page (English), whatever the latest entry says
+        const source = new DOMParser().parseFromString(fs.readFileSync(path.join(ROOT, 'pages/changelog.html'), 'utf8'), 'text/html');
+        const firstNote = (doc) => doc.querySelector('.version-entry__changes li').textContent;
+        expect(firstNote(document)).toBe(firstNote(source));
+        expect(document.querySelector('.changelog-content').getAttribute('lang')).toBe('en');
     });
 });
