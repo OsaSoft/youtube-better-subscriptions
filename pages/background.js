@@ -1,4 +1,4 @@
-const currentVersion = "0.30.1";
+const currentVersion = "0.31.0";
 
 const LAST_SHOWN_CHANGELOG_KEY = "changelog.lastShown";
 
