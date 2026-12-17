@@ -58,6 +58,12 @@ function placeholderNames(entry = {}) {
 }
 
 describe('message keys', () => {
+    test('every locale has the extension name: the Chrome Web Store rejects a package without it', () => {
+        for (const locale of locales) {
+            expect([locale, typeof messagesOf(locale).extName?.message]).toEqual([locale, 'string']);
+        }
+    });
+
     test('the scan finds the keys the code and pages use', () => {
         // a broken regex would find none and pass every test below
         expect(msgKeys.size).toBeGreaterThan(40);

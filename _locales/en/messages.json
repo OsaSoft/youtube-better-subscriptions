@@ -1,7 +1,7 @@
 {
   "extName": {
     "message": "Better Subscriptions for YouTube™",
-    "description": "Name of the extension in the browser and the store listing. Only in English: leave it out of a translation unless the store listing should be translated too."
+    "description": "Name of the extension in the browser and the store listing. The Chrome Web Store rejects a package whose locales lack it, so every translation has it, in English unless the store listing should be translated too."
   },
   "extDescription": {
     "message": "Make navigating YouTube's subscription grid easier by hiding watched videos",

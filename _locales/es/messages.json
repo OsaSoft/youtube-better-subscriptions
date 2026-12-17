@@ -1,4 +1,8 @@
 {
+  "extName": {
+    "message": "Better Subscriptions for YouTube™",
+    "description": "Kept in English: the Chrome Web Store needs the name in every locale."
+  },
   "locale": {
     "message": "es",
     "description": "Not shown. The BCP 47 language tag of this translation (e.g. de, or pt-BR for the folder pt_BR): picks the plural rules and the number and list format. Use the folder name of the translation, with a hyphen for the underscore."
