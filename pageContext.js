@@ -1,5 +1,6 @@
 // This script runs in the PAGE context (not content script isolated world).
-// It can access Polymer .data properties on YouTube's custom elements.
+// It can read YouTube's data on its custom elements (.data, or componentProps.data() on cards
+// that aren't Polymer elements, #314).
 // Results are stored as data-* attributes on DOM elements for the content script to read.
 
 (function() {
@@ -64,12 +65,28 @@
         document.documentElement.dataset.ytBetterSubsCache = JSON.stringify(ids);
     }
 
+    // The card's data ({content: {lockupViewModel}, …}), or null. A Polymer card has it as .data;
+    // the class-less cards of #314 (not Polymer) leave .data an empty object and give a function
+    // returning it as componentProps.data (or rawProps.data).
+    function cardData(renderer) {
+        try {
+            const data = renderer.data;
+            if (data && data.content) return data;
+            for (const props of [renderer.componentProps, renderer.rawProps]) {
+                const source = props?.data;
+                const value = typeof source === 'function' ? source() : source;
+                if (value && value.content) return value;
+            }
+        } catch (e) {}
+        return null;
+    }
+
     // === Collab video poster tagging ===
     function tagCollabRenderers() {
         document.querySelectorAll('ytd-rich-item-renderer').forEach(renderer => {
             if (renderer.dataset.posterChannelId) return;
             try {
-                const data = renderer.data;
+                const data = cardData(renderer);
                 if (!data) return;
                 const listItems = data.content?.lockupViewModel?.metadata
                     ?.lockupMetadataViewModel?.image?.avatarStackViewModel
@@ -141,7 +158,7 @@
         let tagged = false;
         document.querySelectorAll('ytd-rich-item-renderer').forEach(renderer => {
             try {
-                const lockup = renderer.data?.content?.lockupViewModel;
+                const lockup = cardData(renderer)?.content?.lockupViewModel;
                 const videoId = lockup?.contentId;
                 if (!videoId || cardChannelRead.get(renderer) === videoId) return;
                 cardChannelRead.set(renderer, videoId);
