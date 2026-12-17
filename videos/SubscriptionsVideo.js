@@ -5,9 +5,10 @@ class SubscriptionVideo extends Video {
         // Try old layout selector
         this.contentDiv = this.containingDiv.querySelector(".ytd-rich-item-renderer, ytd-video-renderer.style-scope.ytd-expanded-shelf-contents-renderer");
 
-        // Try new January 2026 lockupViewModel layout
+        // Try new January 2026 lockupViewModel layout. Cards without the Polymer classes (#314) hold
+        // the lockup, or a Short's, as a direct child.
         if (!this.contentDiv) {
-            this.contentDiv = this.containingDiv.querySelector("lockup-view-model, yt-lockup-view-model");
+            this.contentDiv = this.containingDiv.querySelector("lockup-view-model, yt-lockup-view-model, ytm-shorts-lockup-view-model-v2");
         }
     }
 
@@ -64,7 +65,7 @@ class SubscriptionVideo extends Video {
             return null;
         }
 
-        if (this.contentDiv.matches('lockup-view-model, yt-lockup-view-model')) {
+        if (this.contentDiv.matches('lockup-view-model, yt-lockup-view-model, ytm-shorts-lockup-view-model-v2')) {
             return this.contentDiv;
         }
 

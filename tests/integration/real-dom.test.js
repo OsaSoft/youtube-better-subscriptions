@@ -5,11 +5,9 @@
  * subscriptions page, anonymized and stripped of noise. It uses the actual
  * yt-lockup-view-model custom element structure that YouTube shipped in 2026.
  *
- * Key discovery: vidQuery() includes a `:has(lockup-view-model)` clause and
- * Video.js uses `querySelector("lockup-view-model")` — neither matches the real
- * `<yt-lockup-view-model>` element. This is harmless because other selectors
- * (e.g. `ytd-rich-item-renderer.style-scope.ytd-rich-grid-renderer`) match first.
- * These tests document and lock in that behavior.
+ * Cards here carry the Polymer classes (`ytd-rich-item-renderer.style-scope.ytd-rich-grid-renderer`),
+ * which vidQuery() matches them by; the lockup sits inside the #content div. The class-less cards of
+ * #314 are covered by cow-layout.test.js.
  */
 
 const fs = require('fs');
@@ -57,10 +55,9 @@ describe('Real YouTube DOM - Video Detection (2026 layout)', () => {
         expect(gridVideos.length).toBe(4);
     });
 
-    test('lockup-view-model selector does NOT match yt-lockup-view-model', () => {
-        // Documents the known selector mismatch — :has(lockup-view-model)
-        // doesn't match <yt-lockup-view-model>
-        const lockupQuery = `ytd-rich-item-renderer:has(lockup-view-model):not(.${HIDDEN_CLASS})`;
+    test('the class-less card selectors (#314) leave these cards to the Polymer class selectors', () => {
+        // the lockup is inside #content here, not a direct child of the card
+        const lockupQuery = `ytd-rich-item-renderer:has(> yt-lockup-view-model):not(.${HIDDEN_CLASS})`;
         const matches = document.querySelectorAll(lockupQuery);
         expect(matches.length).toBe(0);
     });
@@ -843,27 +840,14 @@ describe('Real YouTube DOM - UI & SubscriptionVideo fallback', () => {
         loadVideo();
     });
 
-    test('SubscriptionVideo contentDiv falls back to .ytd-rich-item-renderer', () => {
+    test('SubscriptionVideo contentDiv is the #content div (.ytd-rich-item-renderer)', () => {
         loadSubscriptionsVideo();
         const items = document.querySelectorAll(vidQuery());
         const vid = global.createSubscriptionVideo(items[0]);
 
-        // The .ytd-rich-item-renderer fallback should have matched
         expect(vid.contentDiv).not.toBeNull();
-        // It should be the #content div, not the yt-lockup-view-model
-        expect(vid.contentDiv.tagName).not.toBe('LOCKUP-VIEW-MODEL');
-    });
-
-    test('querySelector("lockup-view-model") does NOT match yt-lockup-view-model', () => {
-        loadSubscriptionsVideo();
-        const items = document.querySelectorAll(vidQuery());
-        const vid = global.createSubscriptionVideo(items[0]);
-        // The lockup-view-model selector doesn't match <yt-lockup-view-model>,
-        // so contentDiv should NOT be a lockup-view-model element
-        const lockup = items[0].querySelector("lockup-view-model");
-        expect(lockup).toBeNull();
-        // contentDiv was found via the .ytd-rich-item-renderer fallback instead
-        expect(vid.contentDiv).not.toBeNull();
+        expect(vid.contentDiv.id).toBe('content');
+        expect(vid.contentDiv.classList.contains('ytd-rich-item-renderer')).toBe(true);
     });
 
     test('"Most relevant" section title exists in shelf', () => {

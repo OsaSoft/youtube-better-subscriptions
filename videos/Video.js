@@ -10,8 +10,8 @@ function getVideoUrl(item) {
 
     // Try new January 2026 lockupViewModel layout
     if (!videoLink) {
-        // In the new layout, the main link is inside lockup-view-model
-        let lockupViewModel = item.querySelector("lockup-view-model");
+        // In the new layout, the main link is inside the lockup
+        let lockupViewModel = item.querySelector("yt-lockup-view-model, lockup-view-model");
         if (lockupViewModel) {
             videoLink = lockupViewModel.querySelector("a");
         }
@@ -77,7 +77,7 @@ function getVideoDuration(item) {
     }
 
     // Try new lockupViewModel layout - duration badge is in thumbnail-badge-view-model
-    let lockupViewModel = item.containingDiv.querySelector("lockup-view-model");
+    let lockupViewModel = item.containingDiv.querySelector("yt-lockup-view-model, lockup-view-model");
     if (lockupViewModel) {
         let badgeViewModel = lockupViewModel.querySelector("thumbnail-badge-view-model");
         if (badgeViewModel) {

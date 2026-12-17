@@ -5,8 +5,11 @@ function vidQuery() {
         `ytd-rich-item-renderer.style-scope.ytd-rich-grid-row:not(.${HIDDEN_CLASS})`,
         `ytd-rich-item-renderer.style-scope.ytd-rich-shelf-renderer:not([is-post]):not(.${HIDDEN_CLASS})`,
         `ytd-item-section-renderer.style-scope.ytd-section-list-renderer:not(.${HIDDEN_CLASS})`,
-        // New January 2026 layout with lockupViewModel
-        `ytd-rich-item-renderer:has(lockup-view-model):not(.${HIDDEN_CLASS})`,
+        // Cards without the Polymer classes (#314, YouTube's web_enable_cow_rich_item_renderer, Dec 2026):
+        // matched by their direct child, a video lockup or a Short. Ads (an ad slot, its lockup nested
+        // deeper) and posts have neither: they aren't videos, so they're left alone.
+        `ytd-rich-item-renderer:has(> yt-lockup-view-model):not(.${HIDDEN_CLASS})`,
+        `ytd-rich-item-renderer:has(> ytm-shorts-lockup-view-model-v2):not(.${HIDDEN_CLASS})`,
         `${playlistVideoQuery()}:not(.${HIDDEN_CLASS})`
     ].join(',');
 }
