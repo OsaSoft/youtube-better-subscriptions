@@ -90,6 +90,49 @@ describe('pageContext.js channel tagging', () => {
         expect(card.dataset.ybsChannelVideo).toBe('zzz98765432');
     });
 
+    // #314: the class-less card isn't a Polymer element; .data stays {} and componentProps.data is a
+    // function returning what .data used to be
+    function classlessRenderer(data, props = 'componentProps') {
+        const elem = document.createElement('ytd-rich-item-renderer');
+        elem.className = 'ytdRichItemRendererHost';
+        elem.data = {};
+        elem[props] = { data: () => data };
+        document.body.appendChild(elem);
+        return elem;
+    }
+
+    test('tags a class-less card (#314) from its componentProps.data function', () => {
+        document.body.innerHTML = '';
+        const card = classlessRenderer(singleChannelData('abc12345678', { browseId: LTT_ID, canonicalBaseUrl: '/@LinusTechTips' }));
+        load();
+
+        expect(card.dataset.ybsChannelId).toBe(LTT_ID);
+        expect(card.dataset.ybsChannelUrl).toBe('/@LinusTechTips');
+        expect(card.dataset.ybsChannelVideo).toBe('abc12345678');
+    });
+
+    test('tags a class-less collab (#314) with its uploader, from rawProps.data when that is all there is', () => {
+        document.body.innerHTML = '';
+        const card = classlessRenderer(collabData, 'rawProps');
+        load();
+
+        expect(card.dataset.posterChannelId).toBe(LTT_ID);
+        expect(card.dataset.ybsChannelId).toBe(LTT_ID);
+        expect(card.dataset.ybsChannelVideo).toBe('WCKCGqkKiII');
+    });
+
+    test('a class-less card whose data function throws is left untagged', () => {
+        document.body.innerHTML = '';
+        const card = document.createElement('ytd-rich-item-renderer');
+        card.data = {};
+        card.componentProps = { data: () => { throw new Error('not ready'); } };
+        document.body.appendChild(card);
+        load();
+
+        expect(card.dataset.ybsChannelVideo).toBeUndefined();
+        expect(card.dataset.posterChannelId).toBeUndefined();
+    });
+
     test('tags the channel page from the navigation response, and clears it when the next navigation starts', () => {
         document.body.innerHTML = '';
         load();

@@ -117,8 +117,8 @@ describe('layout break warning (#307)', () => {
         test('cards whose video ids the extension can no longer read are a break', () => {
             buildFeed({ count: 12 });
             // YouTube puts the channel link first: getVideoId() reads the wrong link
-            document.querySelectorAll('ytd-rich-item-renderer').forEach(card => {
-                card.insertAdjacentHTML('afterbegin', '<a href="/@someone">c</a>');
+            document.querySelectorAll('ytd-rich-item-renderer yt-lockup-view-model').forEach(lockup => {
+                lockup.insertAdjacentHTML('afterbegin', '<a href="/@someone">c</a>');
             });
             const layout = measureFeedLayout();
             expect(layout.youtubeVideos).toBe(12);

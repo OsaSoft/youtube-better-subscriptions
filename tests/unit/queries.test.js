@@ -50,10 +50,12 @@ describe('queries.js', () => {
             expect(query).toContain('ytd-item-section-renderer.style-scope.ytd-section-list-renderer');
         });
 
-        test('includes new lockupViewModel layout selector', () => {
+        test('includes the selectors for cards without the Polymer classes (#314)', () => {
             const query = vidQuery();
 
-            expect(query).toContain('ytd-rich-item-renderer:has(lockup-view-model)');
+            expect(query).toContain('ytd-rich-item-renderer:has(> yt-lockup-view-model)');
+            expect(query).toContain('ytd-rich-item-renderer:has(> ytm-shorts-lockup-view-model-v2)');
+            expect(query).not.toContain('ytd-ad-slot-renderer');
         });
 
         test('excludes elements with HIDDEN_CLASS', () => {
