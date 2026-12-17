@@ -12,7 +12,29 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      stores: ${{ steps.stores.outputs.stores }}
     steps:
+      - name: Pick the stores
+        # Both, unless the annotated tag's message says [chrome-only] or [firefox-only]: for when one
+        # store already has this code (e.g. it took a release the other rejected).
+        id: stores
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME")
+          message=""
+          if [ "$(echo "$ref" | jq -r .object.type)" = tag ]; then
+            message=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$(echo "$ref" | jq -r .object.sha)" --jq .message)
+          fi
+          case "$message" in
+            *"[chrome-only]"*) stores=chrome ;;
+            *"[firefox-only]"*) stores=firefox ;;
+            *) stores=both ;;
+          esac
+          echo "Publishing to: $stores"
+          echo "stores=$stores" >> "$GITHUB_OUTPUT"
+
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -85,8 +107,9 @@ jobs:
           asset_name: SHA256SUMS.txt
           asset_content_type: text/plain
 
-  # Uploads the release ZIP to the Chrome Web Store and Firefox Add-ons. To retry a store, or to
-  # publish an older release, run "Publish to stores" by hand from the Actions tab.
+  # Uploads the release ZIP to the Chrome Web Store and Firefox Add-ons (or the one the tag message
+  # names, see "Pick the stores"). To retry a store, or to publish an older release, run
+  # "Publish to stores" by hand from the Actions tab.
   publish:
     name: Publish to stores
     needs: build
@@ -95,4 +118,5 @@ jobs:
     uses: ./.github/workflows/publish.yml
     with:
       tag: ${{ github.ref_name }}
+      stores: ${{ needs.build.outputs.stores }}
     secrets: inherit

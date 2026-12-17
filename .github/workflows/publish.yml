@@ -18,6 +18,10 @@ on:
       tag:
         type: string
         required: true
+      stores:
+        # both, chrome or firefox
+        type: string
+        default: both
       dry_run:
         type: boolean
         default: false
