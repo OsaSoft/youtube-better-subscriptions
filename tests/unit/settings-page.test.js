@@ -413,3 +413,46 @@ describe('settings page advanced filters (#70)', () => {
         expect(syncItemBytes('settings', full)).toBeLessThan(8192 / 2);
     });
 });
+
+describe('settings page follows the changelog page\'s switch (#321)', () => {
+    const KEY = 'settings.changelog.auto.open';
+
+    function loadPage(checked) {
+        document.body.innerHTML = `<input type="checkbox" id="${KEY}"${checked ? ' checked' : ''}>
+            <input type="checkbox" id="settings.hide.shorts">`;
+        loadUtil();
+        const page = loadSource('pages/settings/settings.js', {
+            log: global.log,
+            logError: global.logError,
+            brwsr: global.brwsr,
+            DEFAULT_SETTINGS: global.DEFAULT_SETTINGS,
+            SETTINGS_KEY: 'settings',
+            SETTINGS_LOCAL_KEY: 'settings_cache',
+            settings: { ...global.DEFAULT_SETTINGS },
+        });
+        page.showToast = jest.fn();
+        return page;
+    }
+
+    test('a switch-off saved elsewhere updates the box, so a later Save keeps it off', () => {
+        const page = loadPage(true);
+        page.followChangelogAutoOpen({ settings: { oldValue: { [KEY]: true }, newValue: { [KEY]: false } } }, 'sync');
+        expect(document.getElementById(KEY).checked).toBe(false);
+
+        page.saveSettings();
+        expect(brwsr._getSyncStore().settings[KEY]).toBe(false);
+    });
+
+    test('a sync change that leaves the switch as it was keeps an unsaved flip on this page', () => {
+        const page = loadPage(false);
+        page.followChangelogAutoOpen({ settings: { oldValue: { [KEY]: true }, newValue: { [KEY]: true, 'settings.hide.shorts': true } } }, 'sync');
+        expect(document.getElementById(KEY).checked).toBe(false);
+    });
+
+    test('ignores local changes and other keys', () => {
+        const page = loadPage(true);
+        page.followChangelogAutoOpen({ settings_cache: { newValue: { [KEY]: false } } }, 'local');
+        page.followChangelogAutoOpen({ vw_1: { newValue: [] } }, 'sync');
+        expect(document.getElementById(KEY).checked).toBe(true);
+    });
+});
