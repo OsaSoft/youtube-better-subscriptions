@@ -20,6 +20,21 @@
             </div>
         </header>
 
+        <!-- Show changelog on update (#321): the same setting as in Settings, saved at once -->
+        <section class="card changelog-setting">
+            <div class="changelog-setting__info">
+                <div class="changelog-setting__heading">
+                    <span class="changelog-setting__title" id="changelog-auto-open-title" data-i18n="settings_changelogAutoOpenTitle">Show changelog on update</span>
+                    <span class="changelog-setting__status" id="changelog-auto-open-status" role="status" aria-live="polite"></span>
+                </div>
+                <span class="changelog-setting__description" id="changelog-auto-open-desc" data-i18n="settings_changelogAutoOpenDesc">Automatically open the changelog page when the extension is updated</span>
+            </div>
+            <label class="toggle" id="changelog-auto-open-switch">
+                <input type="checkbox" id="changelog-auto-open" aria-labelledby="changelog-auto-open-title" aria-describedby="changelog-auto-open-desc" disabled>
+                <span class="toggle-slider"></span>
+            </label>
+        </section>
+
         <!-- What's New Hero Card -->
         <section class="card card--hero">
             <div class="card__header">
@@ -542,5 +557,6 @@
     <!-- last, and not deferred: the page is in the browser's language before it is first shown -->
     <script src="../util.js"></script>
     <script src="i18n.js"></script>
+    <script src="changelog.js"></script>
 </body>
 </html>
