@@ -7,6 +7,27 @@ document.addEventListener("DOMContentLoaded", runSyncDiagnostics);
 document.addEventListener("DOMContentLoaded", initChannelExceptions);
 document.addEventListener("DOMContentLoaded", initTitlePatterns);
 
+// "Show changelog on update" can also be switched on the changelog page (#321), often opened from here
+// with View Changelog: follow it, or this page's next Save would put the old value back
+brwsr.storage.onChanged.addListener(followChangelogAutoOpen);
+
+function followChangelogAutoOpen(changes, areaName) {
+    let change = changes[SETTINGS_KEY];
+    if (areaName !== "sync" || !change || !change.newValue) {
+        return;
+    }
+    let key = "settings.changelog.auto.open";
+    let value = change.newValue[key];
+    if (typeof value !== "boolean" || (change.oldValue && change.oldValue[key] === value)) {
+        return; // unchanged: keep what the user may have flipped here without saving
+    }
+    settings[key] = value;
+    let elem = document.getElementById(key);
+    if (elem) {
+        elem.checked = value;
+    }
+}
+
 // Track the element that opened the modal for focus restoration
 let previouslyFocusedElement = null;
 

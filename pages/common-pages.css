@@ -355,13 +355,13 @@ input[type="radio"] {
     transform: translateX(24px);
 }
 
-.toggle input:focus + .toggle-slider {
+.toggle input:focus-visible + .toggle-slider {
     box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.15);
 }
 
 /* the light theme's faint focus ring disappears on dark backgrounds */
 @media (prefers-color-scheme: dark) {
-    .toggle input:focus + .toggle-slider {
+    .toggle input:focus-visible + .toggle-slider {
         box-shadow: 0 0 0 3px rgba(255, 78, 69, 0.45);
     }
 }

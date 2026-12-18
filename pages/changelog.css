@@ -162,6 +162,61 @@
     border-radius: var(--radius-sm);
 }
 
+/* "Show changelog on update" switch (#321): a row like the one in Settings */
+.changelog-setting {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.changelog-setting__info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.changelog-setting__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xs);
+}
+
+.changelog-setting__title {
+    font-size: var(--font-size-base);
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.changelog-setting__description {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+}
+
+/* on the title's line: showing it moves neither the switch nor the page below */
+.changelog-setting__status {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+}
+
+.changelog-setting__status--success {
+    color: var(--color-success-text);
+}
+
+.changelog-setting__status--error {
+    color: var(--color-error-text);
+}
+
+/* until the stored value is read, and while a flip is saved */
+.changelog-setting .toggle input:disabled + .toggle-slider {
+    opacity: 0.5;
+    cursor: default;
+}
+
 /* Responsive adjustments */
 @media (max-width: 600px) {
     .badge {
