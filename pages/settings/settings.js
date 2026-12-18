@@ -104,7 +104,7 @@ function setupButtons() {
     document.getElementById("force-pull").addEventListener("click", forcePullFromSync);
     document.getElementById("clear-oldest").addEventListener("click", clearOldestVideosHandler);
     document.getElementById("view-changelog").addEventListener("click", () => {
-        brwsr.tabs.create({ url: "../changelog.html" });
+        brwsr.tabs.create({ url: brwsr.runtime.getURL("pages/changelog.html") });
     });
 
     // Modal event listeners
