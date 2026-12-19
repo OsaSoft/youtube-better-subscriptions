@@ -36,7 +36,7 @@ jobs:
           echo "stores=$stores" >> "$GITHUB_OUTPUT"
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate manifest.json (Chrome MV3) # should be compatible with Firefox too
         uses: cardinalby/schema-validator-action@v3
