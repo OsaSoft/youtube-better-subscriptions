@@ -58,6 +58,17 @@ function getVideoTitle(item) {
     return "";
 }
 
+// Whether YouTube has finished building a card far enough to judge it: it has its link and, on
+// lockup layouts, the metadata block with the title link in it.
+function isVideoRendered(item) {
+    let lockup = item.querySelector("yt-lockup-view-model, lockup-view-model");
+    if (!lockup) {
+        return item.querySelector("a[href]") != null;
+    }
+    let metadata = lockup.querySelector("yt-lockup-metadata-view-model, lockup-metadata-view-model");
+    return metadata != null && metadata.querySelector("a[href]") != null;
+}
+
 function getBadgeDuration(item, badgeTextSelector) {
     // A card can have several badges (e.g. "Members only" before the duration), so check all of them
     for (const badgeText of item.containingDiv.querySelectorAll(badgeTextSelector)) {
@@ -136,9 +147,10 @@ function getPosterChannelId(video) {
         return video._posterChannelId;
     }
 
-    // pageContext.js (running in page world) tags collab renderers with data-poster-channel-id
+    // pageContext.js (running in page world) tags collab renderers with data-poster-channel-id, stamped
+    // with the video it was read for: one read for another video isn't this one's
     const renderer = video.containingDiv.closest('ytd-rich-item-renderer');
-    if (renderer && renderer.dataset.posterChannelId) {
+    if (renderer && renderer.dataset.posterChannelId && renderer.dataset.posterChannelVideo === video.videoId) {
         video._posterChannelId = renderer.dataset.posterChannelId;
         return video._posterChannelId;
     }
@@ -190,8 +202,9 @@ function getVideoChannel(video) {
     return tagged;
 }
 
-function changeMarkWatchedToMarkUnwatched(video) {
-    // find Mark as watched button and change it to Unmark as watched
+// Replaces the card's button, if it has one, by "Mark as watched" or (isMarkWatchedBtn false) "Mark as
+// unwatched"
+function replaceMarkButton(video, isMarkWatchedBtn) {
     let item = video.containingDiv;
     let metaDataLine = item.querySelector("#" + METADATA_LINE);
     if (metaDataLine != null) {
@@ -201,9 +214,13 @@ function changeMarkWatchedToMarkUnwatched(video) {
         // Fade the element addButton() fades for a video that loads as watched, not the button's
         // own container, so the card looks the same straight after the click as after a reload.
         let fadeTarget = video.getFadeTarget() || item;
-        let markUnwatchedBtn = buildMarkWatchedButton(fadeTarget, item, video.videoId, false);
-        buttonParent.appendChild(markUnwatchedBtn);
+        buttonParent.appendChild(buildMarkWatchedButton(fadeTarget, item, video.videoId, isMarkWatchedBtn));
+        buttonParent.dataset.ybsButtonVideo = video.videoId;
     }
+}
+
+function changeMarkWatchedToMarkUnwatched(video) {
+    replaceMarkButton(video, false);
 }
 
 class Video {
@@ -211,6 +228,8 @@ class Video {
         this.containingDiv = containingDiv;
         this.videoId = getVideoId(containingDiv);
         this.isStored = watchedVideos['w' + this.videoId];
+        // the user marked it unwatched: what YouTube shows as watched doesn't override that
+        this.isMarkedUnwatched = Boolean(watchedVideos['n' + this.videoId]);
         this.buttonId = this.isStored ? MARK_UNWATCHED_BTN : MARK_WATCHED_BTN;
         this.videoDuration = getVideoDuration(this);
 
@@ -263,7 +282,7 @@ class Video {
     }
 
     // With exceptions set, a card whose channel isn't known yet counts as exempt for now: it stays
-    // visible and the next scan checks it again, while a hidden card wouldn't be scanned again
+    // visible and the next scan checks it again
     isFromExemptChannel() {
         if (!hasChannelExceptions()) {
             return false;
@@ -343,7 +362,8 @@ class Video {
     // Which of the filters a channel on the exception list skips (premieres, live streams,
     // members-only) matches the card, or null
     channelFilterReason() {
-        if (hidePremieres && this.isPremiere) {
+        // a card still rendering has no duration badge yet: not a premiere for that
+        if (hidePremieres && this.isPremiere && isVideoRendered(this.containingDiv)) {
             return "premiere";
         }
         if (hideLives && this.isLivestream) {
@@ -359,15 +379,12 @@ class Video {
         return this.hideReason() !== null;
     }
 
+    // Undone by unhideCard()
     hide() {
         // for the popup's counts (#308); every caller hides on a rule hideReason() checks
-        let reason = this.hideReason();
-        if (reason !== null) {
-            this.containingDiv.dataset.ybsHiddenReason = reason;
-        } else {
-            delete this.containingDiv.dataset.ybsHiddenReason;
-        }
-        hidden.push(this.containingDiv);
+        this.containingDiv.dataset.ybsHiddenReason = this.hideReason() || "";
+        // the video it was hidden for: YouTube may reuse the card for another one
+        this.containingDiv.dataset.ybsHiddenVideo = this.videoId;
         this.containingDiv.style.display = 'none';
         this.containingDiv.classList.add(HIDDEN_CLASS);
     }

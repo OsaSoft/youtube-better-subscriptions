@@ -1,4 +1,3 @@
-let hidden = [];
 let hideWatched = null;
 let hidePremieres = null;
 let hideShorts = null;
@@ -135,7 +134,7 @@ function undoMarkAllAsWatched(batch) {
         for (let item of items) {
             // YouTube may have reused the card for another video, or dropped it
             if (item.isConnected && getVideoId(item) === videoId) {
-                showUnwatchedCard(item);
+                rejudgeCard(item);
                 shown = true;
             }
         }
@@ -143,6 +142,8 @@ function undoMarkAllAsWatched(batch) {
 
     if (undone > 0) {
         syncWatchedVideos();
+        // cards of these videos that loaded (and were hidden) after the batch
+        shown = showNoLongerWatchedCards() > 0 || shown;
     }
     if (shown) {
         processSections();
@@ -169,23 +170,72 @@ function loadMoreVideos() {
     sidebar.scrollTop = top;
 }
 
+// Whether a mutation is only our own button work: a button container put in or taken out, or the
+// compact layout's wrapper put around the ⋮ (which moves YouTube's button into it)
+function isOwnButtonChange(record) {
+    if (record.type !== "childList") {
+        return false;
+    }
+    for (let node of record.addedNodes) {
+        if (node.nodeType !== 1 || !(node.classList.contains("subs-btn-container") || node.classList.contains("subs-btn-compact-wrapper"))) {
+            return false;
+        }
+    }
+    for (let node of record.removedNodes) {
+        if (node.nodeType !== 1 || !(node.classList.contains("subs-btn-container")
+                || (node.parentElement && node.parentElement.classList.contains("subs-btn-compact-wrapper")))) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // MutationObserver callback: runs as a microtask right after YouTube's DOM change, before the
 // browser paints, so a card is first painted with its button already in place (no row jump, no
-// pop-in). Only the cards touched by the mutations are processed, not the whole feed.
+// pop-in). Only the cards touched by the mutations are processed, not the whole feed. Hidden ones too:
+// they may show another video now.
 function onFeedMutations(records) {
     try {
         let cards = new Set();
+        // list-view sections aren't in FEED_CARD_QUERY, but the scan doesn't see them once hidden
+        let cardQuery = FEED_CARD_QUERY + ", ." + HIDDEN_CLASS;
         for (let record of records) {
+            let target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
             // our own buttons being built or swapped
-            if (record.target.closest && record.target.closest(".subs-btn-container")) {
+            if (!target || target.closest(".subs-btn-container, .subs-btn-compact-wrapper") || isOwnButtonChange(record)) {
+                continue;
+            }
+            if (record.type === "attributes") {
+                // a link that leads to another video now
+                let card = target.closest(cardQuery);
+                if (card) {
+                    cards.add(card);
+                }
+                continue;
+            }
+            if (record.type === "characterData" || record.addedNodes.length === 0) {
+                // text changed in place or something taken out: only hidden cards need that, e.g. a
+                // duration written into the badge, or the badge of a card hidden for its duration removed
+                let card = target.closest("." + HIDDEN_CLASS);
+                if (card) {
+                    cards.add(card);
+                }
                 continue;
             }
             for (let node of record.addedNodes) {
+                if (node.nodeType === 3) {
+                    // text filled into a hidden card, e.g. the duration into its badge
+                    let card = target.closest("." + HIDDEN_CLASS);
+                    if (card) {
+                        cards.add(card);
+                    }
+                    continue;
+                }
                 if (node.nodeType !== 1 || node.classList.contains("subs-btn-container")) {
                     continue;
                 }
                 // a new card, or content arriving in a card YouTube added earlier
-                let card = node.closest(FEED_CARD_QUERY);
+                let card = node.closest(cardQuery);
                 if (card) {
                     cards.add(card);
                 } else if (node.firstElementChild) {
@@ -200,7 +250,12 @@ function onFeedMutations(records) {
         let query = vidQuery();
         let hiddenCount = 0;
         for (let card of cards) {
-            if (card.isConnected && card.matches(query) && !isOnInactivePage(card) && processRenderedVideo(card)) {
+            if (!card.isConnected || isOnInactivePage(card)) {
+                continue;
+            }
+            if (card.classList.contains(HIDDEN_CLASS)) {
+                hiddenCardChanged(card);
+            } else if (card.matches(query) && processRenderedVideo(card)) {
                 hiddenCount++;
             }
         }
@@ -237,7 +292,7 @@ async function initSubs() {
         return;
     }
 
-    // before the first hide pass: a card hidden by mistake isn't scanned again
+    // before the first hide pass, so no card is hidden by mistake
     await loadChannelExceptions();
     if (run !== subsRun) {
         log("Initializing subs page... superseded by a navigation");
@@ -299,7 +354,9 @@ async function initSubs() {
         feedObserver.disconnect();
     }
     feedObserver = new MutationObserver(onFeedMutations);
-    feedObserver.observe(document.body, {childList: true, subtree: true});
+    // href: YouTube can put another video in a card by changing only its links. Text: it can write a
+    // duration into a badge that is already there (hidden cards only, see onFeedMutations).
+    feedObserver.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["href"], characterData: true});
 
     removeWatchedAndAddButton();
 
@@ -310,6 +367,18 @@ async function initSubs() {
 
     log("Initializing subs page... DONE");
 }
+
+// The watch history changed in another tab, on another device or was cleared from the settings page
+watchHistoryReloadedCallbacks.push(function () {
+    try {
+        // not on a page being left: its hidden cards stay hidden until the next page is there
+        if (feedObserver && !navigatingAway) {
+            showNoLongerWatchedCards();
+        }
+    } catch (e) {
+        logError(e);
+    }
+});
 
 // The exception list changed (here, in another tab or on another device): re-apply the filters
 // while the feed is being handled

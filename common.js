@@ -667,12 +667,16 @@ function isWatchHistoryChange(changes) {
     });
 }
 
+// Called once the watch history was reloaded after a change from another tab, another device or the
+// settings page (a history clear)
+const watchHistoryReloadedCallbacks = [];
+
 brwsr.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== 'sync' || !isWatchHistoryChange(changes)) {
         return;
     }
 
-    loadWatchedVideos();
+    loadWatchedVideos().then(() => watchHistoryReloadedCallbacks.forEach(callback => callback()));
 });
 
 // Messages from the toolbar popup (#308, pages/popup) to the content script (popupStatus.js)
