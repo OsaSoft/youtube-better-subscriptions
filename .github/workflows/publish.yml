@@ -11,6 +11,9 @@ name: Publish to stores
 #   G_EXTENSION_ID           Chrome Web Store item ID
 #   FF_JWT_ISSUER            addons.mozilla.org API key (Developer Hub > Manage API keys)
 #   FF_JWT_SECRET            addons.mozilla.org API secret
+#
+# Each secret is given only to the steps that check it or sign in with it, never to a whole job:
+# third-party code (actions, web-ext and its dependencies) must not see store credentials it doesn't need.
 
 on:
   workflow_call:
@@ -25,6 +28,19 @@ on:
       dry_run:
         type: boolean
         default: false
+    # The caller passes exactly these. None is required here, so publishing to one store doesn't need
+    # the other's: each job's "Check secrets" step reports what is missing.
+    secrets:
+      CWS_SERVICE_ACCOUNT_KEY:
+        required: false
+      CWS_PUBLISHER_ID:
+        required: false
+      G_EXTENSION_ID:
+        required: false
+      FF_JWT_ISSUER:
+        required: false
+      FF_JWT_SECRET:
+        required: false
   workflow_dispatch:
     inputs:
       tag:
@@ -51,12 +67,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag }}
-      PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
-      ITEM_ID: ${{ secrets.G_EXTENSION_ID }}
     steps:
       - name: Check secrets
         env:
           KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          ITEM_ID: ${{ secrets.G_EXTENSION_ID }}
         run: |
           missing=""
           [ -n "$KEY" ] || missing="$missing CWS_SERVICE_ACCOUNT_KEY"
@@ -104,6 +120,8 @@ jobs:
       - name: Read the item's status
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          ITEM_ID: ${{ secrets.G_EXTENSION_ID }}
         run: |
           code=$(curl -sS -o status.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
             "https://chromewebstore.googleapis.com/v2/publishers/$PUBLISHER_ID/items/$ITEM_ID:fetchStatus")
@@ -123,6 +141,8 @@ jobs:
         if: ${{ !inputs.dry_run }}
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          ITEM_ID: ${{ secrets.G_EXTENSION_ID }}
         run: |
           api="https://chromewebstore.googleapis.com"
           item="publishers/$PUBLISHER_ID/items/$ITEM_ID"
@@ -132,7 +152,7 @@ jobs:
           [ "$code" = 200 ] || { echo "::error::Upload returned HTTP $code"; exit 1; }
           state=$(jq -r '.uploadState' upload.json)
           # large or busy uploads are processed asynchronously: poll until done (up to 10 minutes)
-          for i in $(seq 1 40); do
+          for _ in $(seq 1 40); do
             [ "$state" = IN_PROGRESS ] || break
             sleep 15
             curl -sS -H "Authorization: Bearer $TOKEN" "$api/v2/$item:fetchStatus" -o status.json
@@ -145,6 +165,8 @@ jobs:
         if: ${{ !inputs.dry_run }}
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          ITEM_ID: ${{ secrets.G_EXTENSION_ID }}
         run: |
           code=$(curl -sS -o publish.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" \
             -H 'Content-Length: 0' \
@@ -159,19 +181,36 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag }}
-      WEB_EXT_API_KEY: ${{ secrets.FF_JWT_ISSUER }}
-      WEB_EXT_API_SECRET: ${{ secrets.FF_JWT_SECRET }}
     steps:
       - name: Check secrets
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.FF_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.FF_JWT_SECRET }}
         run: |
           missing=""
           [ -n "$WEB_EXT_API_KEY" ] || missing="$missing FF_JWT_ISSUER"
           [ -n "$WEB_EXT_API_SECRET" ] || missing="$missing FF_JWT_SECRET"
           if [ -n "$missing" ]; then echo "::error::Missing secrets:$missing"; exit 1; fi
 
-      - uses: actions/setup-node@v4
+      - name: Checkout the release tools
+        # Only tools/release (web-ext's lockfile), from the commit this workflow runs at, not from the
+        # tag being published: older tags don't have it. The extension itself comes from the release ZIP.
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: tools/release
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '20'
+
+      - name: Install web-ext
+        # The version and every dependency's integrity hash come from tools/release/package-lock.json.
+        # No install scripts, and no store credentials in this step's environment.
+        working-directory: tools/release
+        run: |
+          npm ci --ignore-scripts
+          node_modules/.bin/web-ext --version
 
       - name: Download and unpack the release ZIP
         env:
@@ -182,6 +221,9 @@ jobs:
           jq -r '"Version \(.version), add-on ID \(.browser_specific_settings.gecko.id)"' ext/manifest.json
 
       - name: Check the API key and add-on access
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.FF_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.FF_JWT_SECRET }}
         run: |
           # A signed request for the add-on's versions, including unlisted ones: only its authors may read these
           node - <<'EOF'
@@ -206,11 +248,14 @@ jobs:
           EOF
 
       - name: Lint
-        run: npx --yes web-ext@10.8.0 lint --source-dir ext
+        run: tools/release/node_modules/.bin/web-ext lint --source-dir ext
 
       - name: Submit for review
         if: ${{ !inputs.dry_run }}
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.FF_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.FF_JWT_SECRET }}
         run: |
           # --approval-timeout 0: submit and return, don't wait for Mozilla's review
-          npx --yes web-ext@10.8.0 sign --source-dir ext --channel listed --approval-timeout 0 --artifacts-dir artifacts
+          tools/release/node_modules/.bin/web-ext sign --source-dir ext --channel listed --approval-timeout 0 --artifacts-dir artifacts
           echo "Submitted $TAG to Firefox Add-ons. It goes live once review passes." >> "$GITHUB_STEP_SUMMARY"
