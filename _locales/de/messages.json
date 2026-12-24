@@ -949,6 +949,10 @@
       }
     }
   },
+  "settings_forcePullNothing": {
+    "message": "Der Sync-Speicher enthält keinen Wiedergabeverlauf, es wurde nichts geholt",
+    "description": "Result of Force Pull when sync storage holds no watched videos; this device's videos were kept."
+  },
   "settings_clearOldestTitle": {
     "message": "Älteste Videos löschen",
     "description": "Action: delete the oldest watched videos to free sync storage."
@@ -976,6 +980,20 @@
       "error": {
         "content": "$1",
         "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_clearOldestInvalid": {
+    "message": "Gib eine ganze Zahl von $MIN$ bis $MAX$ ein",
+    "description": "Result of Clear Oldest when the number field doesn't hold a whole number in range; nothing was cleared. $MIN$ and $MAX$ are the limits (1 and 5,000).",
+    "placeholders": {
+      "min": {
+        "content": "$1",
+        "example": "1"
+      },
+      "max": {
+        "content": "$2",
+        "example": "5,000"
       }
     }
   },
@@ -1015,6 +1033,10 @@
     "message": "Die Importdatei konnte nicht gelesen werden",
     "description": "Error notice when the import file isn't valid."
   },
+  "settings_toastImportNoVideos": {
+    "message": "Die Datei enthält keine gesehenen Videos",
+    "description": "Error notice when the import file is valid but holds no watched videos to import; nothing was changed."
+  },
   "settings_clearAllTitle": {
     "message": "Alle gesehenen Videos löschen",
     "description": "Action: delete all watched videos."
@@ -1042,6 +1064,16 @@
   "settings_toastClearedSync": {
     "message": "Gesehene Videos im Sync gelöscht",
     "description": "Notice after the watched videos were deleted in sync storage only."
+  },
+  "settings_toastClearFailed": {
+    "message": "Die Daten der gesehenen Videos konnten nicht gelöscht werden: $ERROR$",
+    "description": "Error notice when deleting the watched videos failed; it stopped at the step that failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
   },
   "settings_footerSuggestion": {
     "message": "Hast du einen Vorschlag oder einen Fehler gefunden?",
