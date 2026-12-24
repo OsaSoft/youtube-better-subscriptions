@@ -6,14 +6,27 @@ on:
 
 name: Upload Release Asset
 
+# Each job asks for what it needs: only "build" may write (to create the release).
+permissions: {}
+
 jobs:
+  # Nothing is packed or published unless the tagged commit passes the same tests as a pull request.
+  test:
+    name: Test the tagged commit
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yml
+
   build:
     name: Upload Release Asset
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: write
     outputs:
       stores: ${{ steps.stores.outputs.stores }}
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: Pick the stores
         # Both, unless the annotated tag's message says [chrome-only] or [firefox-only]: for when one
@@ -36,76 +49,96 @@ jobs:
           echo "stores=$stores" >> "$GITHUB_OUTPUT"
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Validate manifest.json (Chrome MV3) # should be compatible with Firefox too
-        uses: cardinalby/schema-validator-action@v3
+        # The schema is a copy of https://json.schemastore.org/chrome-manifest kept in the repository,
+        # so a release depends only on the tagged commit. Refresh the copy when Chrome adds a manifest
+        # key this check rejects.
+        uses: cardinalby/schema-validator-action@95ce895b6846cc7d931785fcaa46c84816753612 # 3.1.2
         with:
           file: manifest.json
-          schema: https://json.schemastore.org/chrome-manifest
+          schema: tools/release/chrome-manifest.schema.json
           fixSchemas: true          # <-- handles custom formats like "match-pattern"
 
       - name: Check the tag matches the manifest version
+        id: version
         run: |
           version=$(jq -r .version manifest.json)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::Tag $GITHUB_REF_NAME doesn't match manifest.json version $version"
             exit 1
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "zip=yt-better-subscriptions-$version.zip" >> "$GITHUB_OUTPUT"
 
       - name: Pack extension ZIP
-        # Directory patterns need the trailing /*: zip -x matches file paths, not directory names
+        # Directory patterns need the trailing /*: zip -x matches file paths, not directory names.
+        # The variable must not be called ZIP: zip reads default options from an environment variable of that name.
+        # The ZIP is written to dist/, outside the tree being packed, under the name it is released with.
+        env:
+          ZIP_NAME: ${{ steps.version.outputs.zip }}
         run: |
-          zip -r -q yt-better-subscriptions-latest.zip . -x \
+          mkdir "$RUNNER_TEMP/dist"
+          zip -r -q "$RUNNER_TEMP/dist/$ZIP_NAME" . -x \
             '.git' '.git/*' '.github/*' '.gitignore' '.editorconfig' \
             'chrome_promo_tiles/*' 'store-assets/*' 'tests/*' 'tools/*' 'node_modules/*' 'coverage/*' 'pr-media/*' \
             'package.json' 'package-lock.json' 'jest.config.js' 'CLAUDE.md'
-          unzip -Z1 yt-better-subscriptions-latest.zip
-          if unzip -Z1 yt-better-subscriptions-latest.zip | grep -E '^(\.git|tests/|tools/|node_modules/|chrome_promo_tiles/|store-assets/)'; then
+          unzip -Z1 "$RUNNER_TEMP/dist/$ZIP_NAME"
+          if unzip -Z1 "$RUNNER_TEMP/dist/$ZIP_NAME" | grep -E '^(\.git|tests/|tools/|node_modules/|chrome_promo_tiles/|store-assets/)'; then
             echo "::error::Development files ended up in the ZIP"
             exit 1
           fi
 
       - name: Generate checksums
+        # Hashed under the released name and from inside dist/, so SHA256SUMS.txt names the file the way
+        # a downloader has it and `sha256sum -c SHA256SUMS.txt` works next to the downloaded ZIP.
+        working-directory: ${{ runner.temp }}/dist
+        env:
+          ZIP_NAME: ${{ steps.version.outputs.zip }}
         run: |
-          sha256sum yt-better-subscriptions-latest.zip > SHA256SUMS.txt
+          sha256sum "$ZIP_NAME" > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
 
-      - name: Get the version
-        id: get_version
-        run: echo "VERSION=${GITHUB_REF/refs\/tags\/v/}" >> $GITHUB_OUTPUT
-
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+      - name: Create the release as a draft
+        # A draft first: the release only becomes public once the uploaded files are verified below.
+        # A release that already exists is never overwritten.
+        working-directory: ${{ runner.temp }}/dist
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ steps.get_version.outputs.VERSION }}
-          draft: false
-          prerelease: false
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ZIP_NAME: ${{ steps.version.outputs.zip }}
+        run: |
+          # Lists every release, drafts included, so a failed lookup stops the job instead of reading as "none"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | if .draft then \"draft\" else \"published\" end")
+          if [ -n "$existing" ]; then
+            echo "::error::A release for $GITHUB_REF_NAME already exists ($(echo "$existing" | paste -sd, -)). If it is published and its files are right, run \"Publish to stores\" by hand for this tag. Otherwise delete the release (keep the tag) and re-run this job."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "Release $VERSION" --notes "" \
+            "$ZIP_NAME" SHA256SUMS.txt
 
-      - name: Upload Release Asset
-        id: upload-release-asset
-        uses: actions/upload-release-asset@v1
+      - name: Verify the uploaded files
+        # Downloads what a user would download and checks it the way SECURITY.md describes.
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }} # This pulls from the CREATE RELEASE step above, referencing it's ID to get its outputs object, which include a `upload_url`. See this blog post for more info: https://jasonet.co/posts/new-features-of-github-actions/#passing-data-to-future-steps
-          asset_path: ./yt-better-subscriptions-latest.zip
-          asset_name: yt-better-subscriptions-${{ steps.get_version.outputs.VERSION }}.zip
-          asset_content_type: application/zip
+          GH_TOKEN: ${{ github.token }}
+          ZIP_NAME: ${{ steps.version.outputs.zip }}
+        run: |
+          mkdir "$RUNNER_TEMP/verify"
+          cd "$RUNNER_TEMP/verify"
+          gh release download "$GITHUB_REF_NAME" -p "$ZIP_NAME" -p SHA256SUMS.txt
+          ls -l
+          [ -f "$ZIP_NAME" ] && [ -f SHA256SUMS.txt ] || { echo "::error::The release is missing $ZIP_NAME or SHA256SUMS.txt"; exit 1; }
+          cmp SHA256SUMS.txt "$RUNNER_TEMP/dist/SHA256SUMS.txt" || { echo "::error::The uploaded SHA256SUMS.txt differs from the one generated here"; exit 1; }
+          sha256sum -c SHA256SUMS.txt
 
-      - name: Upload checksums
-        uses: actions/upload-release-asset@v1
+      - name: Publish the release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./SHA256SUMS.txt
-          asset_name: SHA256SUMS.txt
-          asset_content_type: text/plain
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false
 
   # Uploads the release ZIP to the Chrome Web Store and Firefox Add-ons (or the one the tag message
   # names, see "Pick the stores"). To retry a store, or to publish an older release, run
@@ -119,4 +152,9 @@ jobs:
     with:
       tag: ${{ github.ref_name }}
       stores: ${{ needs.build.outputs.stores }}
-    secrets: inherit
+    secrets:
+      CWS_SERVICE_ACCOUNT_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+      CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+      G_EXTENSION_ID: ${{ secrets.G_EXTENSION_ID }}
+      FF_JWT_ISSUER: ${{ secrets.FF_JWT_ISSUER }}
+      FF_JWT_SECRET: ${{ secrets.FF_JWT_SECRET }}
