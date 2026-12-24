@@ -43,6 +43,12 @@ const WATCHED_SYNC_THROTTLE = 1000;
 const SYNC_FORMAT_VERSION = 2;
 const SYNC_META_KEY = "vw_meta";
 const CLEAR_SENTINEL_KEY = "vw_last_cleared";
+// storage.local key the settings page sets (to a new timestamp) after it removed or replaced this
+// device's watch history (Clear, Force Pull): every other context then drops the history it has in
+// memory and reads it again. Must not be 11 or 12 characters long (see isHistoryOperation).
+const LOCAL_RESET_KEY = "vw_local_reset";
+// The most videos Clear Oldest removes at once
+const CLEAR_OLDEST_MAX = 5000;
 
 // browser.storage.sync total quota (same in Chrome and Firefox)
 const SYNC_QUOTA_BYTES = 102400;
@@ -125,6 +131,27 @@ function isVideoKey(key) {
     return key.length === 12 && (key[0] === 'w' || key[0] === 'n');
 }
 
+// A watch history operation: 'w' (watched) or 'n' (unwatched) and an 11-character video id
+const HISTORY_OPERATION_PATTERN = /^[wn][A-Za-z0-9_-]{11}$/;
+// A video id as old versions stored it in storage.local (watched)
+const LEGACY_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+
+function isHistoryOperation(key) {
+    return typeof key === 'string' && HISTORY_OPERATION_PATTERN.test(key);
+}
+
+// A timestamp a history operation may have: ms since the epoch, a finite number of at least one
+// second (sync storage keeps whole seconds, and 0 seconds would not be a timestamp there)
+function isHistoryTimestamp(value) {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 1000;
+}
+
+// A key of storage.local that holds watch history: an operation, or a video id as old versions stored
+// it. Nothing else: the destructive actions delete these keys.
+function isLocalHistoryKey(key) {
+    return HISTORY_OPERATION_PATTERN.test(key) || LEGACY_VIDEO_ID_PATTERN.test(key);
+}
+
 function encodeTimestamp(ms) {
     return Math.floor(ms / 1000).toString(36);
 }
@@ -153,6 +180,109 @@ function unpackSyncEntry(entry) {
     };
 }
 
+// Sync entry: an operation, optionally ':' and its time in base-36 seconds
+const SYNC_ENTRY_PATTERN = /^([wn][A-Za-z0-9_-]{11})(?::([0-9a-zA-Z]+))?$/;
+
+// Reads the watch history of a storage.sync snapshot strictly, for Force Pull: throws an Error naming
+// the first problem rather than skip what it can't read. Valid is: SYNC_META_KEY absent (v1) or an
+// object with version 1 or 2; batches vw_0 ... vw_N without a gap, each a list of SYNC_ENTRY_PATTERN
+// strings whose timestamp is above 0. Returns {version, clearedAt, entries: [{operation, timestamp}]},
+// entries in the batches' order, timestamp null when the entry has none.
+function parseSyncHistory(items) {
+    if (!items || typeof items !== 'object' || Array.isArray(items)) {
+        throw new Error("sync storage returned no data");
+    }
+    const meta = items[SYNC_META_KEY];
+    if (meta !== undefined && (!meta || typeof meta !== 'object' || Array.isArray(meta) || (meta.version !== 1 && meta.version !== 2))) {
+        throw new Error("invalid " + SYNC_META_KEY + " in sync storage");
+    }
+    const version = meta ? meta.version : 1;
+    const clearedAt = meta && isHistoryTimestamp(meta.clearedAt) ? meta.clearedAt : 0;
+
+    const indexes = [];
+    for (const key in items) {
+        if (key === SYNC_META_KEY || key.indexOf(VIDEO_WATCH_KEY) !== 0) {
+            continue;
+        }
+        const index = key.slice(VIDEO_WATCH_KEY.length);
+        if (!/^(0|[1-9][0-9]*)$/.test(index)) {
+            throw new Error("invalid watch history key in sync storage: " + key);
+        }
+        indexes.push(Number(index));
+    }
+    indexes.sort((a, b) => a - b);
+    indexes.forEach((index, position) => {
+        if (index !== position) {
+            throw new Error("watch history batch " + VIDEO_WATCH_KEY + position + " missing in sync storage");
+        }
+    });
+
+    const entries = [];
+    for (const index of indexes) {
+        const key = VIDEO_WATCH_KEY + index;
+        const batch = items[key];
+        if (!Array.isArray(batch)) {
+            throw new Error("watch history batch " + key + " is not a list");
+        }
+        for (const entry of batch) {
+            const match = typeof entry === 'string' ? SYNC_ENTRY_PATTERN.exec(entry) : null;
+            if (!match) {
+                throw new Error("invalid watch history entry in " + key + ": " + JSON.stringify(entry));
+            }
+            let timestamp = null;
+            if (match[2] !== undefined) {
+                timestamp = decodeTimestamp(match[2].toLowerCase());
+                if (!isHistoryTimestamp(timestamp)) {
+                    throw new Error("invalid watch history entry in " + key + ": " + JSON.stringify(entry));
+                }
+            }
+            entries.push({ operation: match[1], timestamp });
+        }
+    }
+    return { version, clearedAt, entries };
+}
+
+// Whether an operation from sync storage (syncedTimestamp null: sync has no real time for it) replaces
+// the opposite operation in history: not when that one is newer, compared in whole seconds as sync
+// stores them, and on a tie every device keeps "watched", so devices converge
+function syncedOperationWins(history, videoOperation, syncedTimestamp) {
+    const oppositeTimestamp = history[getOppositeOperation(videoOperation)];
+    if (typeof oppositeTimestamp !== 'number') {
+        return true;
+    }
+    if (syncedTimestamp === null) {
+        return false;
+    }
+    const localSeconds = Math.floor(oppositeTimestamp / 1000);
+    const syncedSeconds = Math.floor(syncedTimestamp / 1000);
+    return !(localSeconds > syncedSeconds || (localSeconds === syncedSeconds && videoOperation[0] === 'n'));
+}
+
+// The history a sync snapshot (parseSyncHistory) gives on a device without history, as
+// loadWatchedVideos() would store it: v2 entries keep their time (now for one without), v1 entries get
+// now - their position (first in the batches = newest); a video's first operation stays unless the
+// sync rule (syncedOperationWins) lets its opposite replace it
+function buildHistoryFromSync(parsed, now) {
+    const history = {};
+    parsed.entries.forEach(({ operation, timestamp }, index) => {
+        const synced = parsed.version >= 2 ? timestamp : null;
+        const fallback = parsed.version >= 2 ? now : now - index;
+        if (operation in history) {
+            // listed twice: the newer time
+            if (synced !== null && synced > history[operation]) {
+                history[operation] = synced;
+            }
+            return;
+        }
+        if (!syncedOperationWins(history, operation, synced)) {
+            return;
+        }
+        history[operation] = synced !== null ? synced : fallback;
+        delete history[getOppositeOperation(operation)];
+    });
+    return history;
+}
+
 let brwsr;
 try {
     brwsr = browser;
@@ -173,6 +303,60 @@ async function localStorageGet(keys) {
     return new Promise((resolve) => {
         brwsr.storage.local.get(keys, resolve);
     });
+}
+
+// Storage calls for the destructive actions: they reject when the browser reports an error
+// (runtime.lastError) or a read returns nothing, where syncStorageGet() and localStorageGet() resolve
+// to whatever they got
+function storageCallStrict(areaName, method, arg) {
+    return new Promise((resolve, reject) => {
+        brwsr.storage[areaName][method](arg, result => {
+            const error = brwsr.runtime && brwsr.runtime.lastError;
+            if (error) {
+                reject(new Error(error.message || String(error)));
+            } else if (method === 'get' && (!result || typeof result !== 'object')) {
+                reject(new Error("storage." + areaName + " returned no data"));
+            } else {
+                resolve(result);
+            }
+        });
+    });
+}
+
+function storageGetStrict(areaName, keys) {
+    return storageCallStrict(areaName, 'get', keys);
+}
+
+function storageSetStrict(areaName, items) {
+    return storageCallStrict(areaName, 'set', items);
+}
+
+function storageRemoveStrict(areaName, keys) {
+    return storageCallStrict(areaName, 'remove', keys);
+}
+
+// Bumped whenever this context learns that the watch history changed under it: another device's or
+// context's write to sync storage, or a local reset (LOCAL_RESET_KEY). A load or a sync write that
+// started before reads again rather than use what it read.
+let historyGeneration = 0;
+// LOCAL_RESET_KEY as this context last read it with the history, and the values it wrote itself
+let lastSeenLocalReset;
+const ownLocalResets = new Set();
+// How often loadWatchedVideos() and writeWatchedVideos() start over when the history changes under them
+const HISTORY_RETRIES = 3;
+
+async function readLocalReset() {
+    const items = await localStorageGet(LOCAL_RESET_KEY);
+    return items ? items[LOCAL_RESET_KEY] : undefined;
+}
+
+// After the settings page removed or replaced this device's history: tells the other contexts
+// (LOCAL_RESET_KEY), which drop what they have in memory. Rejects if the write fails.
+async function writeLocalReset() {
+    const value = Math.max(Date.now(), (lastSeenLocalReset || 0) + 1);
+    ownLocalResets.add(value);
+    lastSeenLocalReset = value;
+    await storageSetStrict('local', { [LOCAL_RESET_KEY]: value });
 }
 
 // 'wVIDEO_ID' <-> 'nVIDEO_ID'
@@ -207,20 +391,8 @@ function unwatchVideo(videoId, now) {
 // syncedTimestamp is null when sync has no real timestamp (v1 or malformed entry) - such entries
 // never override local state and are stored with fallbackTimestamp.
 function mergeSyncedVideoOperation(videoOperation, syncedTimestamp, fallbackTimestamp) {
-    const oppositeOperation = getOppositeOperation(videoOperation);
-    const oppositeTimestamp = watchedVideos[oppositeOperation];
-
-    if (typeof oppositeTimestamp === 'number') {
-        if (syncedTimestamp === null) {
-            return;
-        }
-        // Sync only stores whole seconds, so compare at that precision. On a tie every device keeps
-        // "watched", so devices converge instead of each keeping its own operation.
-        const localSeconds = Math.floor(oppositeTimestamp / 1000);
-        const syncedSeconds = Math.floor(syncedTimestamp / 1000);
-        if (localSeconds > syncedSeconds || (localSeconds === syncedSeconds && oppositeOperation[0] === 'w')) {
-            return;
-        }
+    if (!syncedOperationWins(watchedVideos, videoOperation, syncedTimestamp)) {
+        return;
     }
 
     saveVideoOperation(videoOperation, syncedTimestamp !== null ? syncedTimestamp : fallbackTimestamp);
@@ -250,8 +422,51 @@ function ensureWatchedVideosLoaded() {
     return watchedVideosLoading;
 }
 
-async function loadWatchedVideos() {
-    const items = await syncStorageGet(null) || {};
+// The last loadWatchedVideos() call: {generation it started at, promise}
+let newestLoad = null;
+
+// Resolves to whether the history was loaded: false when storage.local could not be read or the
+// history kept changing, and watchedVideos is then what it was
+function loadWatchedVideos() {
+    const load = { generation: historyGeneration, promise: null };
+    newestLoad = load;
+    load.promise = readWatchedVideos(load);
+    return load.promise;
+}
+
+async function readWatchedVideos(load) {
+    let items, localItems;
+    for (let attempt = 0; ; attempt++) {
+        // what changes the history under this read makes it start over: a sync change this context
+        // heard of (historyGeneration), or a local reset (LOCAL_RESET_KEY) between the two reads, after
+        // which the sync snapshot may hold what was just deleted
+        if (attempt > 0 && newestLoad !== load && newestLoad.generation === historyGeneration) {
+            // a load that started after the change does the work
+            return newestLoad.promise;
+        }
+        const generation = historyGeneration;
+        const resetBefore = await readLocalReset();
+        items = await syncStorageGet(null) || {};
+
+        localItems = await new Promise(resolve => {
+            brwsr.storage.local.get(null, items => {
+                resolve(brwsr.runtime && brwsr.runtime.lastError ? undefined : items);
+            });
+        });
+        if (!localItems) {
+            // keep what this context has: an empty history must not be taken for this device's history
+            logError({message: "Could not read the watch history from storage.local", stack: ""});
+            return false;
+        }
+        if (generation === historyGeneration && localItems[LOCAL_RESET_KEY] === resetBefore) {
+            break;
+        }
+        if (attempt >= HISTORY_RETRIES) {
+            logWarn("Watch history kept changing while loading it, not loaded");
+            return false;
+        }
+    }
+
     const batches = [];
 
     // Detect sync format version
@@ -281,33 +496,26 @@ async function loadWatchedVideos() {
         operations.push(...batch);
     }
 
-    const localItems = await new Promise(resolve => {
-        brwsr.storage.local.get(null, items => {
-            resolve(brwsr.runtime && brwsr.runtime.lastError ? undefined : items);
-        });
-    });
-    if (!localItems) {
-        // keep what this context has: an empty history must not be taken for this device's history
-        logError({message: "Could not read the watch history from storage.local", stack: ""});
-        return;
-    }
-
     // Until the first load, watchedVideos holds only the operations this context made itself. Keep
-    // any that the read above came too early to see.
+    // any that the read above came too early to see, but not one made before the history was last
+    // reset (LOCAL_RESET_KEY, a time on this device's clock): the reset deleted it.
     const ownOperations = watchedVideosLoaded ? {} : watchedVideos;
+    const localReset = typeof localItems[LOCAL_RESET_KEY] === 'number' ? localItems[LOCAL_RESET_KEY] : 0;
     watchedVideos = localItems;
     for (const key in ownOperations) {
-        if (isVideoKey(key) && !(key in watchedVideos)) {
+        if (isVideoKey(key) && !(key in watchedVideos) && ownOperations[key] > localReset) {
             watchedVideos[key] = ownOperations[key];
             delete watchedVideos[getOppositeOperation(key)];
         }
     }
     watchedVideosLoaded = true;
+    lastSeenLocalReset = localItems[LOCAL_RESET_KEY];
 
     const clearedAt = (meta && meta.clearedAt) || 0;
     const lastCleared = watchedVideos[CLEAR_SENTINEL_KEY] || 0;
     if (clearedAt > lastCleared) {
-        const localVideoKeys = Object.keys(watchedVideos).filter(isVideoKey);
+        // old-format ids too: they would be converted below and come back as new history
+        const localVideoKeys = Object.keys(watchedVideos).filter(key => isVideoKey(key) || isLocalHistoryKey(key));
         for (const key of localVideoKeys) {
             delete watchedVideos[key];
         }
@@ -316,18 +524,23 @@ async function loadWatchedVideos() {
         brwsr.storage.local.set({ [CLEAR_SENTINEL_KEY]: clearedAt });
     }
 
+    // Only valid operations come from sync: a packed entry read as v1, or anything else, must never
+    // become a storage.local key
     if (syncVersion >= 2) {
         // v2: extract real timestamps from packed entries
         for (const entry of operations) {
             const { operation, timestamp } = unpackSyncEntry(entry);
-            if (!operation) continue;
+            if (!isHistoryOperation(operation)) continue;
             // Malformed v2 entry without timestamp falls back to current time
-            mergeSyncedVideoOperation(operation, timestamp, Date.now());
+            mergeSyncedVideoOperation(operation, isHistoryTimestamp(timestamp) ? timestamp : null, Date.now());
         }
     } else {
-        // v1: assign synthetic timestamps preserving order (first in batches = newest)
+        // v1: assign synthetic timestamps preserving order (first in batches = newest). Entries are
+        // unpacked too: v2 batches whose SYNC_META_KEY is gone are read as v1.
         const now = Date.now();
-        for (const [index, operation] of operations.entries()) {
+        for (const [index, entry] of operations.entries()) {
+            const { operation } = unpackSyncEntry(entry);
+            if (!isHistoryOperation(operation)) continue;
             mergeSyncedVideoOperation(operation, null, now - index);
         }
     }
@@ -340,9 +553,16 @@ async function loadWatchedVideos() {
         }
         brwsr.storage.local.remove(watchedVideoIds);
 
-        await syncWatchedVideos();
-        log("Synced old format watch history");
+        if (syncInProgress) {
+            // not awaited: the write in progress may be waiting for this load (it loads before it
+            // writes when the history changed under it), and would then wait for itself
+            syncWatchedVideos().catch(() => {});
+        } else {
+            await syncWatchedVideos();
+            log("Synced old format watch history");
+        }
     }
+    return true;
 }
 
 // How many bytes watch history may take in sync storage: the quota less what the other keys (settings,
@@ -482,9 +702,29 @@ function syncWatchedVideos() {
 }
 
 async function writeWatchedVideos() {
-    // Get existing keys: the other keys' size sets the room left for history, and stale batch keys
-    // are cleaned up after the write
-    const existingSyncData = await syncStorageGet(null) || {};
+    let existingSyncData;
+    for (let attempt = 0; ; attempt++) {
+        const generation = historyGeneration;
+        // Get existing keys: the other keys' size sets the room left for history, and stale batch keys
+        // are cleaned up after the write
+        existingSyncData = await syncStorageGet(null) || {};
+        const localReset = await readLocalReset();
+
+        // The history in memory is out of date when it changed under this write (another context's
+        // write to sync, a reset of local history), and it must not be written next to a clear
+        // (SYNC_META_KEY's clearedAt) that this context hasn't applied: load first, which applies it
+        const existingMeta = existingSyncData[SYNC_META_KEY];
+        const unappliedClear = existingMeta && existingMeta.clearedAt > (watchedVideos[CLEAR_SENTINEL_KEY] || 0);
+        if (generation === historyGeneration && localReset === lastSeenLocalReset && !unappliedClear) {
+            break;
+        }
+        if (attempt >= HISTORY_RETRIES) {
+            const error = new Error("Watch history changed while syncing it, not synced");
+            lastSyncError = error.message;
+            throw error;
+        }
+        await loadWatchedVideos();
+    }
     const historyBudget = getSyncHistoryBudget(existingSyncData);
     syncRequestsAtRead = syncRequests;
 
@@ -499,6 +739,7 @@ async function writeWatchedVideos() {
         const existingBatchKeys = Object.keys(existingSyncData)
             .filter(key => key.indexOf(VIDEO_WATCH_KEY) === 0);
 
+        // only a clear this context has applied (checked above)
         const existingMeta = existingSyncData[SYNC_META_KEY];
         if (existingMeta && existingMeta.clearedAt) {
             batches[SYNC_META_KEY].clearedAt = existingMeta.clearedAt;
@@ -615,26 +856,26 @@ async function getSyncDiagnostics() {
     };
 }
 
+// Removes the `count` oldest videos (a whole number from 1 to CLEAR_OLDEST_MAX) from storage.local,
+// then from memory and sync storage. Rejects, changing nothing, for any other count or when
+// storage.local can't remove them.
 async function clearOldestVideos(count) {
+    if (!Number.isInteger(count) || count < 1 || count > CLEAR_OLDEST_MAX) {
+        throw new Error("The number of videos to clear must be a whole number from 1 to " + CLEAR_OLDEST_MAX);
+    }
+
     const sortedByAge = Object.keys(watchedVideos)
         .filter(key => isVideoKey(key) && typeof watchedVideos[key] === 'number')
         .sort((a, b) => watchedVideos[a] - watchedVideos[b]);  // Oldest first
 
     const toRemove = sortedByAge.slice(0, count);
 
+    // Remove from local storage first: if that fails, memory and sync keep them
+    await storageRemoveStrict('local', toRemove);
+
     for (const key of toRemove) {
         delete watchedVideos[key];
     }
-
-    // Remove from local storage
-    await new Promise(resolve => {
-        brwsr.storage.local.remove(toRemove, () => {
-            if (brwsr.runtime && brwsr.runtime.lastError) {
-                console.error("Failed to remove watched videos from local storage:", toRemove, brwsr.runtime.lastError);
-            }
-            resolve();
-        });
-    });
 
     // Sync the changes
     await syncWatchedVideos();
@@ -667,11 +908,37 @@ function isWatchHistoryChange(changes) {
     });
 }
 
+// Another context reset this device's history (LOCAL_RESET_KEY): what this one has in memory, and a
+// sync it has scheduled, would put deleted videos back
+function onLocalReset(changes) {
+    const change = changes[LOCAL_RESET_KEY];
+    if (!change || change.newValue === undefined || ownLocalResets.has(change.newValue) || change.newValue === lastSeenLocalReset) {
+        return;
+    }
+    historyGeneration++;
+    clearTimeout(saveTimeout);
+    if (watchedVideosLoaded) {
+        loadWatchedVideos();
+    } else {
+        // the operations made here before the reset: the next load would keep them
+        for (const key of Object.keys(watchedVideos)) {
+            if (isVideoKey(key) || isLocalHistoryKey(key)) {
+                delete watchedVideos[key];
+            }
+        }
+    }
+}
+
 brwsr.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'local') {
+        onLocalReset(changes);
+        return;
+    }
     if (areaName !== 'sync' || !isWatchHistoryChange(changes)) {
         return;
     }
 
+    historyGeneration++;
     loadWatchedVideos();
 });
 
