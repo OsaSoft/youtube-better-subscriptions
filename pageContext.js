@@ -84,11 +84,12 @@
     // === Collab video poster tagging ===
     function tagCollabRenderers() {
         document.querySelectorAll('ytd-rich-item-renderer').forEach(renderer => {
-            if (renderer.dataset.posterChannelId) return;
             try {
-                const data = cardData(renderer);
-                if (!data) return;
-                const listItems = data.content?.lockupViewModel?.metadata
+                const lockup = cardData(renderer)?.content?.lockupViewModel;
+                const videoId = lockup?.contentId;
+                // stamped with the video it was read for: YouTube may reuse a renderer for another one
+                if (!videoId || renderer.dataset.posterChannelVideo === videoId) return;
+                const listItems = lockup.metadata
                     ?.lockupMetadataViewModel?.image?.avatarStackViewModel
                     ?.rendererContext?.commandContext?.onTap?.innertubeCommand
                     ?.showDialogCommand?.panelLoadingStrategy?.inlineContent
@@ -99,6 +100,7 @@
                         ?.browseEndpoint?.browseId;
                     if (posterId) {
                         renderer.dataset.posterChannelId = posterId;
+                        renderer.dataset.posterChannelVideo = videoId;
                     }
                 }
             } catch (e) {}
