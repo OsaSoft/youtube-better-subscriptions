@@ -953,6 +953,10 @@
       }
     }
   },
+  "settings_forcePullNothing": {
+    "message": "Sync storage has no watch history, so nothing was pulled",
+    "description": "Result of Force Pull when sync storage holds no watched videos; this device's videos were kept."
+  },
   "settings_clearOldestTitle": {
     "message": "Clear oldest videos",
     "description": "Action: delete the oldest watched videos to free sync storage."
@@ -980,6 +984,20 @@
       "error": {
         "content": "$1",
         "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_clearOldestInvalid": {
+    "message": "Enter a whole number from $MIN$ to $MAX$",
+    "description": "Result of Clear Oldest when the number field doesn't hold a whole number in range; nothing was cleared. $MIN$ and $MAX$ are the limits (1 and 5,000).",
+    "placeholders": {
+      "min": {
+        "content": "$1",
+        "example": "1"
+      },
+      "max": {
+        "content": "$2",
+        "example": "5,000"
       }
     }
   },
@@ -1019,6 +1037,10 @@
     "message": "Error parsing import file",
     "description": "Error notice when the import file isn't valid."
   },
+  "settings_toastImportNoVideos": {
+    "message": "The file contains no watched videos",
+    "description": "Error notice when the import file is valid but holds no watched videos to import; nothing was changed."
+  },
   "settings_clearAllTitle": {
     "message": "Clear all watched videos",
     "description": "Action: delete all watched videos."
@@ -1046,6 +1068,16 @@
   "settings_toastClearedSync": {
     "message": "Cleared sync watched video data",
     "description": "Notice after the watched videos were deleted in sync storage only."
+  },
+  "settings_toastClearFailed": {
+    "message": "Could not clear watched video data: $ERROR$",
+    "description": "Error notice when deleting the watched videos failed; it stopped at the step that failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
   },
   "settings_footerSuggestion": {
     "message": "Have a suggestion or found a bug?",

@@ -1,5 +1,3 @@
-const currentVersion = "0.31.1";
-
 const LAST_SHOWN_CHANGELOG_KEY = "changelog.lastShown";
 
 let brwsr;
@@ -10,6 +8,9 @@ try {
         brwsr = chrome;
     }
 }
+
+// The version being installed, from manifest.json: the one place a release changes it
+const currentVersion = brwsr.runtime.getManifest().version;
 
 // The languages in _locales that settings.ui.language may pick (UI_LANGUAGES in util.js)
 const UI_LANGUAGE_CODES = ["en", "de", "es", "cs"];

@@ -1,0 +1,8 @@
+{
+  "name": "ybs-release-tools",
+  "private": true,
+  "description": "Tools the release workflows install with npm ci, kept out of the root package so the test install stays small. Not part of the extension.",
+  "devDependencies": {
+    "web-ext": "10.8.0"
+  }
+}
