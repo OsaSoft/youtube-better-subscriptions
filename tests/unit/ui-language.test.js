@@ -173,12 +173,14 @@ describe('settingsLoader with a chosen language', () => {
         browser._setSyncStore({ [SETTINGS_KEY]: { 'settings.ui.language': '' } });
         let answerCzech;
         browser.runtime.sendMessage.mockImplementation(() => new Promise(resolve => { answerCzech = resolve; }));
-        global.rebuildUI = jest.fn(() => calledWith.push('rebuilt: ' + msg('subs_hideWatched')));
+        const rebuilt = jest.fn(() => calledWith.push('rebuilt: ' + msg('subs_hideWatched')));
 
-        await load();
+        const loading = load();
+        vm.runInContext('settingsChangedCallbacks', ctx).push(rebuilt);
+        await loading;
         await new Promise(resolve => setTimeout(resolve, 0));
         // sync answered first: nothing is rebuilt before the cached settings are applied
-        expect(global.rebuildUI).not.toHaveBeenCalled();
+        expect(rebuilt).not.toHaveBeenCalled();
 
         answerCzech(catalogsFor('cs'));
         await new Promise(resolve => setTimeout(resolve, 0));

@@ -9,7 +9,6 @@ const { loadUtil, loadSettingsLoader } = require('../helpers/load-source');
 describe('settingsLoader.js', () => {
     beforeEach(() => {
         loadUtil();
-        global.rebuildUI = jest.fn();
     });
 
     describe('migrateSettings', () => {
@@ -72,47 +71,28 @@ describe('settingsLoader.js', () => {
         });
     });
 
-    describe('settingsChanged', () => {
+    describe('changedSettingKeys', () => {
         beforeEach(() => {
             loadSettingsLoader(false);
         });
 
-        test('returns false for null newSettings', () => {
-            expect(settingsChanged({}, null)).toBe(false);
+        test('is empty when settings are identical', () => {
+            expect(changedSettingKeys({ ...DEFAULT_SETTINGS }, { ...DEFAULT_SETTINGS })).toEqual([]);
         });
 
-        test('returns false when settings are identical', () => {
-            const oldSettings = { ...DEFAULT_SETTINGS };
-            const newSettings = { ...DEFAULT_SETTINGS };
-
-            expect(settingsChanged(oldSettings, newSettings)).toBe(false);
-        });
-
-        test('returns true when a setting value differs', () => {
-            const oldSettings = { ...DEFAULT_SETTINGS };
+        test('names the settings whose value differs', () => {
             const newSettings = {
                 ...DEFAULT_SETTINGS,
-                "settings.hide.watched.label": !DEFAULT_SETTINGS["settings.hide.watched.label"]
+                "settings.hide.watched.label": !DEFAULT_SETTINGS["settings.hide.watched.label"],
+                "settings.log.level": 3,
             };
 
-            expect(settingsChanged(oldSettings, newSettings)).toBe(true);
+            expect(changedSettingKeys({ ...DEFAULT_SETTINGS }, newSettings)).toEqual(["settings.hide.watched.label", "settings.log.level"]);
         });
 
-        test('returns true when new settings has additional keys', () => {
-            const oldSettings = { ...DEFAULT_SETTINGS };
-            const newSettings = {
-                ...DEFAULT_SETTINGS,
-                "settings.new.feature": true
-            };
-
-            expect(settingsChanged(oldSettings, newSettings)).toBe(true);
-        });
-
-        test('returns true when log level changes', () => {
-            const oldSettings = { ...DEFAULT_SETTINGS, "settings.log.level": 1 };
-            const newSettings = { ...DEFAULT_SETTINGS, "settings.log.level": 3 };
-
-            expect(settingsChanged(oldSettings, newSettings)).toBe(true);
+        // a newer version's setting changes nothing this version does (it was "changed" before)
+        test('ignores keys this version does not know', () => {
+            expect(changedSettingKeys({ ...DEFAULT_SETTINGS }, { ...DEFAULT_SETTINGS, "settings.new.feature": true })).toEqual([]);
         });
     });
 
@@ -138,15 +118,19 @@ describe('settingsLoader.js', () => {
     describe('loadSettings', () => {
         let ctx;
         let loaded;
+        let changed;
 
-        // settings and settingsLoadedCallbacks are top-level lets: reach them inside the context
+        // settings and the callback lists are top-level lets: reach them inside the context
         function load() {
             ctx = loadSettingsLoader(false);
             loaded = jest.fn();
+            changed = jest.fn();
             ctx.__loaded = loaded;
-            vm.runInContext('settingsLoadedCallbacks.push(__loaded)', ctx);
+            ctx.__changed = changed;
+            vm.runInContext('settingsLoadedCallbacks.push(__loaded); settingsChangedCallbacks.push(__changed)', ctx);
             return ctx.loadSettings();
         }
+        const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
         const loadedSettings = () => vm.runInContext('settings', ctx);
         const banner = () => document.querySelector('.' + PREFIX + 'settings-updated-banner');
@@ -156,28 +140,37 @@ describe('settingsLoader.js', () => {
             browser._setSyncStore({ [SETTINGS_KEY]: { "settings.hide.shorts": true } });
 
             await load();
+            await flush();
 
             expect(loadedSettings()).toEqual({ ...DEFAULT_SETTINGS, "settings.hide.shorts": true });
             expect(loaded).toHaveBeenCalledTimes(1);
             expect(vm.runInContext('settingsLoaded', ctx)).toBe(true);
-            // same in sync: no banner, no rebuild
+            // same in sync: no banner, nothing to apply
             expect(banner()).toBeNull();
-            expect(global.rebuildUI).not.toHaveBeenCalled();
+            expect(changed).not.toHaveBeenCalled();
         });
 
-        test('applies newer sync settings over the cache, caches them and rebuilds the UI', async () => {
+        // the loader no longer shows the banner or rebuilds the feed itself: subs.js does, as a
+        // settingsChangedCallbacks listener, only on a feed page that applied something
+        test('applies newer sync settings over the cache, caches them and tells the listeners once', async () => {
             browser._setLocalStore({ [SETTINGS_LOCAL_KEY]: { "settings.hide.shorts": true } });
             browser._setSyncStore({ [SETTINGS_KEY]: { "settings.hide.shorts": false, "settings.hide.lives": true } });
 
             await load();
+            await flush();
 
             expect(loadedSettings()["settings.hide.shorts"]).toBe(false);
             expect(loadedSettings()["settings.hide.lives"]).toBe(true);
             expect(browser._getLocalStore()[SETTINGS_LOCAL_KEY]).toEqual({ "settings.hide.shorts": false, "settings.hide.lives": true });
-            expect(global.rebuildUI).toHaveBeenCalledTimes(1);
-            expect(banner()).not.toBeNull();
-            // callbacks ran once, from the cache
+            expect(changed).toHaveBeenCalledTimes(1);
+            const [oldSettings, newSettings, details] = changed.mock.calls[0];
+            expect(oldSettings["settings.hide.shorts"]).toBe(true);
+            expect(newSettings["settings.hide.lives"]).toBe(true);
+            expect(details).toEqual({ initial: true, changedKeys: ["settings.hide.shorts", "settings.hide.lives"] });
+            expect(banner()).toBeNull();
+            // callbacks ran once, from the cache, before the change
             expect(loaded).toHaveBeenCalledTimes(1);
+            expect(loaded.mock.invocationCallOrder[0]).toBeLessThan(changed.mock.invocationCallOrder[0]);
         });
 
         test('migrates old log settings in the cache', async () => {

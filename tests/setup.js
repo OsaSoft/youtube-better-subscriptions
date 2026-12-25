@@ -58,6 +58,15 @@ beforeEach(() => {
     global.watchedVideos = {};
     global.settingsLoaded = false;
     global.settingsLoadedCallbacks = [];
+    // settingsLoader.js's, for scripts loaded without it
+    global.settingsChangedCallbacks = [];
+    global.settingsReady = Promise.resolve();
+    global.settingsSyncSettled = true;
+    global.storedSettings = null;
+    global.settingsChangeCount = 0;
+    global.pendingSettingsDeliveries = 0;
+    global.settingsDelivery = Promise.resolve();
+    global.migrateSettings = loaded => loaded;
     global.hidden = [];
     global.addedElems = [];
     // loaders reuse a loaded class; drop it so each test loads it against its own settings object

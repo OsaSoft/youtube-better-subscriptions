@@ -92,12 +92,13 @@ describe('header controls', () => {
             expect(card.style.display).toBe('none');
         });
 
-        test('buildUI and rebuildUI (settings synced) do not put them back before the page is unloaded', () => {
+        // rebuildUI() is gone: a settings change while navigating away is deferred by subs.js
+        // (tests/integration/settings-propagation.test.js)
+        test('buildUI does not put them back before the page is unloaded', () => {
             setupFeed();
             ui.removeControlsOnNavigateStart();
 
             ui.buildUI();
-            ui.rebuildUI();
 
             expect(controls()).toHaveLength(0);
             expect(document.querySelector(STOP_BUTTON)).toBeNull();
