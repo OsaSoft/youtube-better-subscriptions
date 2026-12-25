@@ -101,5 +101,7 @@ YouTube frequently changes their DOM structure. When videos stop being detected 
 
 Releases are automated via GitHub Actions (`.github/workflows/release.yml`):
 - Triggered by git tags matching `v*`
-- Creates ZIP archive and GitHub release
-- Validates manifest.json schema
+- Runs the Jest tests on the tagged commit; nothing is packed or published if they fail
+- Validates manifest.json against `tools/release/chrome-manifest.schema.json` and checks the tag equals `v` + its version (the only place the version is set)
+- Creates the ZIP and `SHA256SUMS.txt`, uploads them to a draft GitHub release, verifies the uploaded files and then publishes the release
+- Submits the ZIP to both stores through `publish.yml`, which installs `web-ext` from `tools/release/package-lock.json`
