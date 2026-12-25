@@ -1,7 +1,6 @@
+// The video id a card link names, or null (see parseCardLink in route.js)
 function getVideoIdFromUrl(url) {
-    const segment = url.includes("shorts") ? url.split("shorts/")[1] : url.split("=")[1];
-
-    return segment ? segment.split("&")[0] : null;
+    return parseCardLink(url).videoId;
 }
 
 function getVideoUrl(item) {
@@ -37,9 +36,7 @@ function getVideoUrl(item) {
 }
 
 function getVideoId(item) {
-    let url = getVideoUrl(item);
-
-    return url ? getVideoIdFromUrl(url) : null;
+    return getVideoIdFromUrl(getVideoUrl(item));
 }
 
 // The video's title, or "" when the card hasn't rendered it yet. The lockup layouts (feed, home,
@@ -205,6 +202,10 @@ function getVideoChannel(video) {
 // Replaces the card's button, if it has one, by "Mark as watched" or (isMarkWatchedBtn false) "Mark as
 // unwatched"
 function replaceMarkButton(video, isMarkWatchedBtn) {
+    // a card without a video id has no button (a click on one left from another video: see addButton)
+    if (!video.videoId) {
+        return;
+    }
     let item = video.containingDiv;
     let metaDataLine = item.querySelector("#" + METADATA_LINE);
     if (metaDataLine != null) {
@@ -226,10 +227,14 @@ function changeMarkWatchedToMarkUnwatched(video) {
 class Video {
     constructor(containingDiv) {
         this.containingDiv = containingDiv;
-        this.videoId = getVideoId(containingDiv);
-        this.isStored = watchedVideos['w' + this.videoId];
+        let videoHref = getVideoUrl(containingDiv);
+        let link = parseCardLink(videoHref);
+        // null when the card's link names no video (an ad, a link to another page): such a card is
+        // never watched, has no button and is never stored
+        this.videoId = link.videoId;
+        this.isStored = this.videoId ? watchedVideos['w' + this.videoId] : false;
         // the user marked it unwatched: what YouTube shows as watched doesn't override that
-        this.isMarkedUnwatched = Boolean(watchedVideos['n' + this.videoId]);
+        this.isMarkedUnwatched = Boolean(this.videoId && watchedVideos['n' + this.videoId]);
         this.buttonId = this.isStored ? MARK_UNWATCHED_BTN : MARK_WATCHED_BTN;
         this.videoDuration = getVideoDuration(this);
 
@@ -241,14 +246,9 @@ class Video {
         this.isMembersOnly = isMembersOnly(this);
         logDebug("Checking video " + this.videoId + " for members-only: " + this.isMembersOnly);
 
-        logDebug("Checking video " + this.videoId + " for short");
-        let videoHref = getVideoUrl(containingDiv);
-        if (videoHref != null) {
-            this.isShort = (videoHref.includes("shorts") || videoHref.includes("adurl"));
-        } else {
-            logDebug("Video URL is null - ad.");
-            this.isShort = true;
-        }
+        // a Short by its link's path (/shorts/<id>); an ad counts as one
+        this.isShort = link.isShort;
+        logDebug("Checking video " + this.videoId + " for short: " + this.isShort);
 
         // Only mark as premiere if no duration AND not a livestream AND not a short (shorts have no duration badge)
         logDebug("Checking video " + this.videoId + " for premiere: duration = " + this.videoDuration);
@@ -256,7 +256,7 @@ class Video {
             this.isPremiere = true;
         }
 
-        this.isMix = videoHref != null && videoHref.includes("start_radio=1");
+        this.isMix = link.isMix;
         logDebug("Checking video " + this.videoId + " for mix: " + this.isMix);
 
         this.isCollaboration = this.containingDiv.querySelector('yt-avatar-stack-view-model') !== null;
@@ -383,14 +383,18 @@ class Video {
     hide() {
         // for the popup's counts (#308); every caller hides on a rule hideReason() checks
         this.containingDiv.dataset.ybsHiddenReason = this.hideReason() || "";
-        // the video it was hidden for: YouTube may reuse the card for another one
-        this.containingDiv.dataset.ybsHiddenVideo = this.videoId;
+        // the video it was hidden for ("" for none): YouTube may reuse the card for another one
+        this.containingDiv.dataset.ybsHiddenVideo = this.videoId || "";
         this.containingDiv.style.display = 'none';
         this.containingDiv.classList.add(HIDDEN_CLASS);
     }
 
     // options.sync false: the caller syncs once for the whole batch ("Mark all as watched")
+    // A card without a video id: nothing happens (the scan applies the other filters to it)
     markWatched(options = {}) {
+        if (!this.videoId) {
+            return;
+        }
         this.recordWatched(options);
 
         if (this.shouldHide()) {
@@ -401,6 +405,9 @@ class Video {
 
     // Stores the video as watched and swaps its button, without hiding the card
     recordWatched({sync = true} = {}) {
+        if (!this.videoId) {
+            return;
+        }
         changeMarkWatchedToMarkUnwatched(this);
 
         this.isStored = true;
@@ -413,6 +420,9 @@ class Video {
     }
 
     markUnwatched() {
+        if (!this.videoId) {
+            return;
+        }
         unwatchVideo(this.videoId);
 
         syncWatchedVideos();

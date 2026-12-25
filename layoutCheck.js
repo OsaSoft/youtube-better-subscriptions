@@ -1,7 +1,7 @@
 // --- Layout break warning (#307) ---
 // When YouTube changes its page layout, the extension's selectors (queries.js) stop matching and it
 // quietly does nothing. On the subscriptions feed, compare what YouTube shows, counted with a broad
-// selector that doesn't depend on queries.js (links to /watch?v=), with what the extension
+// selector that doesn't depend on queries.js (links to /watch with a video id), with what the extension
 // recognises. YouTube showing videos while the extension recognises none for a while is a break:
 // tell the user once per extension version per day, with a link to report it.
 
@@ -43,8 +43,6 @@ const LAYOUT_CHECK_BROKEN_SAMPLES = 5;
 // the check gives up after the feed was on screen this long: a break shows right after it renders
 const LAYOUT_CHECK_MAX_MS = 120000;
 
-const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
-
 let layoutCheckTimer = null;
 // bumped by stopLayoutCheck(): a check awaiting storage sees it changed and doesn't show the banner
 let layoutCheckRun = 0;
@@ -73,13 +71,15 @@ function measureFeedLayout(root = getSubscriptionsFeedRoot()) {
     }
 
     let youtubeIds = new Set();
-    for (let link of root.querySelectorAll('a[href*="/watch?v="]')) {
+    // v may stand anywhere in the query (/watch?list=…&v=…); read as a card's link is (route.js), so
+    // an ad's link doesn't count, and Shorts aren't the feed's grid
+    for (let link of root.querySelectorAll('a[href*="/watch"]')) {
         if (isInShelf(link)) {
             continue;
         }
-        let id = new URL(link.getAttribute("href"), "https://www.youtube.com").searchParams.get("v");
-        if (id && VIDEO_ID_PATTERN.test(id)) {
-            youtubeIds.add(id);
+        let card = parseCardLink(link.getAttribute("href"));
+        if (card.videoId && !card.isShort) {
+            youtubeIds.add(card.videoId);
         }
     }
 
@@ -88,8 +88,9 @@ function measureFeedLayout(root = getSubscriptionsFeedRoot()) {
         .filter(card => !isPlaylistSection(card) && !isInShelf(card));
     let readIds = new Set();
     for (let card of cards) {
+        // null, or a video id
         let id = getVideoId(card);
-        if (id && VIDEO_ID_PATTERN.test(id)) {
+        if (id) {
             readIds.add(id);
         }
     }
@@ -101,10 +102,15 @@ function measureFeedLayout(root = getSubscriptionsFeedRoot()) {
     return result;
 }
 
+// The subscriptions feed of a host the extension works on (route.js)
+function isOnSubscriptionsFeed() {
+    return getCurrentRoute().kind === "subscriptions";
+}
+
 // Watches the subscriptions feed for a while after it loads (see initSubs)
 function startLayoutCheck() {
     stopLayoutCheck();
-    if (!settings["settings.warn.layout.break"] || !isSubscriptionsPage()) {
+    if (!settings["settings.warn.layout.break"] || !isOnSubscriptionsFeed()) {
         return;
     }
 
@@ -113,7 +119,7 @@ function startLayoutCheck() {
     let brokenSamples = 0;
     layoutCheckTimer = window.setInterval(function () {
         try {
-            if (!isSubscriptionsPage() || visibleMs > LAYOUT_CHECK_MAX_MS) {
+            if (!isOnSubscriptionsFeed() || visibleMs > LAYOUT_CHECK_MAX_MS) {
                 stopLayoutCheck();
                 return;
             }
