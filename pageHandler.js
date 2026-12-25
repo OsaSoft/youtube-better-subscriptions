@@ -1,18 +1,10 @@
 settingsLoadedCallbacks.push(initExtension);
 
 function initExtension() {
-    const PAGES = Object.freeze({
-        "subscriptions": "/feed/subscriptions",
-        "video": "/watch",
-        "short": "/shorts",
-        "channel": "/videos",
-        "channelLive": "/streams",
-        // /playlist?list=…; a video played from a playlist (/watch?v=…&list=…) is the video page
-        "playlist": "/playlist",
-        "home": ""
-    });
-
     let pageChangeTimeout = null;
+    // The identity (key, see parseRoute in route.js) of the page handled last, or null to handle the
+    // next one whatever it is. Another video, list or path is another page; a timestamp or the
+    // playlist a video plays from is not.
     let lastHandledPage = null;
     // a navigation that starts gets this long to finish before the page counts as never left
     const ABORTED_NAVIGATION_MS = 5000;
@@ -28,11 +20,12 @@ function initExtension() {
     }
 
     async function handlePageChange() {
-        let page = getCurrentPage();
+        let route = getCurrentRoute();
+        let page = route.key;
 
         // Skip if page hasn't actually changed (avoids duplicate processing)
         if (page === lastHandledPage) {
-            log("Page change event fired but URL unchanged, skipping: " + page);
+            log("Page change event fired but page unchanged, skipping: " + page);
             return;
         }
         lastHandledPage = page;
@@ -44,26 +37,13 @@ function initExtension() {
 
         try {
             //handle new page
-            switch (page) {
-                case PAGES.subscriptions:
-                    await initSubs();
-                    break;
-                case PAGES.video:
-                    onVideoPage();
-                    break
-                case PAGES.home:
-                    if (settings["settings.hide.watched.support.home"]) initSubs();
-                    break;
-                case PAGES.playlist:
-                    // not on YouTube Music, whose playlist pages share the path
-                    if (settings["settings.hide.watched.support.playlist"] && !location.hostname.startsWith("music.")) await initSubs();
-                    break;
-                default:
-                    if (page.includes(PAGES.short)) {
-                        onShortPage();
-                    } else if ((page.includes(PAGES.channel) || page.includes(PAGES.channelLive)) && settings["settings.hide.watched.support.channel"]) {
-                        await initSubs();
-                    }
+            if (route.kind === "video") {
+                onVideoPage(route);
+            } else if (route.kind === "short") {
+                onShortPage(route);
+            } else if (isFeedKindTurnedOn(route.kind, settings)) {
+                // subscriptions, home, channel (Videos, Live) and playlist pages
+                await initSubs();
             }
         } catch (e) {
             logError(e)
@@ -77,17 +57,20 @@ function initExtension() {
         // Forget the handled page so a navigation back to the same page rebuilds it.
         // If the navigation never finishes and we're still on the same page, put the controls back.
         document.addEventListener('yt-navigate-start', () => {
-            let startPage = getCurrentPage();
+            let startPage = getCurrentRoute().key;
             // a second start before the first finished keeps the page handled before the first
             if (lastHandledPage !== null) {
                 pageBeforeNavigation = lastHandledPage;
             }
             removeControlsOnNavigateStart();
             lastHandledPage = null;
+            // a page change still waiting to be handled belongs to the page being left: handling it
+            // now would rebuild that page and make the finish of this navigation look like a repeat
+            clearTimeout(pageChangeTimeout);
 
             clearTimeout(abortedNavigationTimeout);
             abortedNavigationTimeout = setTimeout(() => {
-                if (getCurrentPage() !== startPage || lastHandledPage !== null) {
+                if (getCurrentRoute().key !== startPage || lastHandledPage !== null) {
                     return;
                 }
                 log("Navigation didn't finish, restoring " + startPage);
@@ -101,11 +84,13 @@ function initExtension() {
             }, ABORTED_NAVIGATION_MS);
         });
 
-        // Method 1: Try the old progress bar element (for old layout)
-        let pageLoader = document.querySelector("yt-page-navigation-progress");
+        // A navigation finished: the new page is handled (or, with the same identity, skipped)
+        document.addEventListener('yt-navigate-finish', schedulePageChange);
 
+        // A second trigger where YouTube has its progress bar (old layout): the debounce and the
+        // page's identity keep the two from handling a page twice
+        let pageLoader = document.querySelector("yt-page-navigation-progress");
         if (pageLoader != null) {
-            // Old layout - use existing MutationObserver approach
             log("Found page loader (old layout)");
 
             let pageChangeObserver = new MutationObserver((mutations) => {
@@ -119,14 +104,16 @@ function initExtension() {
 
             //observe when the page loader becomes visible or hidden
             pageChangeObserver.observe(pageLoader, {attributes: true, attributeFilter: ['hidden']});
-        } else {
-            // Method 2: New layout - use yt-navigate-finish event
-            log("Using yt-navigate-finish event (new layout)");
-            document.addEventListener('yt-navigate-finish', schedulePageChange);
         }
 
         // Handle initial page load regardless of method
         handlePageChange();
+    }
+
+    // another YouTube site (music., studio., …): nothing to do on any of its pages
+    if (!getCurrentRoute().supported) {
+        log("Not a page the extension works on: " + window.location.hostname);
+        return;
     }
 
     log("Initializing...");
