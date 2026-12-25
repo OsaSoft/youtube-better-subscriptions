@@ -55,16 +55,21 @@ YouTube Better Subscriptions is a browser extension (Chrome/Firefox) that improv
 Scripts load sequentially on YouTube pages:
 1. `util.js` - Logging utilities
 2. `common.js` - Storage management, settings definitions, watched videos tracking
-3. `settingsLoader.js` - Async settings loader with callbacks
-4. `queries.js` - CSS selectors for YouTube DOM elements
-5. `videos/Video.js` - Base Video class
-6. `videos/SubscriptionsVideo.js` - Subscription feed video class
-7. `subs-ui.js` - UI building (buttons, overlays)
-8. `layoutCheck.js` - Warns when a YouTube layout change breaks the extension (#307)
-9. `subs.js` - Main subscription feed handler
-10. `vid.js` - Video watch page handlers
-11. `popupStatus.js` - Answers the toolbar popup (`pages/popup/`): hidden counts by reason, Hide watched switch
-12. `pageHandler.js` - Page routing and initialization
+3. `channelExceptions.js` - Channel exceptions (#280) and channel paths (`channelPagePrefix`)
+4. `route.js` - The one URL parser: page kind, video id and identity of a URL, and the video id of a card link
+5. `settingsLoader.js` - Async settings loader with callbacks
+6. `queries.js` - CSS selectors for YouTube DOM elements
+7. `subscriptionCache.js` - Subscribed channels for the collab filter; injects `pageContext.js`
+8. `videos/Video.js` - Base Video class
+9. `videos/SubscriptionsVideo.js` - Subscription feed video class
+10. `subs-ui.js` - UI building (buttons, overlays)
+11. `layoutCheck.js` - Warns when a YouTube layout change breaks the extension (#307)
+12. `subs.js` - Main subscription feed handler
+13. `vid.js` - Video watch page handlers
+14. `popupStatus.js` - Answers the toolbar popup (`pages/popup/`): hidden counts by reason, Hide watched switch
+15. `pageHandler.js` - Page routing and initialization
+
+All content scripts share one global scope: a top-level `const`, `let` or `class` declared in two of them stops the later file from loading (`tests/unit/content-scripts-scope.test.js` checks this).
 
 ### Key Components
 
@@ -74,8 +79,8 @@ Scripts load sequentially on YouTube pages:
 - Watched videos stored as operations: `'w' + videoId` (watched) or `'n' + videoId` (unwatched)
 - Throttles sync operations (1000ms)
 
-**Page Routing (pageHandler.js):**
-Handles different YouTube pages: `/feed/subscriptions`, `/watch`, `/shorts`, homepage, channel pages, `/playlist`
+**Page Routing (route.js, pageHandler.js):**
+`parseRoute()` in `route.js` is the only place that decides what page a URL is (home, `/feed/subscriptions`, `/watch?v=`, `/shorts/<id>`, a channel's Videos or Live tab, `/playlist?list=`, or other) and which video it names; only `www.`, bare and `m.youtube.com` are supported. `pageHandler.js`, `vid.js`, `popupStatus.js`, `layoutCheck.js` and the cards (`parseCardLink()`) all ask it. Only 11-character video ids reach storage (`isVideoId()` in `common.js`).
 
 **DOM Selectors (queries.js):**
 Centralized CSS selectors for YouTube elements. These break frequently when YouTube updates their layout.
