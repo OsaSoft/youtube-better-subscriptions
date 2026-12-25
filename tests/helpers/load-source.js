@@ -126,6 +126,8 @@ function loadCommon() {
     global.watchedVideos = readBinding(context, 'watchedVideos');
     global.syncStorageGet = context.syncStorageGet;
     global.localStorageGet = context.localStorageGet;
+    global.storageGetStrict = context.storageGetStrict;
+    global.storageSetStrict = context.storageSetStrict;
     global.saveVideoOperation = context.saveVideoOperation;
     global.watchVideo = context.watchVideo;
     global.unwatchVideo = context.unwatchVideo;
@@ -430,7 +432,6 @@ function loadSettingsLoader(autoLoad = false) {
         logDebug: global.logDebug,
         logWarn: global.logWarn,
         logError: global.logError,
-        rebuildUI: global.rebuildUI
     };
 
     vm.createContext(context);
@@ -440,7 +441,9 @@ function loadSettingsLoader(autoLoad = false) {
     global.settingsLoadedCallbacks = readBinding(context, 'settingsLoadedCallbacks');
     global.settingsLoaded = readBinding(context, 'settingsLoaded');
     global.migrateSettings = context.migrateSettings;
-    global.settingsChanged = context.settingsChanged;
+    global.changedSettingKeys = context.changedSettingKeys;
+    global.settingsChangedCallbacks = readBinding(context, 'settingsChangedCallbacks');
+    global.settingsReady = readBinding(context, 'settingsReady');
     global.showSettingsUpdatedNotification = context.showSettingsUpdatedNotification;
     global.loadSettings = context.loadSettings;
 
@@ -509,7 +512,6 @@ function loadSubsUI() {
     global.processRenderedVideo = context.processRenderedVideo;
     global.buildUI = context.buildUI;
     global.removeUI = context.removeUI;
-    global.rebuildUI = context.rebuildUI;
     global.showWatched = context.showWatched;
     global.applyChannelExceptions = context.applyChannelExceptions;
     global.showNewlyExemptCards = context.showNewlyExemptCards;
@@ -637,6 +639,7 @@ function loadSubs() {
 function loadContentScripts(settings) {
     const context = {
         console, document, window, location: window.location, navigator, settings, settingsLoaded: true,
+        settingsChangedCallbacks: [], settingsReady: Promise.resolve(), settingsSyncSettled: true, pendingSettingsDeliveries: 0, settingsDelivery: Promise.resolve(),
         browser: global.browser, Event: window.Event, URL: window.URL, URLSearchParams: window.URLSearchParams,
         MutationObserver: window.MutationObserver, getComputedStyle: window.getComputedStyle.bind(window),
         setTimeout, clearTimeout, setInterval, clearInterval, Date,

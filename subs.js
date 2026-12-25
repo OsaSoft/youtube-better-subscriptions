@@ -11,6 +11,34 @@ let feedSectionsFrame = null;
 // bumped by stopSubs(): an initSubs() still awaiting storage when a navigation unloads the page
 // sees it changed and stops, so it can't build controls or start a scan on the next page
 let subsRun = 0;
+// from the start of initSubs() until stopSubs(): the feed is being set up or handled
+let subsStarted = false;
+// the feed was stopped on this page because its page type was turned off in the settings: turned on
+// again before a navigation, Hide watched is as the user left it (see initSubs)
+let feedStoppedBySettings = false;
+// whether the user switched Hide watched on this page (header switch or toolbar popup): from then on
+// no settings change sets it (see feedSettingsChanged)
+let hideWatchedSwitched = false;
+
+// Settings that change nothing on a feed already set up: the changelog switch, the log level (read
+// where it's used), auto-store (read for each video), Hide watched's default and whether it's kept
+// (read by initSubs(): a change never flips the switch), and the page types (see applySettingsToFeed)
+const SETTINGS_WITHOUT_FEED_EFFECT = new Set([
+    "settings.changelog.auto.open",
+    "settings.log.level",
+    "settings.hide.watched.auto.store",
+    "settings.hide.watched.default",
+    "settings.hide.watched.keep.state",
+    "settings.hide.watched.support.home",
+    "settings.hide.watched.support.channel",
+    "settings.hide.watched.support.playlist",
+]);
+// the setting that turns the extension on for each feed page type (see getFeedPageType)
+const FEED_PAGE_TYPE_SETTINGS = {
+    home: "settings.hide.watched.support.home",
+    channel: "settings.hide.watched.support.channel",
+    playlist: "settings.hide.watched.support.playlist",
+};
 
 // Cards the feed observer reacts to. List-view sections (ytd-item-section-renderer) are left to the
 // periodic scan: a mutation anywhere in a section would otherwise rescan it. Playlist rows are small,
@@ -19,7 +47,8 @@ const FEED_CARD_QUERY = "ytd-rich-item-renderer, ytd-grid-video-renderer, " + pl
 
 function isYouTubeWatched(item) {
     let ytWatchedPercentThreshold = settings["settings.mark.watched.youtube.watched"];
-    return ytWatchedPercentThreshold === true && (
+    // not from a stale cache: such a video is stored as watched (see settingsReady in settingsLoader.js)
+    return ytWatchedPercentThreshold === true && settingsSyncSettled && pendingSettingsDeliveries === 0 && (
             (item.querySelectorAll("yt-formatted-string.style-scope.ytd-thumbnail-overlay-playback-status-renderer").length > 0 || //has "WATCHED" on thumbnail
                     item.querySelectorAll("#progress.style-scope.ytd-thumbnail-overlay-resume-playback-renderer").length > 0 || //has progress bar on thumbnail TODO allow percentage threshold
                     item.querySelectorAll(".ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment").length > 0 || // new YT layout as of 09/2025
@@ -33,6 +62,7 @@ function hideWatchedChanged(event) {
         // missing when the header had no place for it; the toolbar popup (#308) switches it too
         let toggle = document.getElementById(HIDE_WATCHED_TOGGLE);
         log("Hide Watched checkbox was changed. New value is: " + !hideWatched);
+        hideWatchedSwitched = true;
 
         if (hideWatched) {
             hideWatched = false;
@@ -282,9 +312,35 @@ function onFeedMutations(records) {
     }
 }
 
-async function initSubs() {
+// The filters' switches as the settings have them (videos/Video.js reads them)
+function assignFilterFlags() {
+    hidePremieres = settings["settings.hide.premieres"];
+    hideShorts = settings["settings.hide.shorts"];
+    hideLives = settings["settings.hide.lives"];
+    hideMembersOnly = settings["settings.hide.members.only"];
+    hideCollabsUnsubscribed = settings["settings.hide.collabs.unsubscribed"];
+    hideMostRelevant = settings["settings.hide.most.relevant"];
+}
+
+function startScanInterval() {
+    window.clearInterval(intervalId);
+    // always scan: buttons and the other filters must reach late-loaded videos
+    // even with hide watched off (shouldHide() already respects hideWatched)
+    intervalId = window.setInterval(function () {
+        try {
+            removeWatchedAndAddButton();
+        } catch (e) {
+            logError(e);
+        }
+    }, settings["settings.hide.watched.refresh.rate"]);
+}
+
+// sameVisit: the page was handled before in this visit (its page type was turned off and on again in
+// the settings), so Hide watched stays as the user left it
+async function initSubs({sameVisit = false} = {}) {
     log("Initializing subs page...");
     const run = subsRun;
+    subsStarted = true;
 
     await loadWatchedVideos();
     if (run !== subsRun) {
@@ -299,27 +355,11 @@ async function initSubs() {
         return;
     }
 
-    if (hideWatched == null || !settings["settings.hide.watched.keep.state"]) {
+    if (hideWatched == null || (!settings["settings.hide.watched.keep.state"] && !sameVisit)) {
         hideWatched = settings["settings.hide.watched.default"];
+        hideWatchedSwitched = false;
     }
-    if (hidePremieres == null) {
-        hidePremieres = settings["settings.hide.premieres"];
-    }
-    if (hideShorts == null) {
-        hideShorts = settings["settings.hide.shorts"];
-    }
-    if (hideLives == null) {
-        hideLives = settings["settings.hide.lives"];
-    }
-    if (hideMembersOnly == null) {
-        hideMembersOnly = settings["settings.hide.members.only"];
-    }
-    if (hideCollabsUnsubscribed == null) {
-        hideCollabsUnsubscribed = settings["settings.hide.collabs.unsubscribed"];
-    }
-    if (hideMostRelevant == null) {
-        hideMostRelevant = settings["settings.hide.most.relevant"];
-    }
+    assignFilterFlags();
 
     if (hideCollabsUnsubscribed && isSubscriptionsPage()) {
         buildSubscriptionCache();
@@ -338,15 +378,7 @@ async function initSubs() {
 
     buildUI();
 
-    // always scan: buttons and the other filters must reach late-loaded videos
-    // even with hide watched off (shouldHide() already respects hideWatched)
-    intervalId = window.setInterval(function () {
-        try {
-            removeWatchedAndAddButton();
-        } catch (e) {
-            logError(e);
-        }
-    }, settings["settings.hide.watched.refresh.rate"]);
+    startScanInterval();
 
     // YouTube renders the feed after this point and keeps adding cards on scroll; handle each card
     // as it appears instead of waiting for the next interval tick, which stays as a safety net
@@ -366,6 +398,152 @@ async function initSubs() {
     }
 
     log("Initializing subs page... DONE");
+}
+
+// The saved settings changed (here, in another tab, on another device, or sync answering after the
+// page started from the cache): the feed follows without a reload
+settingsChangedCallbacks.push(feedSettingsChanged);
+
+// Cards YouTube shows as watched were left alone while only the cache was known (isYouTubeWatched)
+// Once a change that came with the answer has been applied: it may have stopped the feed.
+settingsReady.then(() => settingsDelivery).then(scanForYouTubeWatched);
+
+// Judges the cards again that isYouTubeWatched() left alone while the saved settings weren't known or
+// a change of them was still being applied
+function scanForYouTubeWatched() {
+    try {
+        if (!feedObserver || !settings["settings.mark.watched.youtube.watched"] || pendingSettingsDeliveries > 0) {
+            return;
+        }
+        if (navigatingAway) {
+            // with the rebuild, if the navigation is cancelled
+            settingsChangedWhileNavigating = true;
+            return;
+        }
+        // the ones hidden for another reason meanwhile too
+        document.querySelectorAll(hiddenVideoQuery()).forEach(item => changedHiddenCards.add(item));
+        removeWatchedAndAddButton();
+    } catch (e) {
+        logError(e);
+    }
+}
+
+function feedSettingsChanged(oldSettings, newSettings, {initial, changedKeys}) {
+    try {
+        // Hide watched keeps the state the page has; only sync's load-time answer replaces a cached
+        // default, and only until the user switches it
+        let newDefault = Boolean(newSettings["settings.hide.watched.default"]);
+        let resetHideWatched = initial && !hideWatchedSwitched && hideWatched != null && Boolean(hideWatched) !== newDefault;
+        if (resetHideWatched) {
+            hideWatched = newDefault;
+        }
+        if (changedKeys.includes("settings.ui.language")) {
+            // drawn again in the new language when next needed, on whatever page (localizeWatchedBadge)
+            let badgeStyle = document.getElementById(WATCHED_BADGE_STYLE);
+            if (badgeStyle) {
+                badgeStyle.remove();
+            }
+        }
+        let affectsFeed = resetHideWatched || changedKeys.some(key => !SETTINGS_WITHOUT_FEED_EFFECT.has(key));
+        let pageTypeChanged = changedKeys.some(key => Object.values(FEED_PAGE_TYPE_SETTINGS).includes(key));
+        if (!affectsFeed && !pageTypeChanged) {
+            // the last of several changes: an earlier one's rebuild left YouTube-watched cards alone
+            scanForYouTubeWatched();
+            return;
+        }
+        assignFilterFlags();
+
+        if (navigatingAway) {
+            // the page being left stays as it is and the next one starts with these settings; if the
+            // navigation is cancelled, this one is rebuilt with them
+            settingsChangedWhileNavigating = true;
+            return;
+        }
+        applySettingsToFeed(changedKeys, affectsFeed);
+    } catch (e) {
+        logError(e);
+    }
+}
+
+// Brings the page in line with the settings: starts or stops the feed for its page type, and (rebuild)
+// rebuilds a running feed. changedKeys: the settings that changed (null: any may have).
+function applySettingsToFeed(changedKeys, rebuild = true) {
+    let changed = key => changedKeys == null || changedKeys.includes(key);
+    let pageType = getFeedPageType();
+    let turnedOn = pageType != null && isFeedPageTurnedOn(pageType);
+
+    if (subsStarted && !turnedOn) {
+        log("Feed page turned off in settings");
+        let wasRunning = feedObserver != null;
+        stopSubs();
+        if (wasRunning) {
+            // not one stopped while still starting: Hide watched hadn't been set for this page yet
+            feedStoppedBySettings = true;
+            notifySettingsApplied();
+        }
+        return;
+    }
+    if (!subsStarted) {
+        if (turnedOn && changed(FEED_PAGE_TYPE_SETTINGS[pageType])) {
+            log("Feed page turned on in settings");
+            let run = subsRun;
+            initSubs({sameVisit: feedStoppedBySettings}).then(() => {
+                if (run === subsRun && feedObserver) {
+                    notifySettingsApplied();
+                }
+            }).catch(logError);
+        }
+        return;
+    }
+    if (!rebuild) {
+        return;
+    }
+
+    if (changed("settings.hide.collabs.unsubscribed") && hideCollabsUnsubscribed && isSubscriptionsPage()) {
+        // the filter can't tell who is subscribed until the list is in: scan again then, not only at
+        // the next interval
+        let run = subsRun;
+        buildSubscriptionCache().then(() => {
+            if (run === subsRun && feedObserver && !navigatingAway) {
+                removeWatchedAndAddButton();
+            }
+        }).catch(logError);
+    }
+    if (hidePremieres || hideLives || hideMembersOnly) {
+        _injectPageContextScript();
+    }
+    if (!feedObserver) {
+        // initSubs() is still setting the page up: what it does from here on reads the new settings
+        return;
+    }
+
+    if (changed("settings.hide.watched.refresh.rate")) {
+        startScanInterval();
+    }
+    if (changed("settings.warn.layout.break")) {
+        stopLayoutCheck();
+        removeLayoutWarning();
+        // only if it's on (startLayoutCheck reads the setting)
+        if (isSubscriptionsPage()) {
+            startLayoutCheck();
+        }
+    }
+    // In one go, so nothing is painted in between: everything shown and the controls taken down,
+    // then built again and the cards judged by the new settings
+    removeUI();
+    buildUI();
+    removeWatchedAndAddButton();
+    processSections();
+    // our own changes
+    feedObserver.takeRecords();
+    notifySettingsApplied();
+}
+
+// "Settings synced and applied.", on a feed page the user can see
+function notifySettingsApplied() {
+    if (document.visibilityState === "visible") {
+        showSettingsUpdatedNotification();
+    }
 }
 
 // The watch history changed in another tab, on another device or was cleared from the settings page
@@ -416,6 +594,8 @@ document.addEventListener("ybs-page-channel", function () {
 function stopSubs() {
     log("Stopping subs page behaviour");
     subsRun++;
+    subsStarted = false;
+    feedStoppedBySettings = false;
 
     stopLayoutCheck();
     removeLayoutWarning();

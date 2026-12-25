@@ -2,17 +2,15 @@
  * Tests for pages/settings/settings.js saving
  */
 
-const { loadUtil, loadSource } = require('../helpers/load-source');
+const { loadUtil, loadCommon, loadSource } = require('../helpers/load-source');
 
+// Save writes only what the form changed over the saved settings; with nothing saved yet (as here) it
+// writes the whole form. The form is shown first (updateSettings): before that Save saves nothing.
 describe('settings page saveSettings', () => {
-    test('saves numeric selects as numbers and the others as their option value', () => {
-        document.body.innerHTML = `
-            <select id="settings.log.level"><option value="1">1</option><option value="3" selected>3</option></select>
-            <select id="settings.stop.loading.button.style">
-                <option value="text">Text</option><option value="icon" selected>Icon only</option>
-            </select>
-            <input type="checkbox" id="settings.hide.shorts" checked>`;
+    function loadForm(html) {
+        document.body.innerHTML = html;
         loadUtil();
+        loadCommon();
         const page = loadSource('pages/settings/settings.js', {
             log: global.log,
             logError: global.logError,
@@ -20,10 +18,27 @@ describe('settings page saveSettings', () => {
             DEFAULT_SETTINGS: global.DEFAULT_SETTINGS,
             SETTINGS_KEY: 'settings',
             SETTINGS_LOCAL_KEY: 'settings_cache',
+            settings: { ...global.DEFAULT_SETTINGS },
         });
         page.showToast = jest.fn();
+        page.logError = () => {};
+        page.updateSettings();
+        return page;
+    }
+    const set = (id, value) => { document.getElementById(id).value = value; };
 
-        page.saveSettings();
+    test('saves numeric selects as numbers and the others as their option value', async () => {
+        const page = loadForm(`
+            <select id="settings.log.level"><option value="1">1</option><option value="3">3</option></select>
+            <select id="settings.stop.loading.button.style">
+                <option value="text">Text</option><option value="icon-text">Icon and text</option><option value="icon">Icon only</option>
+            </select>
+            <input type="checkbox" id="settings.hide.shorts">`);
+        set('settings.log.level', '3');
+        set('settings.stop.loading.button.style', 'icon');
+        document.getElementById('settings.hide.shorts').checked = true;
+
+        await page.saveSettings();
 
         const saved = brwsr._getLocalStore().settings_cache;
         expect(saved["settings.log.level"]).toBe(3);
@@ -32,24 +47,18 @@ describe('settings page saveSettings', () => {
         expect(brwsr._getSyncStore().settings).toEqual(saved);
     });
 
-    test('saves number fields of numeric settings as numbers, empty or invalid ones as the default (#69)', () => {
-        document.body.innerHTML = `
-            <input type="number" id="settings.hide.duration.shorter.minutes" value="25">
-            <input type="number" id="settings.hide.duration.longer.minutes" value="">
-            <input type="number" id="settings.hide.watched.refresh.rate" min="100" value="5000">
-            <input type="checkbox" id="settings.hide.duration.shorter" checked>`;
-        loadUtil();
-        const page = loadSource('pages/settings/settings.js', {
-            log: global.log,
-            logError: global.logError,
-            brwsr: global.brwsr,
-            DEFAULT_SETTINGS: global.DEFAULT_SETTINGS,
-            SETTINGS_KEY: 'settings',
-            SETTINGS_LOCAL_KEY: 'settings_cache',
-        });
-        page.showToast = jest.fn();
+    test('saves number fields of numeric settings as numbers, empty or invalid ones as the default (#69)', async () => {
+        const page = loadForm(`
+            <input type="number" id="settings.hide.duration.shorter.minutes">
+            <input type="number" id="settings.hide.duration.longer.minutes">
+            <input type="number" id="settings.hide.watched.refresh.rate" min="100">
+            <input type="checkbox" id="settings.hide.duration.shorter">`);
+        set('settings.hide.duration.shorter.minutes', '25');
+        set('settings.hide.duration.longer.minutes', '');
+        set('settings.hide.watched.refresh.rate', '5000');
+        document.getElementById('settings.hide.duration.shorter').checked = true;
 
-        page.saveSettings();
+        await page.saveSettings();
 
         const saved = brwsr._getLocalStore().settings_cache;
         expect(saved["settings.hide.duration.shorter.minutes"]).toBe(25);
@@ -58,28 +67,38 @@ describe('settings page saveSettings', () => {
         expect(saved["settings.hide.duration.shorter"]).toBe(true);
     });
 
-    test('raises a number under the field\'s min to the min', () => {
-        document.body.innerHTML = `
-            <input type="number" id="settings.hide.duration.shorter.minutes" min="1" value="0">
-            <input type="number" id="settings.hide.duration.longer.minutes" min="1" value="-5">
-            <input type="number" id="settings.hide.watched.refresh.rate" min="100" value="0">`;
-        loadUtil();
-        const page = loadSource('pages/settings/settings.js', {
-            log: global.log,
-            logError: global.logError,
-            brwsr: global.brwsr,
-            DEFAULT_SETTINGS: global.DEFAULT_SETTINGS,
-            SETTINGS_KEY: 'settings',
-            SETTINGS_LOCAL_KEY: 'settings_cache',
-        });
-        page.showToast = jest.fn();
+    test('raises a number under the field\'s min to the min', async () => {
+        const page = loadForm(`
+            <input type="number" id="settings.hide.duration.shorter.minutes" min="1">
+            <input type="number" id="settings.hide.duration.longer.minutes" min="1">
+            <input type="number" id="settings.hide.watched.refresh.rate" min="100">`);
+        set('settings.hide.duration.shorter.minutes', '0');
+        set('settings.hide.duration.longer.minutes', '-5');
+        set('settings.hide.watched.refresh.rate', '0');
 
-        page.saveSettings();
+        await page.saveSettings();
 
         const saved = brwsr._getLocalStore().settings_cache;
         expect(saved["settings.hide.duration.shorter.minutes"]).toBe(1);
         expect(saved["settings.hide.duration.longer.minutes"]).toBe(1);
         expect(saved["settings.hide.watched.refresh.rate"]).toBe(100);
+    });
+
+    test('Save before the form has shown the settings saves nothing', async () => {
+        document.body.innerHTML = '<input type="checkbox" id="settings.hide.shorts" checked>';
+        loadUtil();
+        loadCommon();
+        const page = loadSource('pages/settings/settings.js', {
+            log: global.log, logError: global.logError, brwsr: global.brwsr, DEFAULT_SETTINGS: global.DEFAULT_SETTINGS,
+            SETTINGS_KEY: 'settings', SETTINGS_LOCAL_KEY: 'settings_cache', settings: { ...global.DEFAULT_SETTINGS },
+        });
+        page.showToast = jest.fn();
+
+        await page.saveSettings();
+
+        expect(brwsr._getSyncStore().settings).toBeUndefined();
+        expect(brwsr._getLocalStore().settings_cache).toBeUndefined();
+        expect(page.showToast).not.toHaveBeenCalled();
     });
 });
 
@@ -254,10 +273,14 @@ describe('settings page channel exceptions', () => {
 
     test('Save Settings leaves the list alone', async () => {
         await setup(['@linustechtips']);
-        page.saveSettings();
+        loadCommon();
+        Object.assign(page, { storageGetStrict: global.storageGetStrict, storageSetStrict: global.storageSetStrict, settings: { ...DEFAULT_SETTINGS, 'settings.hide.members.only': true }, logError: () => {} });
+        page.updateSettings();
+        document.getElementById('settings.hide.members.only').checked = false;
+        await page.saveSettings();
 
         expect(brwsr._getSyncStore().channel_exceptions).toEqual(['@linustechtips']);
-        expect(Object.keys(brwsr._getSyncStore().settings)).toEqual(['settings.hide.members.only']);
+        expect(brwsr._getSyncStore().settings).toEqual({ 'settings.hide.members.only': false });
     });
 });
 
@@ -376,15 +399,15 @@ describe('settings page advanced filters (#70)', () => {
         expect(textarea().hasAttribute('aria-invalid')).toBe(false);
     });
 
-    test('invalid lines are saved anyway, as typed (they are skipped where videos are hidden)', () => {
+    test('invalid lines are saved anyway, as typed (they are skipped where videos are hidden)', async () => {
         setup('');
         type('doomsday\n(unclosed');
-        page.saveSettings();
+        await page.saveSettings();
         expect(brwsr._getLocalStore().settings_cache[KEY]).toBe('doomsday\n(unclosed');
         expect(brwsr._getSyncStore().settings[KEY]).toBe('doomsday\n(unclosed');
     });
 
-    test('text over the cap shows an error and is not saved', () => {
+    test('text over the cap shows an error and is not saved', async () => {
         setup('');
         brwsr._setLocalStore({});
         brwsr._setSyncStore({});
@@ -393,7 +416,7 @@ describe('settings page advanced filters (#70)', () => {
         expect(error().textContent).toMatch(/^Too long to save: [\d,]+ of 1,024 bytes/);
         expect(textarea().getAttribute('aria-invalid')).toBe('true');
 
-        page.saveSettings();
+        await page.saveSettings();
 
         expect(page.showToast).toHaveBeenCalledWith('Title patterns are too long to save', 'error');
         expect(brwsr._getLocalStore().settings_cache).toBeUndefined();
@@ -401,10 +424,10 @@ describe('settings page advanced filters (#70)', () => {
         expect(details().open).toBe(true);
     });
 
-    test('text at the cap saves', () => {
+    test('text at the cap saves', async () => {
         setup('');
         type('x'.repeat(MAX_TITLE_PATTERNS_BYTES - 2)); // + the JSON quotes
-        page.saveSettings();
+        await page.saveSettings();
         expect(brwsr._getLocalStore().settings_cache[KEY]).toHaveLength(MAX_TITLE_PATTERNS_BYTES - 2);
     });
 
@@ -414,16 +437,19 @@ describe('settings page advanced filters (#70)', () => {
     });
 });
 
+// The changelog page's switch (#321) and every other change saved elsewhere reach the form through
+// followSavedSettings (a settingsChangedCallbacks listener); followChangelogAutoOpen is gone
 describe('settings page follows the changelog page\'s switch (#321)', () => {
     const KEY = 'settings.changelog.auto.open';
 
     function loadPage(checked) {
-        document.body.innerHTML = `<input type="checkbox" id="${KEY}"${checked ? ' checked' : ''}>
+        document.body.innerHTML = `<input type="checkbox" id="${KEY}">
             <input type="checkbox" id="settings.hide.shorts">`;
         loadUtil();
+        loadCommon();
         const page = loadSource('pages/settings/settings.js', {
             log: global.log,
-            logError: global.logError,
+            logError: () => {},
             brwsr: global.brwsr,
             DEFAULT_SETTINGS: global.DEFAULT_SETTINGS,
             SETTINGS_KEY: 'settings',
@@ -431,28 +457,26 @@ describe('settings page follows the changelog page\'s switch (#321)', () => {
             settings: { ...global.DEFAULT_SETTINGS },
         });
         page.showToast = jest.fn();
+        page.updateSettings();
+        // an unsaved flip
+        document.getElementById(KEY).checked = checked;
         return page;
     }
 
-    test('a switch-off saved elsewhere updates the box, so a later Save keeps it off', () => {
+    test('a switch-off saved elsewhere updates the box, so a later Save keeps it off', async () => {
         const page = loadPage(true);
-        page.followChangelogAutoOpen({ settings: { oldValue: { [KEY]: true }, newValue: { [KEY]: false } } }, 'sync');
+        brwsr._setSyncStore({ settings: { ...DEFAULT_SETTINGS, [KEY]: false } });
+        page.followSavedSettings({ ...DEFAULT_SETTINGS }, { ...DEFAULT_SETTINGS, [KEY]: false });
         expect(document.getElementById(KEY).checked).toBe(false);
 
-        page.saveSettings();
+        await page.saveSettings();
         expect(brwsr._getSyncStore().settings[KEY]).toBe(false);
     });
 
-    test('a sync change that leaves the switch as it was keeps an unsaved flip on this page', () => {
+    test('a change elsewhere keeps an unsaved flip on this page', async () => {
         const page = loadPage(false);
-        page.followChangelogAutoOpen({ settings: { oldValue: { [KEY]: true }, newValue: { [KEY]: true, 'settings.hide.shorts': true } } }, 'sync');
+        page.followSavedSettings({ ...DEFAULT_SETTINGS }, { ...DEFAULT_SETTINGS, 'settings.hide.shorts': true });
         expect(document.getElementById(KEY).checked).toBe(false);
-    });
-
-    test('ignores local changes and other keys', () => {
-        const page = loadPage(true);
-        page.followChangelogAutoOpen({ settings_cache: { newValue: { [KEY]: false } } }, 'local');
-        page.followChangelogAutoOpen({ vw_1: { newValue: [] } }, 'sync');
-        expect(document.getElementById(KEY).checked).toBe(true);
+        expect(document.getElementById('settings.hide.shorts').checked).toBe(true);
     });
 });

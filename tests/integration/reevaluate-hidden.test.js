@@ -149,6 +149,8 @@ describe('an explicit "unwatched" wins over YouTube\'s progress bar', () => {
         window.history.replaceState({}, '', '/watch?v=' + ONE);
 
         ext.onVideoPage();
+        // once the saved settings are known (settingsReady)
+        await flush();
 
         expect(stored()['w' + ONE]).toEqual(expect.any(Number));
         expect(stored()['n' + ONE]).toBeUndefined();

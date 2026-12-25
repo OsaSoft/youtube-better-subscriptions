@@ -9,6 +9,8 @@
 const CHANGELOG_SETTINGS_KEY = "settings";
 const CHANGELOG_SETTINGS_LOCAL_KEY = "settings_cache";
 const CHANGELOG_AUTO_OPEN_KEY = "settings.changelog.auto.open";
+// SETTINGS_SAVE_LOCK in pages/settings/settings.js: one read-modify-write of the settings at a time
+const CHANGELOG_SETTINGS_LOCK = "ybs-settings-save";
 // how long the confirmation stays
 const CHANGELOG_STATUS_MS = 4000;
 
@@ -53,7 +55,7 @@ async function readStoredSettings(storage) {
 
 // Read again at each flip, so a change saved in Settings since this page opened stays. Sync first: it
 // is what the background reads, so its failure is the save's; the local copy only caches it.
-async function saveAutoOpen(storage, value) {
+async function writeAutoOpen(storage, value) {
     let settings = withAutoOpen(await readStoredSettings(storage), value);
     await storage.sync.set({[CHANGELOG_SETTINGS_KEY]: settings});
     try {
@@ -62,6 +64,14 @@ async function saveAutoOpen(storage, value) {
         logError(e);
     }
     return settings;
+}
+
+// one at a time with the settings page's Save, where the browser has the Web Locks API
+function saveAutoOpen(storage, value) {
+    if (typeof navigator !== "undefined" && navigator.locks && typeof navigator.locks.request === "function") {
+        return navigator.locks.request(CHANGELOG_SETTINGS_LOCK, () => writeAutoOpen(storage, value));
+    }
+    return writeAutoOpen(storage, value);
 }
 
 let changelogStatusTimer = null;

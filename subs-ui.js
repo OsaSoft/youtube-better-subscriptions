@@ -13,6 +13,8 @@ const WATCHED_BADGE_STYLE = PREFIX + "watched-badge-style";
 const HIDDEN_CLASS = PREFIX + "hidden";
 const COLLAPSE_CLASS = PREFIX + "collapse-section";
 const EMPTY_SHELF_HIDDEN_CLASS = PREFIX + "empty-shelf-hidden";
+// the "Most relevant" shelf, hidden by its setting
+const MOST_RELEVANT_HIDDEN_CLASS = PREFIX + "most-relevant-hidden";
 
 const MARK_ALL_NOTICE = PREFIX + "mark-all-notice";
 const MARK_ALL_UNDO_BTN = PREFIX + "mark-all-undo";
@@ -42,11 +44,14 @@ const RESUME_LOADING_ICON = [
 let addedElems = [];
 
 // true from the start of a YouTube navigation (see removeControlsOnNavigateStart) until stopSubs()
-// unloads the page: buildUI() and rebuildUI() must not put controls back on the page being left
+// unloads the page: buildUI() must not put controls back on the page being left
 let navigatingAway = false;
 // whether removeControlsOnNavigateStart() took anything down, i.e. there is something to restore
 // if the navigation never finishes
 let removedOnNavigateStart = false;
+// a settings change arrived while navigating away: the page is rebuilt with it if the navigation is
+// cancelled (see restoreControlsAfterAbortedNavigation)
+let settingsChangedWhileNavigating = false;
 
 // whether the user stopped YouTube from loading older videos on the subscriptions feed (per device)
 let stopLoadingOlder = false;
@@ -1144,6 +1149,7 @@ function removeWatchedAndAddButton() {
                 section.style.display = 'none';
                 // hidden by the setting now, whatever hideEmptyShelves() found in it before
                 section.classList.remove(EMPTY_SHELF_HIDDEN_CLASS);
+                section.classList.add(MOST_RELEVANT_HIDDEN_CLASS);
             }
         });
     }
@@ -1249,6 +1255,17 @@ function restoreControlsAfterAbortedNavigation() {
     navigatingAway = false;
     // a history change that arrived meanwhile wasn't applied to the page being left
     showNoLongerWatchedCards();
+    if (settingsChangedWhileNavigating) {
+        // and a settings change: the page is rebuilt with it, controls included
+        settingsChangedWhileNavigating = false;
+        removedOnNavigateStart = false;
+        try {
+            applySettingsToFeed(null);
+        } catch (e) {
+            logError(e);
+        }
+        return;
+    }
     if (removedOnNavigateStart) {
         removedOnNavigateStart = false;
         try {
@@ -1262,6 +1279,7 @@ function restoreControlsAfterAbortedNavigation() {
 function removeUI() {
     navigatingAway = false;
     removedOnNavigateStart = false;
+    settingsChangedWhileNavigating = false;
     addedElems.forEach((elem) => {
         elem.remove();  // Safe - doesn't throw if already removed from DOM
     });
@@ -1280,15 +1298,8 @@ function removeUI() {
     changedHiddenCards.clear();
     settlingHiddenCards.clear();
     showEmptyShelves();
-}
-
-function rebuildUI() {
-    if (isSubscriptionsPage() && !navigatingAway) {
-        try {
-            removeUI();
-            buildUI();
-        } catch (e) {
-            logError(e);
-        }
-    }
+    document.querySelectorAll("." + MOST_RELEVANT_HIDDEN_CLASS).forEach(section => {
+        section.style.display = '';
+        section.classList.remove(MOST_RELEVANT_HIDDEN_CLASS);
+    });
 }
