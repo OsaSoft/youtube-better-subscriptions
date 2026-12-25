@@ -14,6 +14,12 @@ function vidQuery() {
     ].join(',');
 }
 
+// The videos the extension hid (see Video.hide()): cards and list-view sections. processSections() puts
+// HIDDEN_CLASS on sections too, without a reason.
+function hiddenVideoQuery() {
+    return `.${HIDDEN_CLASS}[data-ybs-hidden-reason]`;
+}
+
 // Rows of a playlist page (/playlist?list=…, #209), hidden or not. Since November 2026 each row is a
 // plain div around a horizontal lockup. The div, not the lockup, is the row: it carries the gap to the
 // next row, so hiding it closes the list up.

@@ -90,6 +90,20 @@ describe('pageContext.js channel tagging', () => {
         expect(card.dataset.ybsChannelVideo).toBe('zzz98765432');
     });
 
+    test('tags the uploader of a collab again when its renderer gets another collab', () => {
+        document.body.innerHTML = '';
+        const card = renderer(collabData);
+        load();
+        expect(card.dataset.posterChannelVideo).toBe('WCKCGqkKiII');
+
+        const other = JSON.parse(JSON.stringify(collabData).replaceAll('WCKCGqkKiII', 'zzz98765432').replaceAll(LTT_ID, 'UCBJycsmduvYEL83R_U4JriQ'));
+        card.data = other;
+        jest.advanceTimersByTime(2000);
+
+        expect(card.dataset.posterChannelId).toBe('UCBJycsmduvYEL83R_U4JriQ');
+        expect(card.dataset.posterChannelVideo).toBe('zzz98765432');
+    });
+
     // #314: the class-less card isn't a Polymer element; .data stays {} and componentProps.data is a
     // function returning what .data used to be
     function classlessRenderer(data, props = 'componentProps') {

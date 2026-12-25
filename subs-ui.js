@@ -64,11 +64,7 @@ function showEmptyShelves() {
 function showWatched() {
     log("Showing watched videos");
 
-    for (let item of hidden) {
-        item.style.display = '';
-        item.classList.remove(HIDDEN_CLASS);
-    }
-    hidden = [];
+    unhideAllCards();
     showEmptyShelves();
 
     processSections();
@@ -545,32 +541,155 @@ function placeMarkAllNotice(notice) {
     notice.style.setProperty("--subs-notice-caret", Math.max(16, Math.min(center - left, width - 16)) + "px");
 }
 
-// Shows a card again whose video went back to unwatched (Undo of "Mark all as watched"), as it
-// would look had it loaded unwatched: visible unless another filter hides it, not faded, with the
-// "Mark as watched" button
-function showUnwatchedCard(item) {
-    let vid = new SubscriptionVideo(item);
-
+// Undoes Video.hide()
+function unhideCard(item) {
     item.style.display = '';
     item.classList.remove(HIDDEN_CLASS);
-    let index = hidden.indexOf(item);
-    if (index !== -1) {
-        hidden.splice(index, 1);
-    }
+    delete item.dataset.ybsHiddenReason;
+    delete item.dataset.ybsHiddenVideo;
+}
 
-    (vid.getFadeTarget() || item).classList.remove("semitransparent");
-    vid.addButton();
+function unhideAllCards() {
+    document.querySelectorAll(hiddenVideoQuery()).forEach(unhideCard);
+}
+
+// Judges a card again after its video or that video's state changed, so it looks as it would had it
+// loaded that way: hidden or not by the rules as they apply now, and with the right button and fade.
+// Returns whether the card is shown.
+function rejudgeCard(item) {
+    let vid = new SubscriptionVideo(item);
+
+    if (!vid.isStored) {
+        (vid.getFadeTarget() || item).classList.remove("semitransparent");
+    }
+    if (!vid.hasButton()) {
+        vid.addButton();
+    }
 
     if (vid.shouldHide()) {
         vid.hide();
-        return;
+        return false;
     }
+    unhideCard(item);
     // a shelf (e.g. Shorts) the scan hid once all of its videos were hidden
     let shelf = item.closest("." + EMPTY_SHELF_HIDDEN_CLASS);
     if (shelf) {
         shelf.style.display = '';
         shelf.classList.remove(EMPTY_SHELF_HIDDEN_CLASS);
     }
+    return true;
+}
+
+// Hidden cards YouTube changed since the last scan, which judges them again: vidQuery() leaves hidden
+// cards out, and going through all of them on every scan would be wasted work
+const changedHiddenCards = new Set();
+// The ones still hidden after that, for one more scan: YouTube changes a card in steps (links, then
+// title, badges, progress bar), and a scan can fall between two of them
+let settlingHiddenCards = new Set();
+
+// When YouTube was last seen putting another video in a card. For a moment the card still has parts of
+// the video it showed before, its progress bar among them.
+const cardReusedAt = new WeakMap();
+const CARD_REUSE_SETTLE_MS = 1000;
+
+function noteCardReuse(item) {
+    cardReusedAt.set(item, Date.now());
+}
+
+// The video each card showed when the scan or the observer last looked at it, to notice YouTube
+// putting another one in
+const cardVideos = new WeakMap();
+
+function noteCardVideo(item, videoId) {
+    let known = cardVideos.get(item);
+    if (known !== undefined && known !== videoId) {
+        noteCardReuse(item);
+    }
+    cardVideos.set(item, videoId);
+}
+
+function isCardJustReused(item) {
+    let reusedAt = cardReusedAt.get(item);
+    return reusedAt !== undefined && Date.now() - reusedAt < CARD_REUSE_SETTLE_MS;
+}
+
+
+// The feed observer saw YouTube change something in a hidden card. One that shows another video now
+// (YouTube reuses cards, e.g. for the home page's chips) is judged at once, before the browser paints;
+// the next scan judges it again, with anything that rendered late.
+function hiddenCardChanged(item) {
+    changedHiddenCards.add(item);
+    let videoId = getVideoId(item);
+    noteCardVideo(item, videoId);
+    if (item.dataset.ybsHiddenVideo === String(videoId)) {
+        return;
+    }
+    if (isVideoRendered(item)
+            // not stored as watched yet: showing it until the scan does that would make it flash
+            && !isWatchedOnYouTubeOnly(new SubscriptionVideo(item))) {
+        rejudgeCard(item);
+    }
+}
+
+function rejudgeChangedHiddenCards() {
+    if (navigatingAway) {
+        // the page being left stays as it is; kept for the scan after an aborted navigation
+        return;
+    }
+    let stillHidden = new Set();
+    for (let item of new Set([...changedHiddenCards, ...settlingHiddenCards])) {
+        if (!item.isConnected || !item.classList.contains(HIDDEN_CLASS) || isOnInactivePage(item)) {
+            continue;
+        }
+        if (isPlaylistSection(item)) {
+            // hidden before YouTube filled it in: not a video
+            unhideCard(item);
+            continue;
+        }
+        if (!isVideoRendered(item)) {
+            // a later mutation brings it back here
+            continue;
+        }
+        // as the scan does for visible cards; a card shown again goes through the scan anyway
+        let vid = new SubscriptionVideo(item);
+        noteCardVideo(item, vid.videoId);
+        let changed = changedHiddenCards.has(item);
+        if (isWatchedOnYouTubeOnly(vid)) {
+            if (changed) {
+                // YouTube may not be done: the progress bar can be the previous video's, or the link
+                // still the previous video's. Stored as watched only once a scan interval went by
+                // without a change; hidden until then, rather than shown now and hidden then.
+                stillHidden.add(item);
+                continue;
+            }
+            vid.recordWatched();
+        }
+        if (!rejudgeCard(item) && changed) {
+            stillHidden.add(item);
+        }
+    }
+    changedHiddenCards.clear();
+    settlingHiddenCards = stillHidden;
+}
+
+// The watch history changed: shows the cards hidden as watched whose video no longer is. The scan
+// takes care of the visible cards. Returns how many cards it showed.
+function showNoLongerWatchedCards() {
+    let shown = 0;
+    for (let item of document.querySelectorAll(hiddenVideoQuery())) {
+        if (item.dataset.ybsHiddenReason !== "watched" || watchedVideos['w' + getVideoId(item)]
+                || !isVideoRendered(item) || isOnInactivePage(item)) {
+            continue;
+        }
+        if (isWatchedOnYouTubeOnly(new SubscriptionVideo(item))) {
+            // YouTube shows it as watched, so the scan stores it again (or still has to, for a card
+            // that just got this video): left hidden for the scan rather than shown until then
+            changedHiddenCards.add(item);
+        } else if (rejudgeCard(item)) {
+            shown++;
+        }
+    }
+    return shown;
 }
 
 function addHideWatchedCheckbox() {
@@ -789,12 +908,7 @@ function showNewlyExemptCards() {
         if (new SubscriptionVideo(item).shouldHide()) {
             continue;
         }
-        item.style.display = '';
-        item.classList.remove(HIDDEN_CLASS);
-        let index = hidden.indexOf(item);
-        if (index !== -1) {
-            hidden.splice(index, 1);
-        }
+        unhideCard(item);
         shown++;
     }
     if (shown > 0) {
@@ -871,6 +985,7 @@ function localizeWatchedBadge() {
         .catch(e => logWarn("Could not translate the WATCHED button: " + e));
 }
 
+// The click acts on the video the card shows by then, not on videoId: YouTube may reuse the card
 function buildMarkWatchedButton(dismissibleDiv, item, videoId, isMarkWatchedBtn = true) {
     let enclosingDiv = document.createElement("div");
     enclosingDiv.setAttribute("id", METADATA_LINE);
@@ -889,21 +1004,20 @@ function buildMarkWatchedButton(dismissibleDiv, item, videoId, isMarkWatchedBtn 
     button.setAttribute("title", label);
     button.setAttribute("aria-label", label);
 
-    let vid = new SubscriptionVideo(item);
     if (isMarkWatchedBtn) {
         button.onclick = (event) => {
             // The compact button sits inside YouTube's clickable lockup: don't let the click reach it.
             event.stopPropagation();
-            vid.markWatched();
+            new SubscriptionVideo(item).markWatched();
         };
     } else {
         button.onclick = (event) => {
             event.stopPropagation();
+            let vid = new SubscriptionVideo(item);
             vid.markUnwatched();
-            let metaDataElem = item.querySelector("#" + METADATA_LINE);
-            let container = metaDataElem.parentNode;
-            container.removeChild(metaDataElem);
-            container.appendChild(buildMarkWatchedButton(dismissibleDiv, item, videoId));
+            replaceMarkButton(vid, true);
+            // its other cards, if any are hidden
+            showNoLongerWatchedCards();
         }
     }
 
@@ -980,8 +1094,24 @@ function processSections() {
     log("Processing sections... Done");
 }
 
+// Whether only YouTube says the video is watched. A stored state wins, "unwatched" included.
+function isWatchedOnYouTubeOnly(vid) {
+    return !vid.isStored && !vid.isMarkedUnwatched && isYouTubeWatched(vid.containingDiv);
+}
+
+// Whether to store the video as watched because YouTube shows it as watched. Not while YouTube is
+// putting the video in a card that showed another one: the progress bar may still be that one's. The
+// scan after it has settled stores it.
+function canAutoMarkWatched(vid) {
+    noteCardVideo(vid.containingDiv, vid.videoId);
+    return isWatchedOnYouTubeOnly(vid) && !isCardJustReused(vid.containingDiv);
+}
+
 function removeWatchedAndAddButton() {
     log("Removing watched from feed and adding overlay");
+
+    // first, so that the ones shown again go through the scan below
+    rejudgeChangedHiddenCards();
 
     let els = document.querySelectorAll(vidQuery());
 
@@ -991,7 +1121,7 @@ function removeWatchedAndAddButton() {
         if (isPlaylistSection(item) || isOnInactivePage(item)) continue;
         let vid = new SubscriptionVideo(item);
 
-        if (!vid.isStored && isYouTubeWatched(item)) {
+        if (canAutoMarkWatched(vid)) {
             vid.markWatched();
         } else if (vid.shouldHide()) {
             vid.hide();
@@ -1012,6 +1142,8 @@ function removeWatchedAndAddButton() {
             const richShelf = section.querySelector(':scope > #content > ytd-rich-shelf-renderer:not([is-shorts])');
             if (richShelf) {
                 section.style.display = 'none';
+                // hidden by the setting now, whatever hideEmptyShelves() found in it before
+                section.classList.remove(EMPTY_SHELF_HIDDEN_CLASS);
             }
         });
     }
@@ -1026,7 +1158,8 @@ function removeWatchedAndAddButton() {
     }
 }
 
-// Hides shelves (e.g. Shorts, "Most relevant") all of whose videos are hidden
+// Hides shelves (e.g. Shorts, "Most relevant") all of whose videos are hidden, and shows one it hid
+// once YouTube has put other videos in it
 function hideEmptyShelves() {
     const gridElement = document.querySelector('ytd-two-column-browse-results-renderer ytd-rich-grid-renderer #contents');
     if (!gridElement || !isRendered(gridElement)) {
@@ -1035,9 +1168,19 @@ function hideEmptyShelves() {
     [...gridElement.querySelectorAll(':scope > ytd-rich-section-renderer')].forEach(richSectionElement => {
         const contents = richSectionElement.querySelector(':scope > #content > ytd-rich-shelf-renderer > #dismissible #contents');
 
-        // skip missing shelves and ones already hidden (e.g. "Most relevant" by its own setting)
-        if (!contents || richSectionElement.style.display === 'none') {
+        // skip missing shelves and ones hidden otherwise (e.g. "Most relevant" by its own setting)
+        const wasEmpty = richSectionElement.classList.contains(EMPTY_SHELF_HIDDEN_CLASS);
+        if (!contents || (!wasEmpty && richSectionElement.style.display === 'none')) {
             return;
+        }
+        if (wasEmpty) {
+            // nothing new in it: leave it, without measuring its hidden cards on every scan
+            if (![...contents.children].some(child => !child.classList.contains(HIDDEN_CLASS) && !child.hidden)) {
+                return;
+            }
+            // open while it's judged again: nothing is painted in between
+            richSectionElement.style.display = '';
+            richSectionElement.classList.remove(EMPTY_SHELF_HIDDEN_CLASS);
         }
         if (![...contents.children].some(child => isRendered(child))) {
             richSectionElement.style.display = 'none';
@@ -1046,23 +1189,11 @@ function hideEmptyShelves() {
     });
 }
 
-// Whether YouTube has finished building a card far enough to judge it: it has its link and, on
-// lockup layouts, the metadata block with the title link in it.
-function isVideoRendered(item) {
-    let lockup = item.querySelector("yt-lockup-view-model, lockup-view-model");
-    if (!lockup) {
-        return item.querySelector("a[href]") != null;
-    }
-    let metadata = lockup.querySelector("yt-lockup-metadata-view-model, lockup-metadata-view-model");
-    return metadata != null && metadata.querySelector("a[href]") != null;
-}
-
 // Handles a card the feed observer (see initSubs) saw YouTube render, before the browser paints it.
 // Unlike removeWatchedAndAddButton() it only hides on positive evidence: the video is watched (stored
 // as watched, or YouTube's progress bar), its duration badge is there and out of range (#69), or its
 // title is there and matches a pattern (#70). The other filters read badges that may not have
-// rendered yet, and a card hidden by mistake is never rescanned, so those are left to the periodic
-// scan. Returns whether the card was hidden.
+// rendered yet, so those are left to the periodic scan. Returns whether the card was hidden.
 function processRenderedVideo(item) {
     if (!isVideoRendered(item)) {
         // a later mutation inside the card brings it back here
@@ -1073,7 +1204,7 @@ function processRenderedVideo(item) {
 
     // not markWatched(): that applies every filter, and e.g. a missing duration badge would hide the
     // card as a premiere
-    if (!vid.isStored && isYouTubeWatched(item)) {
+    if (canAutoMarkWatched(vid)) {
         vid.recordWatched();
     }
     // and the duration filters (#69), which only act on a badge that's there and parses, and the
@@ -1081,6 +1212,11 @@ function processRenderedVideo(item) {
     let isHidden = vid.hidesAsWatched() || vid.hidesByDuration() || vid.hidesByTitle();
     if (isHidden) {
         vid.hide();
+        if (isWatchedOnYouTubeOnly(vid)) {
+            // not stored yet (the card just got this video): the scan does that for hidden cards
+            // YouTube changed
+            changedHiddenCards.add(item);
+        }
     }
 
     // Hidden cards get theirs too, ready for when "Hide watched" is switched off. A compact button
@@ -1111,6 +1247,8 @@ function restoreControlsAfterAbortedNavigation() {
         return;
     }
     navigatingAway = false;
+    // a history change that arrived meanwhile wasn't applied to the page being left
+    showNoLongerWatchedCards();
     if (removedOnNavigateStart) {
         removedOnNavigateStart = false;
         try {
@@ -1138,11 +1276,9 @@ function removeUI() {
     document.querySelectorAll(".semitransparent").forEach(e => e.classList.remove("semitransparent"));
 
     // make hidden videos visible
-    for (let item of hidden) {
-        item.style.display = '';
-        item.classList.remove(HIDDEN_CLASS);
-    }
-    hidden = [];
+    unhideAllCards();
+    changedHiddenCards.clear();
+    settlingHiddenCards.clear();
     showEmptyShelves();
 }
 

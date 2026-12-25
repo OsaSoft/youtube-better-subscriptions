@@ -908,6 +908,14 @@ function isWatchHistoryChange(changes) {
     });
 }
 
+// Called once the watch history was reloaded after a change from another tab, another device or the
+// settings page (a history clear)
+const watchHistoryReloadedCallbacks = [];
+
+function reloadWatchHistory() {
+    return loadWatchedVideos().then(() => watchHistoryReloadedCallbacks.forEach(callback => callback()));
+}
+
 // Another context reset this device's history (LOCAL_RESET_KEY): what this one has in memory, and a
 // sync it has scheduled, would put deleted videos back
 function onLocalReset(changes) {
@@ -918,7 +926,7 @@ function onLocalReset(changes) {
     historyGeneration++;
     clearTimeout(saveTimeout);
     if (watchedVideosLoaded) {
-        loadWatchedVideos();
+        reloadWatchHistory();
     } else {
         // the operations made here before the reset: the next load would keep them
         for (const key of Object.keys(watchedVideos)) {
@@ -939,7 +947,7 @@ brwsr.storage.onChanged.addListener((changes, areaName) => {
     }
 
     historyGeneration++;
-    loadWatchedVideos();
+    reloadWatchHistory();
 });
 
 // Messages from the toolbar popup (#308, pages/popup) to the content script (popupStatus.js)

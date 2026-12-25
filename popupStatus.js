@@ -87,7 +87,7 @@ function getPopupStatus() {
     }
 
     if (status.pageKind === "feed") {
-        let {counts, total} = countHiddenVideos(hidden);
+        let {counts, total} = countHiddenVideos(document.querySelectorAll(hiddenVideoQuery()));
         status.hideWatched = Boolean(hideWatched);
         status.counts = counts;
         status.total = total;

@@ -820,7 +820,7 @@ describe('Video.js', () => {
 
             expect(div.style.display).toBe('none');
             expect(div.classList.contains(HIDDEN_CLASS)).toBe(true);
-            expect(global.hidden).toContain(div);
+            expect(div.matches('[data-ybs-hidden-reason]')).toBe(true); // see hiddenVideoQuery()
         });
 
         test('markWatched stores and syncs the video, and hides it while hiding watched', () => {

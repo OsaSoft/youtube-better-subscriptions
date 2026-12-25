@@ -130,6 +130,7 @@ function loadCommon() {
     global.watchVideo = context.watchVideo;
     global.unwatchVideo = context.unwatchVideo;
     global.loadWatchedVideos = context.loadWatchedVideos;
+    global.watchHistoryReloadedCallbacks = readBinding(context, 'watchHistoryReloadedCallbacks');
     global.syncWatchedVideos = context.syncWatchedVideos;
     global.clearOldestVideos = context.clearOldestVideos;
     global.getCurrentPage = context.getCurrentPage;
@@ -230,6 +231,7 @@ function loadQueries() {
 
     global.vidQuery = context.vidQuery;
     global.playlistVideoQuery = context.playlistVideoQuery;
+    global.hiddenVideoQuery = context.hiddenVideoQuery;
     global.isPlaylistSection = context.isPlaylistSection;
     global.isOnInactivePage = context.isOnInactivePage;
     global.sectionsQuery = context.sectionsQuery;
@@ -282,6 +284,8 @@ function loadVideo() {
     global.getVideoIdFromUrl = context.getVideoIdFromUrl;
     global.getVideoTitle = context.getVideoTitle;
     global.getVideoUrl = context.getVideoUrl;
+    global.isVideoRendered = context.isVideoRendered;
+    global.replaceMarkButton = context.replaceMarkButton;
     global.getVideoId = context.getVideoId;
     global.getVideoDuration = context.getVideoDuration;
     global.parseDurationSeconds = context.parseDurationSeconds;
@@ -369,6 +373,8 @@ function loadSubscriptionsVideo() {
     // Export Video.js globals
     global.getVideoIdFromUrl = context.getVideoIdFromUrl;
     global.getVideoUrl = context.getVideoUrl;
+    global.isVideoRendered = context.isVideoRendered;
+    global.replaceMarkButton = context.replaceMarkButton;
     global.getVideoId = context.getVideoId;
     global.getVideoDuration = context.getVideoDuration;
     global.isLivestream = context.isLivestream;
@@ -512,7 +518,9 @@ function loadSubsUI() {
     global.buildSvgIcon = context.buildSvgIcon;
     global.showMarkAllNotice = context.showMarkAllNotice;
     global.closeMarkAllNotice = context.closeMarkAllNotice;
-    global.showUnwatchedCard = context.showUnwatchedCard;
+    global.rejudgeCard = context.rejudgeCard;
+    global.hiddenCardChanged = context.hiddenCardChanged;
+    global.showNoLongerWatchedCards = context.showNoLongerWatchedCards;
     global.hideEmptyShelves = context.hideEmptyShelves;
 
     return context;
@@ -599,6 +607,7 @@ function loadSubs() {
         sectionContentsQuery: global.sectionContentsQuery,
         isSubscriptionsPage: global.isSubscriptionsPage,
         loadStopLoadingOlder: global.loadStopLoadingOlder || (async () => {}),
+        watchHistoryReloadedCallbacks: global.watchHistoryReloadedCallbacks || [],
         startLayoutCheck: global.startLayoutCheck || (() => {}),
         stopLayoutCheck: global.stopLayoutCheck || (() => {}),
         removeLayoutWarning: global.removeLayoutWarning || (() => {}),
@@ -609,7 +618,6 @@ function loadSubs() {
     global.isYouTubeWatched = context.isYouTubeWatched;
     global.initSubs = context.initSubs;
     global.stopSubs = context.stopSubs;
-    global.hidden = readBinding(context, 'hidden');
     global.hideWatched = readBinding(context, 'hideWatched');
     global.hidePremieres = readBinding(context, 'hidePremieres');
     global.hideShorts = readBinding(context, 'hideShorts');
@@ -619,8 +627,33 @@ function loadSubs() {
     return context;
 }
 
+/**
+ * Load the content scripts together into one context, where they share their top-level variables as in
+ * the browser (watchedVideos, for example, is replaced when the history is reloaded). Without
+ * settingsLoader.js and pageHandler.js: the settings are the ones given, and the test calls initSubs().
+ * @param {object} settings
+ * @returns {object} - The context; read top-level let/const bindings with readBinding()
+ */
+function loadContentScripts(settings) {
+    const context = {
+        console, document, window, location: window.location, navigator, settings, settingsLoaded: true,
+        browser: global.browser, Event: window.Event, URL: window.URL, URLSearchParams: window.URLSearchParams,
+        MutationObserver: window.MutationObserver, getComputedStyle: window.getComputedStyle.bind(window),
+        setTimeout, clearTimeout, setInterval, clearInterval, Date,
+    };
+    vm.createContext(context);
+    for (const file of ['util.js', 'common.js', 'channelExceptions.js', 'queries.js', 'subscriptionCache.js',
+        'videos/Video.js', 'videos/SubscriptionsVideo.js', 'subs-ui.js', 'layoutCheck.js', 'subs.js', 'vid.js',
+        'popupStatus.js']) {
+        const filePath = path.join(__dirname, '../..', file);
+        vm.runInContext(fs.readFileSync(filePath, 'utf8'), context, { filename: filePath });
+    }
+    return context;
+}
+
 module.exports = {
     loadSource,
+    loadContentScripts,
     readBinding,
     loadUtil,
     loadCommon,

@@ -17,6 +17,11 @@ class SubscriptionVideo extends Video {
         if (!button) {
             return false;
         }
+        // YouTube reused the card for another video since the button was built
+        let container = button.closest(".subs-btn-container");
+        if (container && container.dataset.ybsButtonVideo !== String(this.videoId)) {
+            return false;
+        }
         // Compact layout: a button that fell back to the bottom row because YouTube hadn't built the
         // ⋮ yet counts as missing once the ⋮ exists, so the next scan moves it there.
         return !(button.closest(".subs-btn-container--bottom") && this.usesCompactButton() && this.getMenuButtonDiv());
@@ -83,7 +88,8 @@ class SubscriptionVideo extends Video {
         }
 
         // A button for the other state means the watched state changed elsewhere (another tab or
-        // device): replace it rather than adding a second one.
+        // device), one for another video that YouTube reused the card: replace it rather than adding
+        // a second one.
         this.contentDiv.querySelectorAll(".subs-btn-container").forEach(e => e.remove());
 
         // Find the container for building the button
@@ -100,6 +106,7 @@ class SubscriptionVideo extends Video {
         // Insert button in a container
         let container = document.createElement("div");
         container.classList.add("subs-btn-container");
+        container.dataset.ybsButtonVideo = this.videoId;
         container.appendChild(markButton);
 
         // Horizontal lockup row (playlist pages): below the title, channel and views, clear of the ⋮,

@@ -293,7 +293,7 @@ describe('"Mark all as watched" undo (#306)', () => {
         }
     });
 
-    test('undo leaves a card YouTube reused for another video alone, and still unmarks the video', () => {
+    test('undo still unmarks a video whose card YouTube reused; the card follows the video it shows now', () => {
         setup();
 
         subsCtx.markAllAsWatched();
@@ -302,7 +302,26 @@ describe('"Mark all as watched" undo (#306)', () => {
         undo();
 
         expect(watched.ntestCam_001).toEqual(expect.any(Number));
-        expect(isHidden(item)).toBe(true);
+        // the other video is neither marked unwatched nor watched: its card is shown, as for any
+        // hidden card that no longer shows a watched video
+        expect(watched.notherVid_01).toBeUndefined();
+        expect(watched.wotherVid_01).toBeUndefined();
+        expect(isHidden(item)).toBe(false);
+    });
+
+    test('undo also shows a card of the video that loaded after the batch', () => {
+        setup();
+
+        subsCtx.markAllAsWatched();
+        const original = card('testCam_001');
+        const later = original.cloneNode(true);
+        original.parentNode.appendChild(later);
+        expect(isHidden(later)).toBe(true);
+        undo();
+
+        expect(isHidden(original)).toBe(false);
+        expect(isHidden(later)).toBe(false);
+        expect(isFaded(later)).toBe(false);
     });
 
     test('one video: singular text', () => {
