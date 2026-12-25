@@ -5,6 +5,8 @@
  * user marked wins over what YouTube shows as watched.
  *
  * The content scripts share one context here, as in the browser, on real storage (common.js).
+ *
+ * @jest-environment-options {"url": "https://www.youtube.com/feed/subscriptions"}
  */
 
 const fs = require('fs');
