@@ -1,14 +1,41 @@
 let settings = {...DEFAULT_SETTINGS};
 let settingsLoadedCallbacks = [];
 let settingsLoaded = false;
-// settings are in and being applied (the language may still be loading): later sources are ignored
+// settings are in and being applied (the language may still be loading)
 let settingsLoadStarted = false;
+// Called with (oldSettings, newSettings, {initial, changedKeys}) once a change of the saved settings
+// was applied, whether saved here, in another tab or on another device; only when a setting this
+// version knows changed. initial: the load-time answer of sync storage (or a change that came before
+// it) replacing the cached settings, rather than a later edit.
+let settingsChangedCallbacks = [];
 // how long to wait for the messages of the language chosen in settings
 const UI_LANGUAGE_TIMEOUT_MS = 2000;
+// how long the load-time read of sync storage may take before the cache (or the defaults) decide
+const SETTINGS_SYNC_TIMEOUT_MS = 2000;
 // counts applyUiLanguage() calls, so an older one answered late doesn't replace a newer language
 let uiLanguageRequest = 0;
+// The settings as saved (migrated), keys of newer versions included: what the cache must hold
+let storedSettings = null;
+// bumped by every change of the saved settings: the load-time read is older than any of them
+let settingsChangeCount = 0;
+// and by the settings being removed from sync: the load-time read may still hold them
+let settingsRemovalCount = 0;
+// changes applied to `settings` whose callbacks are still to run (they wait for a new language)
+let pendingSettingsDeliveries = 0;
+let settingsSyncSettled = false;
+let resolveSettingsReady;
+// Resolves once sync storage answered the load-time read, failed, or SETTINGS_SYNC_TIMEOUT_MS passed
+// (then the cache or the defaults decide): for what must not act on a stale cache, e.g. storing a
+// video as watched automatically
+const settingsReady = new Promise(resolve => {
+    resolveSettingsReady = resolve;
+});
+// changes are applied in order, and not before the settings loaded callbacks have run
+let settingsDelivery = new Promise(resolve => settingsLoadedCallbacks.push(resolve));
 
-// Migrate old boolean log settings to new level system
+// Migrate old boolean log settings to new level system. In memory and in the cache only: sync storage
+// keeps the old keys until the settings page's next Save, which writes the settings migrated (a write
+// from here could put a snapshot read earlier over a newer save).
 function migrateSettings(loadedSettings) {
     if (!loadedSettings) return loadedSettings;
 
@@ -28,18 +55,13 @@ function migrateSettings(loadedSettings) {
     return loadedSettings;
 }
 
-// Helper to compare settings objects
-function settingsChanged(oldSettings, newSettings) {
-    if (!newSettings) return false;
-    const merged = {...DEFAULT_SETTINGS, ...newSettings};
-    for (let key in DEFAULT_SETTINGS) {
-        if (oldSettings[key] !== merged[key]) return true;
-    }
-    // Detect new keys from newer extension versions
-    for (let key in newSettings) {
-        if (!(key in oldSettings)) return true;
-    }
-    return false;
+// The settings this version knows whose value differs
+function changedSettingKeys(oldSettings, newSettings) {
+    return Object.keys(DEFAULT_SETTINGS).filter(key => oldSettings[key] !== newSettings[key]);
+}
+
+function isSettingsObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 // Helper to show notification when settings updated from sync
@@ -110,88 +132,189 @@ function settingsLoadedNow() {
     }
 }
 
+function markSettingsSyncSettled() {
+    if (!settingsSyncSettled) {
+        settingsSyncSettled = true;
+        resolveSettingsReady();
+    }
+}
+
+function startWithSettings() {
+    settingsLoadStarted = true;
+    applyUiLanguage(settingsLoadedNow);
+}
+
+function cacheSettings(stored) {
+    brwsr.storage.local.set({[SETTINGS_LOCAL_KEY]: stored}, () => {
+        if (brwsr.runtime.lastError) {
+            log("Could not cache the settings: " + brwsr.runtime.lastError.message);
+        }
+    });
+}
+
+// The one way the saved settings are applied once loading started: the load-time answer of sync
+// storage and every change saved since. Keys of newer versions are kept (and cached) but notify nobody.
+// Returns whether there were settings to apply.
+function applyStoredSettings(stored, initial) {
+    if (!isSettingsObject(stored)) {
+        return false; // nothing in sync storage (or removed): the settings in use stay
+    }
+    let migrated = migrateSettings({...stored});
+    if (JSON.stringify(migrated) !== JSON.stringify(storedSettings)) {
+        storedSettings = migrated;
+        cacheSettings(migrated);
+    }
+    let oldSettings = settings;
+    settings = {...DEFAULT_SETTINGS, ...migrated};
+    if (!settingsLoadStarted) {
+        return true; // nothing has used the settings yet
+    }
+    let changedKeys = changedSettingKeys(oldSettings, settings);
+    if (changedKeys.length > 0) {
+        deliverSettingsChange(oldSettings, settings, {initial, changedKeys});
+    }
+    return true;
+}
+
+function deliverSettingsChange(oldSettings, newSettings, details) {
+    pendingSettingsDeliveries++;
+    settingsDelivery = settingsDelivery.then(() => new Promise(resolve => {
+        let notify = () => {
+            pendingSettingsDeliveries--;
+            for (let callback of settingsChangedCallbacks) {
+                try {
+                    callback(oldSettings, newSettings, details);
+                } catch (e) {
+                    logError(e);
+                }
+            }
+            resolve();
+        };
+        // the new language's messages first, so what the callbacks build is in it
+        if (details.changedKeys.includes("settings.ui.language")) {
+            applyUiLanguage(notify);
+        } else {
+            notify();
+        }
+    }));
+}
+
+// Changes saved while a page is open: on the settings page, in another tab, on another device
+brwsr.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "sync" || !(SETTINGS_KEY in changes)) {
+        return;
+    }
+    try {
+        // not when the settings were removed from sync: the cache, still to be read maybe, stays in use
+        if (applyStoredSettings(changes[SETTINGS_KEY].newValue, !settingsSyncSettled)) {
+            settingsChangeCount++;
+            // the newest saved settings: nothing older can come
+            markSettingsSyncSettled();
+        } else {
+            settingsRemovalCount++;
+        }
+    } catch (e) {
+        logError(e);
+    }
+});
+
+// The cached settings, or undefined when there are none or they can't be read
+function readSettingsCache() {
+    return new Promise(resolve => {
+        try {
+            brwsr.storage.local.get(SETTINGS_LOCAL_KEY, items => {
+                if (brwsr.runtime.lastError || !items) {
+                    log("Settings cache not readable: " + (brwsr.runtime.lastError ? brwsr.runtime.lastError.message : "no data"));
+                    resolve(undefined);
+                    return;
+                }
+                resolve(isSettingsObject(items[SETTINGS_LOCAL_KEY]) ? items[SETTINGS_LOCAL_KEY] : undefined);
+            });
+        } catch (e) {
+            resolve(undefined);
+        }
+    });
+}
+
+// The saved settings: answer(stored) with the settings object or undefined, or answer(undefined, error)
+function readSyncSettings(answer) {
+    try {
+        brwsr.storage.sync.get(SETTINGS_KEY, items => {
+            if (brwsr.runtime.lastError || !items) {
+                answer(undefined, brwsr.runtime.lastError ? brwsr.runtime.lastError.message : "no data");
+                return;
+            }
+            answer(items[SETTINGS_KEY]);
+        });
+    } catch (e) {
+        answer(undefined, e.message);
+    }
+}
+
+// Main loading logic: start from the cache (fast), then apply what sync storage holds; without a
+// cache (first install, or it can't be read) wait for sync, for SETTINGS_SYNC_TIMEOUT_MS at most
 async function loadSettings() {
-    // Step 1: Try local storage first (fast)
-    const localItems = await new Promise(resolve =>
-        brwsr.storage.local.get(SETTINGS_LOCAL_KEY, resolve)
-    );
-    const localSettings = localItems[SETTINGS_LOCAL_KEY];
+    const localSettings = await readSettingsCache();
+
+    if (settingsChangeCount > 0) {
+        // the saved settings changed while the cache was read: those are newer than either
+        startWithSettings();
+        return;
+    }
+
+    let changesBeforeRead = settingsChangeCount;
+    let removalsBeforeRead = settingsRemovalCount;
+    setTimeout(() => {
+        if (!settingsLoadStarted) {
+            log("Sync timeout, using defaults");
+            startWithSettings();
+        }
+        markSettingsSyncSettled();
+    }, SETTINGS_SYNC_TIMEOUT_MS);
 
     if (localSettings) {
         // Have cached settings - start immediately
         log("Settings loaded from local cache");
         const migratedLocal = migrateSettings({...localSettings});
+        storedSettings = migratedLocal;
         settings = {...DEFAULT_SETTINGS, ...migratedLocal};
         // If migrated, update local cache
         if (localSettings["settings.log.enabled"] !== undefined) {
-            brwsr.storage.local.set({[SETTINGS_LOCAL_KEY]: migratedLocal});
+            cacheSettings(migratedLocal);
         }
-        settingsLoadStarted = true;
-        applyUiLanguage(settingsLoadedNow);
-
-        // Background: fetch sync and update if different
-        brwsr.storage.sync.get(SETTINGS_KEY, items => {
-            if (brwsr.runtime.lastError) {
-                log("Sync storage error: " + brwsr.runtime.lastError.message);
-                return;
-            }
-            const syncSettings = items[SETTINGS_KEY];
-            if (settingsChanged(settings, syncSettings)) {
-                log("Sync settings differ, updating...");
-                const migratedSync = migrateSettings({...syncSettings});
-                settings = {...DEFAULT_SETTINGS, ...migratedSync};
-                brwsr.storage.local.set({[SETTINGS_LOCAL_KEY]: migratedSync});
-                // If migrated, update sync storage too
-                if (syncSettings["settings.log.enabled"] !== undefined) {
-                    brwsr.storage.sync.set({[SETTINGS_KEY]: migratedSync});
-                }
-                // the language may have changed too: its messages first. Not before the cached
-                // settings are applied, which may still wait for their own language.
-                const applySynced = () => applyUiLanguage(() => {
-                    showSettingsUpdatedNotification();
-                    // Trigger UI rebuild if on subscriptions page
-                    if (typeof rebuildUI === 'function') rebuildUI();
-                });
-                if (settingsLoaded) {
-                    applySynced();
-                } else {
-                    settingsLoadedCallbacks.push(applySynced);
-                }
-            }
-        });
+        startWithSettings();
     } else {
-        // First install - wait briefly for sync
         log("No local cache, waiting for sync...");
-        let syncTimeout = setTimeout(() => {
-            if (!settingsLoadStarted) {
-                log("Sync timeout, using defaults");
-                settingsLoadStarted = true;
-                applyUiLanguage(settingsLoadedNow);
-            }
-        }, 2000);
+    }
 
-        brwsr.storage.sync.get(SETTINGS_KEY, items => {
-            clearTimeout(syncTimeout);
-            if (settingsLoadStarted) return; // Timeout already fired
-            settingsLoadStarted = true;
-
-            log("Settings loaded from sync");
-            const syncSettings = items[SETTINGS_KEY];
-            const migratedSync = migrateSettings(syncSettings ? {...syncSettings} : null);
-            settings = {...DEFAULT_SETTINGS, ...migratedSync};
-
-            // Cache to local for next time
-            if (migratedSync) {
-                brwsr.storage.local.set({[SETTINGS_LOCAL_KEY]: migratedSync});
-                // If migrated, update sync storage too
-                if (syncSettings && syncSettings["settings.log.enabled"] !== undefined) {
-                    brwsr.storage.sync.set({[SETTINGS_KEY]: migratedSync});
+    readSyncSettings((syncSettings, error) => {
+        try {
+            if (error) {
+                log("Sync storage error: " + error);
+            } else if (settingsChangeCount !== changesBeforeRead || settingsRemovalCount !== removalsBeforeRead) {
+                // a change saved after this read was applied already: this answer is older
+                log("Sync answer superseded by a newer change");
+            } else if (settingsLoadStarted) {
+                // the cache (or, after the timeout, the defaults) is in use: apply what is saved
+                applyStoredSettings(syncSettings, true);
+            } else {
+                log("Settings loaded from sync");
+                if (isSettingsObject(syncSettings)) {
+                    storedSettings = migrateSettings({...syncSettings});
+                    settings = {...DEFAULT_SETTINGS, ...storedSettings};
+                    // Cache to local for next time
+                    cacheSettings(storedSettings);
                 }
             }
-
-            applyUiLanguage(settingsLoadedNow);
-        });
-    }
+        } catch (e) {
+            logError(e);
+        }
+        if (!settingsLoadStarted) {
+            // nothing usable from sync: the defaults
+            startWithSettings();
+        }
+        markSettingsSyncSettled();
+    });
 }
 
 loadSettings();

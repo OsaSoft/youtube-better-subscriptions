@@ -7,31 +7,27 @@ document.addEventListener("DOMContentLoaded", runSyncDiagnostics);
 document.addEventListener("DOMContentLoaded", initChannelExceptions);
 document.addEventListener("DOMContentLoaded", initTitlePatterns);
 
-// "Show changelog on update" can also be switched on the changelog page (#321), often opened from here
-// with View Changelog: follow it, or this page's next Save would put the old value back
-brwsr.storage.onChanged.addListener(followChangelogAutoOpen);
+// Serialises the read-modify-write of the settings object with the changelog page's switch
+// (CHANGELOG_SETTINGS_LOCK in pages/changelog.js), where the browser has the Web Locks API
+const SETTINGS_SAVE_LOCK = "ybs-settings-save";
 
-function followChangelogAutoOpen(changes, areaName) {
-    let change = changes[SETTINGS_KEY];
-    if (areaName !== "sync" || !change || !change.newValue) {
-        return;
-    }
-    let key = "settings.changelog.auto.open";
-    let value = change.newValue[key];
-    if (typeof value !== "boolean" || (change.oldValue && change.oldValue[key] === value)) {
-        return; // unchanged: keep what the user may have flipped here without saving
-    }
-    settings[key] = value;
-    let elem = document.getElementById(key);
-    if (elem) {
-        elem.checked = value;
-    }
-}
+// What each field held when the form last showed its saved value (a checkbox's state, else the text):
+// a field that holds something else has an unsaved edit. null until the form shows the settings.
+let shownFields = null;
+// The form as Save was pressed, while that save runs: a field changed since is an edit the save
+// doesn't cover, even one that went back to what the form showed before
+let submittedFields = null;
+// a save is in flight: it, not the echo of its write, decides when the page follows the language
+let savingSettings = false;
+// from a successful save until its "saved" notice could be read: the page follows the language then
+let languageFollowTimer = null;
 
 // Track the element that opened the modal for focus restoration
 let previouslyFocusedElement = null;
 
 function initSettings() {
+    // a change saved in another tab, on another device or on the changelog page
+    settingsChangedCallbacks.push(followSavedSettings);
     if (settingsLoaded) {
         hideSpinners();
         showSettings();
@@ -41,17 +37,83 @@ function initSettings() {
     }
 }
 
+function settingFields() {
+    return document.querySelectorAll("[id^='settings.']");
+}
+
+function showFieldValue(elem, value) {
+    if (elem.matches('input[type="checkbox"]')) {
+        elem.checked = value;
+    } else {
+        elem.value = value;
+    }
+}
+
+// What the field holds, as it is: an emptied number field is an edit, though it saves as the default
+function heldValue(elem) {
+    return elem.matches('input[type="checkbox"]') ? elem.checked : elem.value;
+}
+
+// A field's value as saveSettings() stores it
+function fieldValue(elem) {
+    if (elem.matches('input[type="checkbox"]')) {
+        return elem.checked;
+    } else if (elem.matches('select')) {
+        // numeric selects (log level) store numbers, the others their option value
+        return typeof DEFAULT_SETTINGS[elem.id] === "number" ? parseInt(elem.value, 10) : elem.value;
+    } else if (elem.matches('input[type="number"]') && typeof DEFAULT_SETTINGS[elem.id] === "number") {
+        // numeric settings store numbers; an empty or invalid field keeps the default, and a
+        // number under the field's min is raised to it
+        let number = Number(elem.value);
+        let min = elem.min === "" ? -Infinity : Number(elem.min);
+        return elem.value.trim() !== "" && Number.isFinite(number) ? Math.max(number, min) : DEFAULT_SETTINGS[elem.id];
+    }
+    return elem.value;
+}
+
+// Shows a saved value in a field, which then has no unsaved edit
+function showSavedValue(elem, value) {
+    showFieldValue(elem, value);
+    shownFields[elem.id] = heldValue(elem);
+    if (submittedFields != null) {
+        // the form's doing, not an edit made since Save was pressed
+        submittedFields[elem.id] = shownFields[elem.id];
+    }
+}
+
+// The saved value changed under a field that keeps its edit: what the field would hold if it showed
+// that value, without touching the field
+function noteSavedValue(elem, value) {
+    let probe = elem.cloneNode(true);
+    showFieldValue(probe, value);
+    shownFields[elem.id] = heldValue(probe);
+}
+
+function hasUnsavedEdit(elem) {
+    return shownFields != null && elem.id in shownFields && heldValue(elem) !== shownFields[elem.id];
+}
+
+function unsavedEdits() {
+    let edits = {};
+    for (let elem of settingFields()) {
+        if (hasUnsavedEdit(elem)) {
+            edits[elem.id] = fieldValue(elem);
+        }
+    }
+    return edits;
+}
+
+function hasUnsavedEdits() {
+    return Object.keys(unsavedEdits()).length > 0;
+}
+
+// Shows the settings in the form, every field
 function updateSettings() {
+    shownFields = {};
     for (let key in settings) {
         let elem = document.getElementById(key);
         if (elem) {
-            if (elem.matches('input[type="checkbox"]')) {
-                elem.checked = settings[key];
-            } else if (elem.matches('select')) {
-                elem.value = settings[key];
-            } else {
-                elem.value = settings[key];
-            }
+            showSavedValue(elem, settings[key]);
         } else {
             logError({
                 "message": "Updating setting #" + key + " returned " + elem,
@@ -61,6 +123,44 @@ function updateSettings() {
     }
     // setting a field's value fires no input event
     updateTitlePatternsStatus();
+}
+
+// Whether the page may reload into another language: not over unsaved edits, and not while a save
+// runs or its notice is up (the save follows the language itself)
+function canFollowUiLanguage() {
+    return !savingSettings && languageFollowTimer == null && !hasUnsavedEdits();
+}
+
+// Brings the form in line with saved settings: a field takes the saved value unless it has an edit
+// to keep, an unsaved one or, while a save runs, one made since Save was pressed. saveDone: the save
+// has written the edits it was given, so only those made since are kept (a submitted "0" then shows
+// the minimum it was saved as).
+function showSavedSettings(saved, saveDone = false) {
+    for (let elem of settingFields()) {
+        if (!(elem.id in saved)) {
+            continue;
+        }
+        let editedSinceSave = submittedFields != null && heldValue(elem) !== submittedFields[elem.id];
+        if ((hasUnsavedEdit(elem) && !saveDone) || editedSinceSave) {
+            noteSavedValue(elem, saved[elem.id]);
+        } else {
+            showSavedValue(elem, saved[elem.id]);
+        }
+    }
+    updateTitlePatternsStatus();
+}
+
+// The saved settings changed (another tab, another device, the changelog page, or this page's own
+// save)
+function followSavedSettings(oldSettings, newSettings) {
+    if (shownFields == null) {
+        return; // the form shows them once it has loaded
+    }
+    showSavedSettings(newSettings);
+    // a new language: the page reloads in it, unless that would lose edits
+    if (canFollowUiLanguage()) {
+        followUiLanguage(newSettings["settings.ui.language"]);
+    }
 }
 
 function showSettings() {
@@ -75,44 +175,100 @@ function hideSpinners() {
     }
 }
 
-function saveSettings() {
-    if (!checkTitlePatternsFit()) {
+function withSettingsLock(task) {
+    if (typeof navigator !== "undefined" && navigator.locks && typeof navigator.locks.request === "function") {
+        return navigator.locks.request(SETTINGS_SAVE_LOCK, task);
+    }
+    return task();
+}
+
+// Saves only what was edited here: the saved settings are read again and the unsaved edits laid over
+// them, so a setting changed elsewhere (or one this version has no field for) keeps its saved value.
+// Sync first: if it fails nothing is saved, the cache included, and the edits stay in the form.
+async function saveSettings() {
+    if (shownFields == null) {
+        log("Settings not loaded yet: nothing saved");
+        return;
+    }
+    if (savingSettings || !checkTitlePatternsFit()) {
         return;
     }
 
-    let values = {};
-
-    for (let elem of document.querySelectorAll("[id^='settings.']")) {
-        if (elem.matches('input[type="checkbox"]')) {
-            values[elem.id] = elem.checked;
-        } else if (elem.matches('select')) {
-            // numeric selects (log level) store numbers, the others their option value
-            values[elem.id] = typeof DEFAULT_SETTINGS[elem.id] === "number" ? parseInt(elem.value, 10) : elem.value;
-        } else if (elem.matches('input[type="number"]') && typeof DEFAULT_SETTINGS[elem.id] === "number") {
-            // numeric settings store numbers; an empty or invalid field keeps the default, and a
-            // number under the field's min is raised to it
-            let number = Number(elem.value);
-            let min = elem.min === "" ? -Infinity : Number(elem.min);
-            values[elem.id] = elem.value.trim() !== "" && Number.isFinite(number) ? Math.max(number, min) : DEFAULT_SETTINGS[elem.id];
-        } else {
-            values[elem.id] = elem.value;
-        }
+    // the form as Save was pressed: an edit typed while the save runs stays unsaved
+    let edits = unsavedEdits();
+    let form = {};
+    let submitted = {};
+    for (let elem of settingFields()) {
+        form[elem.id] = fieldValue(elem);
+        submitted[elem.id] = heldValue(elem);
     }
 
-    log("Saving values:" + JSON.stringify(values));
+    savingSettings = true;
+    submittedFields = submitted;
+    let saved;
+    try {
+        saved = await withSettingsLock(async () => {
+            let stored = (await storageGetStrict("sync", SETTINGS_KEY))[SETTINGS_KEY];
+            let merged;
+            if (stored !== null && typeof stored === "object" && !Array.isArray(stored)) {
+                // migrated here, not when loading (see migrateSettings)
+                merged = {...migrateSettings({...stored}), ...edits};
+            } else {
+                // nothing in sync yet: the whole form, over what only the cache may hold
+                merged = {...(storedSettings || {}), ...form};
+            }
 
-    // Save to both sync (for cross-device) and local (for fast cache)
-    brwsr.storage.sync.set({[SETTINGS_KEY]: values}, () => {
-        if (brwsr.runtime.lastError) {
-            logError("Warning: Failed to sync settings: " + brwsr.runtime.lastError.message);
-            showToast(msg("settings_toastSyncFailed"), "error");
-        } else {
-            showToast(msg("settings_toastSaved"), "success");
-            // a new language: the page reloads in it, once "saved" could be read
-            setTimeout(() => followUiLanguage(values["settings.ui.language"]), 800);
+            log("Saving values:" + JSON.stringify(merged));
+            await storageSetStrict("sync", {[SETTINGS_KEY]: merged});
+            // What is saved now: a change from another device may have come in since the write.
+            // The form and the cache take that, not this save's older copy.
+            let latest = merged;
+            let changesSeen = settingsChangeCount;
+            try {
+                let reread = (await storageGetStrict("sync", SETTINGS_KEY))[SETTINGS_KEY];
+                if (reread !== null && typeof reread === "object" && !Array.isArray(reread)) {
+                    latest = migrateSettings({...reread});
+                }
+            } catch (e) {
+                logError("Warning: Failed to read the saved settings back: " + e.message);
+            }
+            // only a cache: the next load repairs it from sync. Not when a change was heard of since
+            // the read went out: the loader has cached that one, which may be newer than the answer.
+            if (settingsChangeCount === changesSeen) {
+                try {
+                    await storageSetStrict("local", {[SETTINGS_LOCAL_KEY]: latest});
+                } catch (e) {
+                    logError("Warning: Failed to cache settings: " + e.message);
+                }
+            }
+            // such a change, also one heard of while the cache was written, is what the form goes by
+            return settingsChangeCount === changesSeen || !storedSettings ? latest : storedSettings;
+        });
+    } catch (e) {
+        savingSettings = false;
+        submittedFields = null;
+        logError("Warning: Failed to save settings: " + e.message);
+        showToast(msg("settings_toastSaveFailed", [e.message]), "error");
+        return;
+    }
+
+    // every field not touched since Save was pressed shows what is saved; an edit typed meanwhile
+    // stays, unsaved
+    showSavedSettings({...DEFAULT_SETTINGS, ...saved}, true);
+    savingSettings = false;
+    submittedFields = null;
+    showToast(msg("settings_toastSaved"), "success");
+    // a new language: the page reloads in it, once "saved" could be read, unless that would lose
+    // edits. Not before, e.g. when the echo of the write comes in.
+    clearTimeout(languageFollowTimer);
+    let changesAtSave = settingsChangeCount;
+    languageFollowTimer = setTimeout(() => {
+        languageFollowTimer = null;
+        if (canFollowUiLanguage()) {
+            // what was saved, or what is saved by now if a later change was heard of
+            followUiLanguage((settingsChangeCount === changesAtSave ? saved : settings)["settings.ui.language"]);
         }
-    });
-    brwsr.storage.local.set({[SETTINGS_LOCAL_KEY]: values});
+    }, 800);
 }
 
 function setupButtons() {

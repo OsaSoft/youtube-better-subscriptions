@@ -192,9 +192,14 @@ function pageUiLanguage() {
     }
 }
 
+// The language this page was loaded in. Not pageUiLanguage() later on: every page of the extension
+// shares that copy, so a second settings tab would find it changed by the first and stay as it is.
+let shownPageUiLanguage = null;
+
 // Synchronous on purpose: the page's first text is already in the chosen language
 function loadPageUiLanguage() {
     let language = pageUiLanguage();
+    shownPageUiLanguage = language;
     if (!language) {
         return;
     }
@@ -214,7 +219,7 @@ function loadPageUiLanguage() {
 // another one, it remembers this one and reloads.
 function followUiLanguage(language) {
     language = isUiLanguage(language) ? language : "";
-    if (language === pageUiLanguage()) {
+    if (language === (shownPageUiLanguage === null ? pageUiLanguage() : shownPageUiLanguage)) {
         return;
     }
     try {
