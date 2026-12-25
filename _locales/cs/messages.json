@@ -979,6 +979,10 @@
       }
     }
   },
+  "settings_forcePullNothing": {
+    "message": "V synchronizovaném úložišti není žádná historie sledování, nic nebylo staženo",
+    "description": "Result of Force Pull when sync storage holds no watched videos; this device's videos were kept."
+  },
   "settings_clearOldestTitle": {
     "message": "Smazat nejstarší videa",
     "description": "Action: delete the oldest watched videos to free sync storage."
@@ -1006,6 +1010,20 @@
       "error": {
         "content": "$1",
         "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_clearOldestInvalid": {
+    "message": "Zadejte celé číslo od $MIN$ do $MAX$",
+    "description": "Result of Clear Oldest when the number field doesn't hold a whole number in range; nothing was cleared. $MIN$ and $MAX$ are the limits (1 and 5,000).",
+    "placeholders": {
+      "min": {
+        "content": "$1",
+        "example": "1"
+      },
+      "max": {
+        "content": "$2",
+        "example": "5,000"
       }
     }
   },
@@ -1045,6 +1063,10 @@
     "message": "Soubor pro import se nepodařilo zpracovat",
     "description": "Error notice when the import file isn't valid."
   },
+  "settings_toastImportNoVideos": {
+    "message": "Soubor neobsahuje žádná zhlédnutá videa",
+    "description": "Error notice when the import file is valid but holds no watched videos to import; nothing was changed."
+  },
   "settings_clearAllTitle": {
     "message": "Smazat všechna zhlédnutá videa",
     "description": "Action: delete all watched videos."
@@ -1072,6 +1094,16 @@
   "settings_toastClearedSync": {
     "message": "Synchronizovaná data o zhlédnutých videích byla smazána",
     "description": "Notice after the watched videos were deleted in sync storage only."
+  },
+  "settings_toastClearFailed": {
+    "message": "Data zhlédnutých videí se nepodařilo smazat: $ERROR$",
+    "description": "Error notice when deleting the watched videos failed; it stopped at the step that failed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
   },
   "settings_footerSuggestion": {
     "message": "Máš návrh nebo chceš nahlásit chybu?",
