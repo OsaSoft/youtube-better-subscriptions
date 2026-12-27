@@ -34,8 +34,8 @@ describe('popupStatus.js', () => {
             logError: jest.fn(),
             HIDDEN_CLASS: global.HIDDEN_CLASS,
             isOnInactivePage: global.isOnInactivePage,
-            getCurrentPage: () => path,
-            URLSearchParams,
+            // the page: path, with the host and query of context.location
+            getCurrentRoute: () => parseRoute('https://' + context.location.hostname + path + (context.location.search || '')),
             POPUP_STATUS_ACTION: 'ybs-popup-status',
             POPUP_SET_HIDE_WATCHED_ACTION: 'ybs-popup-set-hide-watched',
             location: { hostname: 'www.youtube.com' },

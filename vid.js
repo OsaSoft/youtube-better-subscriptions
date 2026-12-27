@@ -1,21 +1,19 @@
-function onVideoPage() {
-    if (settings["settings.hide.watched.auto.store"]) {
-        let videoId = new URL(window.location.href).searchParams.get("v");
-        if (!videoId) return;
-
-        log("Marking video " + videoId + " as watched from video page");
-        watchVideo(videoId);
-        syncWatchedVideos();
-    }
+// The watch page (/watch?v=<id>) and a playing Short (/shorts/<id>) store their video as watched.
+// route: the page as parseRoute() (route.js) reads it; nothing is stored for any other page.
+function onVideoPage(route = getCurrentRoute()) {
+    storeOpenVideo(route, "video");
 }
 
-function onShortPage() {
-    if (settings["settings.hide.watched.auto.store"]) {
-        let videoId = getCurrentPage().split('/')[2];
-        if (!videoId) return;
+function onShortPage(route = getCurrentRoute()) {
+    storeOpenVideo(route, "short");
+}
 
-        log("Marking short " + videoId + " as watched from shorts page");
-        watchVideo(videoId);
-        syncWatchedVideos();
+function storeOpenVideo(route, kind) {
+    if (!settings["settings.hide.watched.auto.store"] || !route.supported || route.kind !== kind) {
+        return;
     }
+
+    log("Marking " + kind + " " + route.videoId + " as watched from its page");
+    watchVideo(route.videoId);
+    syncWatchedVideos();
 }

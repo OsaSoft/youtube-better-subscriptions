@@ -12,7 +12,13 @@ class SubscriptionVideo extends Video {
         }
     }
 
+    // For a card without a video id: whether it is as it should be, without a button or fade (one left
+    // from the video it showed before is removed by addButton())
     hasButton() {
+        if (!this.videoId) {
+            let hasLeftover = Boolean(this.contentDiv && this.contentDiv.querySelector(".subs-btn-container"));
+            return !hasLeftover && !(this.getFadeTarget() || this.containingDiv).classList.contains("semitransparent");
+        }
         let button = this.contentDiv ? this.contentDiv.querySelector("#" + this.buttonId) : null;
         if (!button) {
             return false;
@@ -77,7 +83,21 @@ class SubscriptionVideo extends Video {
         return this.contentDiv.firstElementChild;
     }
 
+    // Takes the card's button and its watched fade away
+    removeButton() {
+        if (this.contentDiv) {
+            this.contentDiv.querySelectorAll(".subs-btn-container").forEach(e => e.remove());
+        }
+        (this.getFadeTarget() || this.containingDiv).classList.remove("semitransparent");
+    }
+
     addButton() {
+        // A card without a video id gets none: the button and fade of a video it showed before go
+        if (!this.videoId) {
+            this.removeButton();
+            return;
+        }
+
         // Check if button should be hidden
         if (settings["settings.hide.mark.watched.button"]) {
             return;

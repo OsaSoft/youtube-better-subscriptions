@@ -642,7 +642,7 @@ function loadContentScripts(settings) {
         setTimeout, clearTimeout, setInterval, clearInterval, Date,
     };
     vm.createContext(context);
-    for (const file of ['util.js', 'common.js', 'channelExceptions.js', 'queries.js', 'subscriptionCache.js',
+    for (const file of ['util.js', 'common.js', 'channelExceptions.js', 'route.js', 'queries.js', 'subscriptionCache.js',
         'videos/Video.js', 'videos/SubscriptionsVideo.js', 'subs-ui.js', 'layoutCheck.js', 'subs.js', 'vid.js',
         'popupStatus.js']) {
         const filePath = path.join(__dirname, '../..', file);

@@ -57,18 +57,18 @@ describe('Channel Page DOM - Video URL & ID Extraction', () => {
     test('getVideoUrl() extracts /watch?v= URL from channel page video', () => {
         const items = document.querySelectorAll(vidQuery());
         const url = getVideoUrl(items[0]);
-        expect(url).toBe('/watch?v=channelVid_001');
+        expect(url).toBe('/watch?v=chanVid_001');
     });
 
     test('getVideoId() returns correct ID', () => {
         const items = document.querySelectorAll(vidQuery());
-        expect(getVideoId(items[0])).toBe('channelVid_001');
-        expect(getVideoId(items[1])).toBe('channelVid_002');
+        expect(getVideoId(items[0])).toBe('chanVid_001');
+        expect(getVideoId(items[1])).toBe('chanVid_002');
     });
 
     test('getVideoId() returns correct ID for short', () => {
         const items = document.querySelectorAll(vidQuery());
-        expect(getVideoId(items[2])).toBe('channelShort_001');
+        expect(getVideoId(items[2])).toBe('chanShrt001');
     });
 
     test('getVideoDuration() extracts duration from channel page video', () => {
@@ -122,7 +122,7 @@ describe('Channel Page DOM - SubscriptionVideo Construction', () => {
 
     test('videoId is extracted correctly', () => {
         const vid = global.createSubscriptionVideo(items[0]);
-        expect(vid.videoId).toBe('channelVid_001');
+        expect(vid.videoId).toBe('chanVid_001');
     });
 
     test('isShort detected from /shorts/ URL', () => {
@@ -292,7 +292,7 @@ describe('Channel Page DOM - Hide Logic', () => {
 
     test('shouldHide: stored video hidden when hideWatched=true', () => {
         global.hideWatched = true;
-        global.watchedVideos = { 'wchannelVid_001': true };
+        global.watchedVideos = { 'wchanVid_001': true };
         const vid = makeVideo(items[0]);
         expect(vid.shouldHide()).toBe(true);
     });
