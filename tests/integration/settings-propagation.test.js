@@ -1,4 +1,6 @@
 /**
+ * @jest-environment-options {"url": "https://www.youtube.com/"}
+ *
  * One settings-change path: a change of the saved settings (storage.sync "settings") is applied the
  * same way wherever it comes from, the settings page never writes back values the user didn't see,
  * and nothing is stored automatically before the saved settings are known.
@@ -27,10 +29,10 @@ const ROOT = path.join(__dirname, '../..');
 const SETTINGS_HTML = fs.readFileSync(path.join(ROOT, 'pages/settings/settings.html'), 'utf8');
 const FEED_HTML = fs.readFileSync(path.join(__dirname, '../fixtures/subscription-feed-2026-12-cow.html'), 'utf8');
 // as in settings.html
-const PAGE_FILES = ['common.js', 'channelExceptions.js', 'settingsLoader.js', 'util.js', 'pages/settings/settings.js'];
+const PAGE_FILES = ['util.js', 'common.js', 'channelExceptions.js', 'settingsLoader.js', 'pages/settings/settings.js'];
 // as in manifest.json, without pageHandler.js: the test starts the feed (initSubs) or the video page
-const TAB_FILES = ['util.js', 'common.js', 'channelExceptions.js', 'settingsLoader.js', 'queries.js',
-    'subscriptionCache.js', 'videos/Video.js', 'videos/SubscriptionsVideo.js', 'subs-ui.js', 'layoutCheck.js',
+const TAB_FILES = ['util.js', 'common.js', 'channelExceptions.js', 'route.js', 'settingsLoader.js',
+    'queries.js', 'subscriptionCache.js', 'videos/Video.js', 'videos/SubscriptionsVideo.js', 'subs-ui.js', 'layoutCheck.js',
     'subs.js', 'vid.js', 'popupStatus.js'];
 
 const SHORTS = 'settings.hide.shorts';

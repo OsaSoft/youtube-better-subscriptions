@@ -1,25 +1,28 @@
-function onVideoPage() {
-    let videoId = new URL(window.location.href).searchParams.get("v");
-    if (!videoId) return;
-    autoStoreWatched(videoId, () => new URL(window.location.href).searchParams.get("v"), "video");
+// The watch page (/watch?v=<id>) and a playing Short (/shorts/<id>) store their video as watched.
+// route: the page as parseRoute() (route.js) reads it; nothing is stored for any other page.
+function onVideoPage(route = getCurrentRoute()) {
+    return storeOpenVideo(route, "video");
 }
 
-function onShortPage() {
-    let videoId = getCurrentPage().split('/')[2];
-    if (!videoId) return;
-    autoStoreWatched(videoId, () => getCurrentPage().split('/')[2], "short");
+function onShortPage(route = getCurrentRoute()) {
+    return storeOpenVideo(route, "short");
 }
 
-// Stores the open video as watched if "auto-store" is on in the saved settings, not a stale cache
-// (settingsReady), and the page still plays it by then
-async function autoStoreWatched(videoId, currentVideoId, kind) {
+// Only if "auto-store" is on in the saved settings, not in a stale cache (settingsReady), and the page
+// still plays that video by then
+async function storeOpenVideo(route, kind) {
+    if (!route.supported || route.kind !== kind) {
+        return;
+    }
     try {
         await settingsReady;
-        if (!settings["settings.hide.watched.auto.store"] || currentVideoId() !== videoId) {
+        let current = getCurrentRoute();
+        if (!settings["settings.hide.watched.auto.store"] || current.kind !== kind || current.videoId !== route.videoId) {
             return;
         }
-        log("Marking " + kind + " " + videoId + " as watched from " + kind + " page");
-        watchVideo(videoId);
+
+        log("Marking " + kind + " " + route.videoId + " as watched from its page");
+        watchVideo(route.videoId);
         syncWatchedVideos();
     } catch (e) {
         logError(e);

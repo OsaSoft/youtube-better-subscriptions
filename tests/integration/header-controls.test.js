@@ -186,7 +186,7 @@ describe('page handler', () => {
             settings: global.settings,
             log: () => {},
             logError: () => {},
-            getCurrentPage: () => page,
+            getCurrentRoute: () => parseRoute(page),
             stopSubs: jest.fn(() => callOrder.push('stopSubs')),
             initSubs: jest.fn(async () => callOrder.push('initSubs')),
             onVideoPage: jest.fn(() => callOrder.push('onVideoPage')),
@@ -225,7 +225,7 @@ describe('page handler', () => {
         document.dispatchEvent(new Event('yt-navigate-start'));
         expect(callOrder).toEqual(['removeControls']);
 
-        page = '/watch';
+        page = '/watch?v=AAAAAAAAAAA';
         document.dispatchEvent(new Event('yt-navigate-finish'));
         await jest.advanceTimersByTimeAsync(100);
         expect(callOrder).toEqual(['removeControls', 'stopSubs', 'onVideoPage']);
@@ -253,7 +253,7 @@ describe('page handler', () => {
 
         test('get the controls when enabled', async () => {
             settings["settings.hide.watched.support.playlist"] = true;
-            page = '/playlist';
+            page = '/playlist?list=PLAAAAAAAA';
             loadPageHandler();
             await jest.advanceTimersByTimeAsync(0);
             expect(callOrder).toEqual(['stopSubs', 'initSubs']);
@@ -261,19 +261,19 @@ describe('page handler', () => {
 
         test('stay without them when disabled', async () => {
             settings["settings.hide.watched.support.playlist"] = false;
-            page = '/playlist';
+            page = '/playlist?list=PLAAAAAAAA';
             loadPageHandler();
             await jest.advanceTimersByTimeAsync(0);
             expect(callOrder).toEqual(['stopSubs']);
         });
 
         test('leaving one for a video from it (/watch?v=…&list=…) unloads it and handles the video page', async () => {
-            page = '/playlist';
+            page = '/playlist?list=PLAAAAAAAA';
             loadPageHandler();
             callOrder.length = 0;
 
             document.dispatchEvent(new Event('yt-navigate-start'));
-            page = '/watch';
+            page = '/watch?v=AAAAAAAAAAA&list=PLAAAAAAAA';
             document.dispatchEvent(new Event('yt-navigate-finish'));
             await jest.advanceTimersByTimeAsync(100);
 
@@ -281,7 +281,7 @@ describe('page handler', () => {
         });
 
         test('leaving one for the subscriptions feed rebuilds the controls there', async () => {
-            page = '/playlist';
+            page = '/playlist?list=PLAAAAAAAA';
             loadPageHandler();
             callOrder.length = 0;
 
@@ -294,7 +294,7 @@ describe('page handler', () => {
         });
 
         test('another playlist is handled again', async () => {
-            page = '/playlist';
+            page = '/playlist?list=PLAAAAAAAA';
             loadPageHandler();
             callOrder.length = 0;
 
@@ -336,7 +336,7 @@ describe('page handler', () => {
             callOrder.length = 0;
 
             document.dispatchEvent(new Event('yt-navigate-start'));
-            page = '/watch';
+            page = '/watch?v=AAAAAAAAAAA';
             document.dispatchEvent(new Event('yt-navigate-finish'));
             await jest.advanceTimersByTimeAsync(10000);
 
@@ -348,7 +348,7 @@ describe('page handler', () => {
             callOrder.length = 0;
 
             document.dispatchEvent(new Event('yt-navigate-start'));
-            page = '/watch';
+            page = '/watch?v=AAAAAAAAAAA';
             await jest.advanceTimersByTimeAsync(5000);
 
             expect(callOrder).toEqual(['removeControls']);

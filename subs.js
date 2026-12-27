@@ -33,12 +33,6 @@ const SETTINGS_WITHOUT_FEED_EFFECT = new Set([
     "settings.hide.watched.support.channel",
     "settings.hide.watched.support.playlist",
 ]);
-// the setting that turns the extension on for each feed page type (see getFeedPageType)
-const FEED_PAGE_TYPE_SETTINGS = {
-    home: "settings.hide.watched.support.home",
-    channel: "settings.hide.watched.support.channel",
-    playlist: "settings.hide.watched.support.playlist",
-};
 
 // Cards the feed observer reacts to. List-view sections (ytd-item-section-renderer) are left to the
 // periodic scan: a mutation anywhere in a section would otherwise rescan it. Playlist rows are small,
@@ -445,7 +439,7 @@ function feedSettingsChanged(oldSettings, newSettings, {initial, changedKeys}) {
             }
         }
         let affectsFeed = resetHideWatched || changedKeys.some(key => !SETTINGS_WITHOUT_FEED_EFFECT.has(key));
-        let pageTypeChanged = changedKeys.some(key => Object.values(FEED_PAGE_TYPE_SETTINGS).includes(key));
+        let pageTypeChanged = changedKeys.some(key => Object.values(ROUTE_FEED_SETTINGS).includes(key));
         if (!affectsFeed && !pageTypeChanged) {
             // the last of several changes: an earlier one's rebuild left YouTube-watched cards alone
             scanForYouTubeWatched();
@@ -484,7 +478,7 @@ function applySettingsToFeed(changedKeys, rebuild = true) {
         return;
     }
     if (!subsStarted) {
-        if (turnedOn && changed(FEED_PAGE_TYPE_SETTINGS[pageType])) {
+        if (turnedOn && changed(ROUTE_FEED_SETTINGS[pageType])) {
             log("Feed page turned on in settings");
             let run = subsRun;
             initSubs({sameVisit: feedStoppedBySettings}).then(() => {
@@ -541,7 +535,7 @@ function applySettingsToFeed(changedKeys, rebuild = true) {
 
 // "Settings synced and applied.", on a feed page the user can see
 function notifySettingsApplied() {
-    if (document.visibilityState === "visible") {
+    if (document.visibilityState !== "hidden") {
         showSettingsUpdatedNotification();
     }
 }

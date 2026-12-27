@@ -2,37 +2,13 @@
 // extension hides on it and why, and switches "Hide watched" for it.
 
 // The feed-like page the extension may filter (as pageHandler.js routes it), or null
-function getFeedPageType() {
-    let page = getCurrentPage();
-    if (page === "/feed/subscriptions") {
-        return "subscriptions";
-    }
-    if (page === "") {
-        return "home";
-    }
-    if (page === "/playlist") {
-        return location.hostname.startsWith("music.") ? null : "playlist";
-    }
-    if (page.includes("/videos") || page.includes("/streams")) {
-        return "channel";
-    }
-    return null;
+function getFeedPageType(route = getCurrentRoute()) {
+    return ROUTE_FEED_KINDS.includes(route.kind) ? route.kind : null;
 }
 
 // Whether the settings turn filtering on for a feed page type (the subscriptions feed always is)
 function isFeedPageTurnedOn(type) {
-    switch (type) {
-        case "subscriptions":
-            return true;
-        case "home":
-            return Boolean(settings["settings.hide.watched.support.home"]);
-        case "playlist":
-            return Boolean(settings["settings.hide.watched.support.playlist"]);
-        case "channel":
-            return Boolean(settings["settings.hide.watched.support.channel"]);
-        default:
-            return false;
-    }
+    return isFeedKindTurnedOn(type, settings);
 }
 
 // The cards hidden on the page now, counted once each under the rule that hid them: cards YouTube
@@ -57,28 +33,19 @@ function countHiddenVideos(items) {
     return {counts, total};
 }
 
-// The video a /watch or /shorts/<id> page plays, or null (a channel's Shorts tab plays none)
-function getOpenVideoId(page) {
-    if (page === "/watch") {
-        return new URLSearchParams(location.search).get("v");
-    }
-    let short = /^\/shorts\/([^/]+)/.exec(page);
-    return short ? short[1] : null;
-}
-
 // pageKind: "feed" (filtered now), "loading" (will be once settings and the page have loaded),
 // "watch" or "short" (nothing is hidden; recordsWatched: the video is stored as watched),
 // "inactive" (not filtered: another page, or one turned off in settings; feedPage says which feed
 // page it is, if any)
 function getPopupStatus() {
-    let feedPage = getFeedPageType();
+    // a host the extension doesn't work on (e.g. music.youtube.com) is "other": inactive
+    let route = getCurrentRoute();
+    let feedPage = getFeedPageType(route);
     let status = {pageKind: "inactive", feedPage: feedPage};
 
-    let page = getCurrentPage();
-    let videoId = getOpenVideoId(page);
-    if (videoId) {
-        status.pageKind = page === "/watch" ? "watch" : "short";
-        status.recordsWatched = Boolean(watchedVideos["w" + videoId]);
+    if (route.kind === "video" || route.kind === "short") {
+        status.pageKind = route.kind === "video" ? "watch" : "short";
+        status.recordsWatched = Boolean(watchedVideos["w" + route.videoId]);
     } else if (!settingsLoaded) {
         status.pageKind = feedPage ? "loading" : "inactive";
     } else if (feedPage && isFeedPageTurnedOn(feedPage)) {

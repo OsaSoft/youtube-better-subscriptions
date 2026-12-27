@@ -29,9 +29,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
-        run: npm test
-
+      # One run: fails on a failing test and when coverage falls under the floor in jest.config.js.
+      # Coverage is V8's, which sees the code the tests evaluate in vm contexts.
       - name: Run tests with coverage
         run: npm run test:coverage
-        continue-on-error: true  # Coverage doesn't work well with vm.runInContext
+
+      # The page harness alone must still load and measure every script the manifest and the
+      # extension's pages name: the other tests' coverage must not stand in for it
+      - name: Check the page harness's coverage
+        run: |
+          npm run test:coverage:harness
+          node tests/harness/check-coverage.js

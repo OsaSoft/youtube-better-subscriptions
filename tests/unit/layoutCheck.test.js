@@ -91,7 +91,7 @@ describe('layout break warning (#307)', () => {
         browser._setLocalStore({});
         settings['settings.warn.layout.break'] = true;
         onSubscriptions = true;
-        global.isSubscriptionsPage = () => onSubscriptions;
+        global.getCurrentRoute = () => parseRoute(onSubscriptions ? '/feed/subscriptions' : '/watch?v=AAAAAAAAAAA');
         Object.defineProperty(navigator, 'userAgent', { value: CHROME_UA, configurable: true });
         browser.runtime.getManifest.mockReturnValue({ version: '0.30.1' });
         loadLayoutCheck();
@@ -125,6 +125,26 @@ describe('layout break warning (#307)', () => {
             expect(layout.cards).toBe(12);
             expect(layout.videoIds).toBe(0);
             expect(layout.broken).toBe(true);
+        });
+
+        test('videos linked as /watch?list=…&v=… count, once each, shelves left out (criterion 16)', () => {
+            const browse = buildFeed({ count: LAYOUT_CHECK_MIN_VIDEOS, shelves: shelf([20, 21]) });
+            browse.querySelectorAll('ytd-rich-item-renderer a[href*="/watch?v="]').forEach(a => {
+                const id = new URL(a.getAttribute('href'), 'https://www.youtube.com').searchParams.get('v');
+                a.setAttribute('href', '/watch?list=PLabcdefgh&index=2&v=' + id);
+            });
+            // a video linked twice, and links that name no video
+            browse.querySelector('#contents').insertAdjacentHTML('beforeend',
+                '<a href="/watch?list=PLabcdefgh&v=' + videoId(0) + '">again</a>'
+                + '<a href="/watch?list=PLabcdefgh">no video</a><a href="/watch?v=tooShort">bad</a>'
+                // read as a card's link is: an ad's link names no video
+                + '<a href="/watch?v=adAAAAAAAAA&adurl=x">ad</a>');
+            // /watch/ is the watch page too
+            const first = browse.querySelector('ytd-rich-item-renderer a[href*="/watch?"]');
+            first.setAttribute('href', first.getAttribute('href').replace('/watch?', '/watch/?'));
+            breakLayout();
+
+            expect(measureFeedLayout()).toEqual({ youtubeVideos: LAYOUT_CHECK_MIN_VIDEOS, cards: 0, videoIds: 0, broken: true });
         });
 
         test('cards the extension hid still count as recognised', () => {

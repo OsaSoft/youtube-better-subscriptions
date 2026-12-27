@@ -19,7 +19,9 @@ YouTube Better Subscriptions is a browser extension (Chrome/Firefox) that improv
 - 2-space indentation for other files
 - UTF-8 charset, LF line endings (enforced via `.editorconfig`)
 
-**Tests:** `npx jest` (unit tests in `tests/`). UI behaviour is checked with recordings from the visual harness (below), and Firefox is still tested by hand.
+**Tests:** `npx jest` (unit and integration tests in `tests/unit` and `tests/integration`, the page harness in `tests/harness`). UI behaviour is checked with recordings from the visual harness (below), and Firefox is still tested by hand.
+
+**Page harness (`tests/harness`, see its README):** loads pages as the browser does (content scripts in manifest order in one scope, extension pages from their HTML, the background) over one shared asynchronous storage with the real quotas and change events, message routing and a virtual clock. Use it for anything that spans files, pages, storage timing or time: races between tabs, the settings page and the popup, failed or late storage calls, another device's write. A bug that is still in the shipped code gets a `knownBug()` test, which fails once the bug is fixed. `npm run test:coverage` measures coverage (V8) and fails under the floor in `jest.config.js`.
 
 ## Visual harness (recording YouTube with the extension)
 
@@ -55,16 +57,21 @@ YouTube Better Subscriptions is a browser extension (Chrome/Firefox) that improv
 Scripts load sequentially on YouTube pages:
 1. `util.js` - Logging utilities
 2. `common.js` - Storage management, settings definitions, watched videos tracking
-3. `settingsLoader.js` - Async settings loader with callbacks
-4. `queries.js` - CSS selectors for YouTube DOM elements
-5. `videos/Video.js` - Base Video class
-6. `videos/SubscriptionsVideo.js` - Subscription feed video class
-7. `subs-ui.js` - UI building (buttons, overlays)
-8. `layoutCheck.js` - Warns when a YouTube layout change breaks the extension (#307)
-9. `subs.js` - Main subscription feed handler
-10. `vid.js` - Video watch page handlers
-11. `popupStatus.js` - Answers the toolbar popup (`pages/popup/`): hidden counts by reason, Hide watched switch
-12. `pageHandler.js` - Page routing and initialization
+3. `channelExceptions.js` - Channel exceptions (#280) and channel paths (`channelPagePrefix`)
+4. `route.js` - The one URL parser: page kind, video id and identity of a URL, and the video id of a card link
+5. `settingsLoader.js` - Async settings loader with callbacks
+6. `queries.js` - CSS selectors for YouTube DOM elements
+7. `subscriptionCache.js` - Subscribed channels for the collab filter; injects `pageContext.js`
+8. `videos/Video.js` - Base Video class
+9. `videos/SubscriptionsVideo.js` - Subscription feed video class
+10. `subs-ui.js` - UI building (buttons, overlays)
+11. `layoutCheck.js` - Warns when a YouTube layout change breaks the extension (#307)
+12. `subs.js` - Main subscription feed handler
+13. `vid.js` - Video watch page handlers
+14. `popupStatus.js` - Answers the toolbar popup (`pages/popup/`): hidden counts by reason, Hide watched switch
+15. `pageHandler.js` - Page routing and initialization
+
+All content scripts share one global scope: a top-level `const`, `let` or `class` declared in two of them stops the later file from loading (`tests/unit/content-scripts-scope.test.js` checks this).
 
 ### Key Components
 
@@ -74,8 +81,8 @@ Scripts load sequentially on YouTube pages:
 - Watched videos stored as operations: `'w' + videoId` (watched) or `'n' + videoId` (unwatched)
 - Throttles sync operations (1000ms)
 
-**Page Routing (pageHandler.js):**
-Handles different YouTube pages: `/feed/subscriptions`, `/watch`, `/shorts`, homepage, channel pages, `/playlist`
+**Page Routing (route.js, pageHandler.js):**
+`parseRoute()` in `route.js` is the only place that decides what page a URL is (home, `/feed/subscriptions`, `/watch?v=`, `/shorts/<id>`, a channel's Videos or Live tab, `/playlist?list=`, or other) and which video it names; only `www.`, bare and `m.youtube.com` are supported. `pageHandler.js`, `vid.js`, `popupStatus.js`, `layoutCheck.js` and the cards (`parseCardLink()`) all ask it. Only 11-character video ids reach storage (`isVideoId()` in `common.js`).
 
 **DOM Selectors (queries.js):**
 Centralized CSS selectors for YouTube elements. These break frequently when YouTube updates their layout.

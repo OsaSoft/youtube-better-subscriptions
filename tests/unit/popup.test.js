@@ -114,6 +114,9 @@ describe('toolbar popup', () => {
         expect(popup.isYouTubeUrl('https://www.youtube.com/feed/subscriptions')).toBe(true);
         expect(popup.isYouTubeUrl('https://m.youtube.com/')).toBe(true);
         expect(popup.isYouTubeUrl('https://youtube.com')).toBe(true);
+        // the content script runs there and answers "inactive": the popup asks it
+        expect(popup.isYouTubeUrl('https://music.youtube.com/watch?v=AAAAAAAAAAA')).toBe(true);
+        expect(popup.isYouTubeUrl('https://studio.youtube.com/')).toBe(true);
         expect(popup.isYouTubeUrl('https://notyoutube.com/')).toBe(false);
         expect(popup.isYouTubeUrl('https://www.youtube.com.evil.example/')).toBe(false);
         expect(popup.isYouTubeUrl(undefined)).toBe(false);
