@@ -275,6 +275,10 @@
     "message": "Sincronizado",
     "description": "Toolbar popup text."
   },
+  "popup_syncFailed": {
+    "message": "Falló la sincronización; se reintentará",
+    "description": "Toolbar popup: sync status when the last write to sync storage failed; the extension tries again by itself."
+  },
   "popup_unavailable": {
     "message": "No disponible",
     "description": "Toolbar popup text."
@@ -1037,6 +1041,36 @@
     "message": "El archivo no contiene vídeos vistos",
     "description": "Error notice when the import file is valid but holds no watched videos to import; nothing was changed."
   },
+  "settings_toastExportFailed": {
+    "message": "No se pudieron leer los vídeos vistos, no se exportó nada: $ERROR$",
+    "description": "Error notice when the export failed because the watched videos couldn't be read; there is no file. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_toastImportFailed": {
+    "message": "No se pudieron importar los vídeos: $ERROR$",
+    "description": "Error notice when a valid import file couldn't be imported; nothing was changed. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
+  "settings_toastImportNotSynced": {
+    "message": "Importado en este dispositivo, pero aún no guardado en el almacenamiento sincronizado. Se reintentará: $ERROR$",
+    "description": "Error notice when the imported videos are stored on this device but couldn't be written to sync storage; the extension tries again by itself. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
+      }
+    }
+  },
   "settings_clearAllTitle": {
     "message": "Borrar todos los vídeos vistos",
     "description": "Action: delete all watched videos."
@@ -1276,6 +1310,20 @@
       "count": {
         "content": "$1",
         "example": "3"
+      }
+    }
+  },
+  "sync_warningPostponed": {
+    "message": "Aún no se ha guardado en el almacenamiento sincronizado: el navegador limita la frecuencia con la que se puede escribir. Se reintentará automáticamente.",
+    "description": "Sync diagnostics and result of Force Sync: writing the watched videos has to wait because browsers limit the writes per minute and hour; the extension does it by itself later."
+  },
+  "sync_warningFailed": {
+    "message": "La última sincronización falló y se reintentará: $ERROR$",
+    "description": "Sync diagnostics: the last write of the watched videos to sync storage failed; the extension tries again by itself. $ERROR$ is the reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES quota exceeded"
       }
     }
   },

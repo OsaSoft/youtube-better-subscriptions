@@ -1,3 +1,8 @@
+// Chrome's service worker is this one file; Firefox lists all three in the manifest
+if (typeof importScripts === "function") {
+    importScripts("../historyCore.js", "historyWriter.js");
+}
+
 const LAST_SHOWN_CHANGELOG_KEY = "changelog.lastShown";
 
 let brwsr;

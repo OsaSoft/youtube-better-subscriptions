@@ -15,5 +15,4 @@ function storeOpenVideo(route, kind) {
 
     log("Marking " + kind + " " + route.videoId + " as watched from its page");
     watchVideo(route.videoId);
-    syncWatchedVideos();
 }

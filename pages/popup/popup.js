@@ -81,6 +81,9 @@ function buildPageView(status, isYouTube) {
 
 // The sync row's text from getSyncDiagnostics()
 function buildSyncText(diagnostics) {
+    if (diagnostics.syncError) {
+        return POPUP_STRINGS.syncFailed;
+    }
     if (diagnostics.notSynced > 0) {
         return diagnostics.quotaFull
             ? msgCount("popup_notSyncedQuota", diagnostics.notSynced)
@@ -168,7 +171,7 @@ async function loadHistoryStatus() {
         let diagnostics = await getSyncDiagnostics();
         stored.textContent = formatNumber(diagnostics.watchedCount);
         sync.textContent = buildSyncText(diagnostics);
-        sync.classList.toggle("popup-stats__value--warning", diagnostics.notSynced > 0);
+        sync.classList.toggle("popup-stats__value--warning", diagnostics.notSynced > 0 || diagnostics.syncError !== null);
     } catch (e) {
         stored.textContent = POPUP_STRINGS.unavailable;
         sync.textContent = POPUP_STRINGS.unavailable;
