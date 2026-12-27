@@ -19,7 +19,9 @@ YouTube Better Subscriptions is a browser extension (Chrome/Firefox) that improv
 - 2-space indentation for other files
 - UTF-8 charset, LF line endings (enforced via `.editorconfig`)
 
-**Tests:** `npx jest` (unit tests in `tests/`). UI behaviour is checked with recordings from the visual harness (below), and Firefox is still tested by hand.
+**Tests:** `npx jest` (unit and integration tests in `tests/unit` and `tests/integration`, the page harness in `tests/harness`). UI behaviour is checked with recordings from the visual harness (below), and Firefox is still tested by hand.
+
+**Page harness (`tests/harness`, see its README):** loads pages as the browser does (content scripts in manifest order in one scope, extension pages from their HTML, the background) over one shared asynchronous storage with the real quotas and change events, message routing and a virtual clock. Use it for anything that spans files, pages, storage timing or time: races between tabs, the settings page and the popup, failed or late storage calls, another device's write. A bug that is still in the shipped code gets a `knownBug()` test, which fails once the bug is fixed. `npm run test:coverage` measures coverage (V8) and fails under the floor in `jest.config.js`.
 
 ## Visual harness (recording YouTube with the extension)
 
