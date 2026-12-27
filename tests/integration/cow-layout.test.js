@@ -50,7 +50,6 @@ function setup({ hideWatched = true, hideShorts = false, watched = [], compact =
     for (const videoId of watched) {
         global.saveVideoOperation('w' + videoId, 1000);
     }
-    global.syncWatchedVideos = jest.fn();
     global.processSections = jest.fn();
 
     loadQueries();

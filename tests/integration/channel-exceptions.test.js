@@ -62,7 +62,6 @@ describe('channel exception switch on a channel page', () => {
         global.getCurrentPage = () => pagePath.replace(/\/$/, '');
         global.watchedVideos = {};
         global.watchVideo = jest.fn();
-        global.syncWatchedVideos = jest.fn();
         global.loadWatchedVideos = jest.fn(async () => {});
         global.loadStopLoadingOlder = jest.fn(async () => {});
         global.loadMoreVideos = jest.fn();

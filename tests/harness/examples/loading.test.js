@@ -267,7 +267,8 @@ describe('the background', () => {
 
         const background = world.startBackground();
 
-        expect(background.scripts).toEqual([manifest.background.service_worker]);
+        // the worker's own file, and what it loads with importScripts()
+        expect(background.scripts).toEqual([manifest.background.service_worker, 'historyCore.js', 'pages/historyWriter.js']);
         expect(background.eval('[typeof window, typeof document, typeof self, typeof chrome.tabs.create]')).toEqual(['undefined', 'undefined', 'object', 'function']);
     });
 

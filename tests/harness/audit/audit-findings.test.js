@@ -16,7 +16,8 @@ const {
 
 const SETTINGS = 'settings';
 const SETTINGS_CACHE = 'settings_cache';
-const THROTTLE = 1000;
+// a mark, or another device's change, has been through the writer by then
+const SYNCED = 5000;
 const FEED = 'subscription-feed-2026.html';
 
 describe('(i) two tabs mark different videos at the same moment', () => {
@@ -24,55 +25,56 @@ describe('(i) two tabs mark different videos at the same moment', () => {
     const SECOND_VIDEO = 'testVid_006';
 
     async function scenario() {
-        const world = createWorld();
+        const world = createWorld({ background: true });
         const tabA = await world.openTab(FEED_URL, { name: 'tabA', fixture: FEED });
         const tabB = await world.openTab(FEED_URL, { name: 'tabB', fixture: FEED });
-        // past the sync throttle, which starts when the scripts load
-        await world.advance(THROTTLE + 1);
+        await world.advance(SYNCED);
         expect(tabA.get('watchedVideosLoaded')).toBe(true);
         expect(tabB.get('watchedVideosLoaded')).toBe(true);
         expect(syncOperations(world.storage.sync)).toEqual([]);
 
-        // both writes are built before either tab hears of the other's
-        const writeA = world.storage.hold({ context: 'tabA', area: 'sync', method: 'set' });
-        const writeB = world.storage.hold({ context: 'tabB', area: 'sync', method: 'set' });
+        // both write before either hears of the other's
+        const writeA = world.storage.hold({ context: 'tabA', area: 'local', method: 'set', key: 'w' + FIRST });
+        const writeB = world.storage.hold({ context: 'tabB', area: 'local', method: 'set', key: 'w' + SECOND_VIDEO });
         tabA.click(eye(card(tabA, FIRST)));
         tabB.click(eye(card(tabB, SECOND_VIDEO)));
         await world.settle();
         expect(writeA.held).toHaveLength(1);
         expect(writeB.held).toHaveLength(1);
-        expect(Object.keys(historyOf(world.storage.local))).toEqual(['w' + FIRST, 'w' + SECOND_VIDEO]);
 
         writeA.release();
         writeB.release();
         await world.settle();
-        // everything the tabs do by themselves, for well over the throttle
-        await world.advance(10 * THROTTLE);
-        const writes = world.storage.ops({ area: 'sync', method: 'set' });
-        expect(writes.map(op => [op.context, op.error])).toEqual([['tabA', null], ['tabB', null]]);
+        expect(Object.keys(historyOf(world.storage.local))).toEqual(['w' + FIRST, 'w' + SECOND_VIDEO]);
+        // everything that happens by itself
+        await world.advance(10 * SECOND);
         return { world, tabA };
     }
 
-    knownBug('audit (i)', 'both videos are in sync storage once both tabs have written', scenario, ({ world }) => {
+    // audit (i), fixed by the single history writer
+    test('both videos are in sync storage once both tabs have marked', async () => {
+        const { world } = await scenario();
+        const writes = world.storage.ops({ area: 'sync', method: 'set' });
+        expect(writes.map(op => [op.context, op.error])).toEqual([['background', null]]);
         expect(syncOperations(world.storage.sync)).toEqual(['w' + FIRST, 'w' + SECOND_VIDEO]);
     });
 
-    test('a later write from either tab brings sync up to date', async () => {
+    test('a later mark is added to them', async () => {
         const { world, tabA } = await scenario();
         const THIRD = 'testVid_007';
 
         tabA.click(eye(card(tabA, THIRD)));
-        await world.advance(THROTTLE + 1);
+        await world.advance(SYNCED);
 
         expect(syncOperations(world.storage.sync)).toEqual(['w' + FIRST, 'w' + SECOND_VIDEO, 'w' + THIRD]);
     });
 });
 
-describe('(ii) Force Sync inside the throttle window', () => {
+describe('(ii) Force Sync right after the page opened', () => {
     const local = localHistory(5);
 
     async function scenario() {
-        const world = createWorld({ local });
+        const world = createWorld({ local, background: true });
         const settings = await world.openSettings();
         await world.settle();
         expect(syncOperations(world.storage.sync)).toEqual([]);
@@ -88,13 +90,11 @@ describe('(ii) Force Sync inside the throttle window', () => {
             }
         }).observe(result, { attributes: true, childList: true, characterData: true, subtree: true });
 
-        // right after the page opened: less than the throttle since its scripts loaded
         settings.click('#force-sync');
         await world.settle();
         expect(said.length).toBeGreaterThan(0);
         expect(said[0].className).toContain('sync-result--info');
-        // the write itself comes once the throttle has passed
-        await world.advance(THROTTLE);
+        await world.advance(SYNCED);
         expect(syncOperations(world.storage.sync)).toEqual(Object.keys(local).sort());
         // everything the page ever called a success
         const successes = said.filter(entry => entry.className.includes('sync-result--success'));
@@ -102,15 +102,15 @@ describe('(ii) Force Sync inside the throttle window', () => {
         return { world, settings, successes };
     }
 
-    knownBug('audit (ii)', 'success is not reported before the history is in sync storage', scenario, ({ successes }) => {
+    // audit (ii), fixed by the single history writer
+    test('success is not reported before the history is in sync storage', async () => {
+        const { successes } = await scenario();
         expect(successes.map(entry => entry.inSync)).toEqual(successes.map(() => 5));
     });
 
-    knownBug('audit (ii), the count', 'the success message says how many videos were synced', async () => {
+    // audit (ii), the count, fixed by the single history writer
+    test('the success message says how many videos were synced', async () => {
         const { successes } = await scenario();
-        expect(successes.length).toBeGreaterThan(0);
-        return successes;
-    }, successes => {
         expect(successes[0].text).toMatch(/\b5\b/);
     });
 });
@@ -123,34 +123,36 @@ describe('(iii) the same operation arrives again with a newer time', () => {
 
     async function scenario() {
         const local = { ['w' + VIDEO]: T1 };
-        const world = createWorld({ local, sync: syncOf(local) });
+        const world = createWorld({ local, sync: syncOf(local), background: true });
         const tab = await world.openTab(FEED_URL, { fixture: FEED });
-        await world.settle();
+        await world.advance(SYNCED);
         expect(tab.get('watchedVideosLoaded')).toBe(true);
 
         // another device watched it again at T3 ...
         world.storage.remoteChange({ set: { vw_0: [packed('w' + VIDEO, T3)] } });
-        await world.settle();
+        await world.advance(SYNCED);
         expect(Object.keys(historyOf(world.storage.local))).toEqual(['w' + VIDEO]);
 
         // ... and a third device, which hadn't heard of that, syncs its older "unwatched" of T2
         world.storage.remoteChange({ set: { vw_0: [packed('n' + VIDEO, T2)] } });
-        await world.settle();
+        await world.advance(SYNCED);
         return { world, tab };
     }
 
-    knownBug('audit (iii)', 'the newer "watched" outlives an older "unwatched" that arrives later', scenario, ({ world }) => {
+    // audit (iii), fixed by the single history writer
+    test('the newer "watched" outlives an older "unwatched" that arrives later', async () => {
+        const { world } = await scenario();
         expect(Object.keys(historyOf(world.storage.local))).toEqual(['w' + VIDEO]);
     });
 
     test('an "unwatched" newer than every "watched" does win', async () => {
         const local = { ['w' + VIDEO]: T1 };
-        const world = createWorld({ local, sync: syncOf(local) });
+        const world = createWorld({ local, sync: syncOf(local), background: true });
         await world.openTab(FEED_URL, { fixture: FEED });
-        await world.settle();
+        await world.advance(SYNCED);
 
         world.storage.remoteChange({ set: { vw_0: [packed('n' + VIDEO, T2)] } });
-        await world.settle();
+        await world.advance(SYNCED);
 
         expect(historyOf(world.storage.local)).toEqual({ ['n' + VIDEO]: T2 });
     });
@@ -164,20 +166,22 @@ describe('(iv) a clear from another device arrives', () => {
     async function scenario() {
         // one video watched before the other device cleared its history, one after
         const local = { ['w' + BEFORE]: CLEARED_AT - HOUR, ['w' + AFTER]: CLEARED_AT + HOUR };
-        const world = createWorld({ local, sync: syncOf(local) });
+        const world = createWorld({ local, sync: syncOf(local), background: true });
         const tab = await world.openTab(FEED_URL, { fixture: FEED });
-        await world.settle();
+        await world.advance(SYNCED);
         expect(Object.keys(historyOf(tab.get('watchedVideos')))).toEqual(['w' + BEFORE, 'w' + AFTER]);
 
         world.storage.remoteChange({ set: { vw_meta: { version: 2, clearedAt: CLEARED_AT }, vw_0: [] } });
-        await world.settle();
+        await world.advance(SYNCED);
         // the clear was applied: the older video is gone and the device remembers the clear
         expect(world.storage.local).not.toHaveProperty('w' + BEFORE);
         expect(world.storage.local.vw_last_cleared).toBe(CLEARED_AT);
         return { world, tab };
     }
 
-    knownBug('audit (iv)', 'a video watched after the clear stays', scenario, ({ world, tab }) => {
+    // audit (iv), fixed by the single history writer
+    test('a video watched after the clear stays', async () => {
+        const { world, tab } = await scenario();
         expect({ storage: historyOf(world.storage.local), memory: historyOf(tab.get('watchedVideos')) }).toEqual({
             storage: { ['w' + AFTER]: CLEARED_AT + HOUR },
             memory: { ['w' + AFTER]: CLEARED_AT + HOUR },

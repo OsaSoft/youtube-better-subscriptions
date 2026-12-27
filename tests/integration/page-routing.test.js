@@ -11,7 +11,7 @@ const vm = require('vm');
 const { readBinding } = require('../helpers/load-source');
 
 const ROOT = path.join(__dirname, '../..');
-const SCRIPTS = ['util.js', 'common.js', 'channelExceptions.js', 'route.js', 'vid.js', 'layoutCheck.js',
+const SCRIPTS = ['util.js', 'historyCore.js', 'common.js', 'channelExceptions.js', 'route.js', 'vid.js', 'layoutCheck.js',
     'popupStatus.js', 'pageHandler.js'];
 
 const A = 'AAAAAAAAAAA';
@@ -81,7 +81,6 @@ function openTab(url, settings = {}) {
         }
     }
     // no sync storage round trips: what is stored locally is what this test reads
-    context.syncWatchedVideos = jest.fn();
 
     return {
         context,

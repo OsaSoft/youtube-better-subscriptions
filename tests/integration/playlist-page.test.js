@@ -68,7 +68,6 @@ describe('playlist page videos', () => {
         global.hideCollabsUnsubscribed = false;
         global.watchVideo = jest.fn();
         global.unwatchVideo = jest.fn();
-        global.syncWatchedVideos = jest.fn();
         global.processSections = jest.fn();
         global.buildMarkWatchedButton = undefined;
         videoCtx = loadSubscriptionsVideo();
@@ -195,7 +194,6 @@ describe('playlist page scan', () => {
         global.hideCollabsUnsubscribed = false;
         global.watchVideo = jest.fn();
         global.unwatchVideo = jest.fn();
-        global.syncWatchedVideos = jest.fn();
         global.processSections = jest.fn();
         global.buildMarkWatchedButton = jest.fn((container, item, videoId, isMarkWatchedBtn = true) => {
             const line = document.createElement('div');

@@ -1,19 +1,20 @@
 /**
- * Tests for sync functionality in common.js
- * Covers: syncWatchedVideos, loadWatchedVideos, clearOldestVideos
+ * Tests for merging the watch history and writing it to sync storage: passes and commands of the
+ * background's writer (pages/historyWriter.js) called directly, on the synchronous storage mock. How
+ * they are started, races and failures: tests/harness/history.
  *
  * These tests verify the fixes for Firefox cross-device sync issues:
  * - lastError checking on storage.sync.set
  * - Cleanup of stale batch keys
  * - Proper timestamp ordering when loading from sync
- * - clearOldestVideos function
+ * - Clear Oldest
  * - v2 sync format with real timestamps
  *
  * Note: Due to VM context isolation, we primarily verify behavior through
  * the storage mock rather than direct object inspection where necessary.
  */
 
-const { loadUtil, loadCommon } = require('../helpers/load-source');
+const { loadUtil, loadCommon, loadHistoryWriter } = require('../helpers/load-source');
 
 // Helper: check if batch contains an entry starting with the given operation
 function batchHasEntry(batch, operationPrefix) {
@@ -27,13 +28,25 @@ function entryIndex(batch, operationPrefix) {
 
 describe('Sync functionality', () => {
     let commonContext;
+    let writer;
+
+    // One pass: both stores merged and brought in line. {entries, droppedCount} of sync storage
+    async function pass() {
+        await writer.loadWriterState();
+        return writer.runPass({ isCommand: true });
+    }
+    async function clearOldest(count) {
+        await writer.loadWriterState();
+        return (await writer.clearOldest({ count })).removed;
+    }
 
     beforeEach(() => {
         loadUtil();
         commonContext = loadCommon();
+        writer = loadHistoryWriter();
     });
 
-    describe('syncWatchedVideos', () => {
+    describe('publishing', () => {
         test('syncs videos to storage in batches', async () => {
             const now = Date.now();
             browser._setLocalStore({
@@ -42,10 +55,7 @@ describe('Sync functionality', () => {
                 'wGHI12345678': now - 2000,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-
-            const syncedCount = await commonContext.syncWatchedVideos();
+            const syncedCount = (await pass()).entries.length;
 
             expect(syncedCount).toBe(3);
             const syncStore = browser._getSyncStore();
@@ -60,9 +70,7 @@ describe('Sync functionality', () => {
                 'wVIDEO000001': now,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const syncStore = browser._getSyncStore();
             expect(syncStore['vw_meta']).toEqual({ version: 2 });
@@ -74,9 +82,7 @@ describe('Sync functionality', () => {
                 'wVIDEO000001': now,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const syncStore = browser._getSyncStore();
             const entry = syncStore['vw_0'][0];
@@ -98,9 +104,7 @@ describe('Sync functionality', () => {
                 'wMIDDLE00001': now - 1500,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const syncStore = browser._getSyncStore();
             const batch = syncStore['vw_0'];
@@ -120,22 +124,14 @@ describe('Sync functionality', () => {
 
             // Set up fewer videos in local
             const now = Date.now();
+            // (entries without a time aren't taken once there has been a clear)
             browser._setLocalStore({
+                'vw_last_cleared': now - 5000,
                 'wNEW00000001': now,
                 'wNEW00000002': now - 1000,
             });
 
-            await commonContext.loadWatchedVideos();
-
-            // Clear old videos from memory
-            Object.keys(commonContext.watchedVideos).forEach(k => {
-                if (k.startsWith('wOLD')) {
-                    delete commonContext.watchedVideos[k];
-                }
-            });
-
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const syncStore = browser._getSyncStore();
 
@@ -154,9 +150,7 @@ describe('Sync functionality', () => {
                 'toolongkey12345': now,                // invalid: too long
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const syncStore = browser._getSyncStore();
             // Only the valid video key should be synced
@@ -164,18 +158,16 @@ describe('Sync functionality', () => {
             expect(batchHasEntry(syncStore['vw_0'], 'wVIDEO000001')).toBe(true);
         });
 
-        test('handles empty watchedVideos gracefully', async () => {
+        test('handles an empty history gracefully', async () => {
             browser._setLocalStore({});
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            const syncedCount = await commonContext.syncWatchedVideos();
+            const syncedCount = (await pass()).entries.length;
 
             expect(syncedCount).toBe(0);
         });
     });
 
-    describe('loadWatchedVideos', () => {
+    describe('merging sync storage in', () => {
         test('populates local storage from sync batches (v1 format)', async () => {
             browser._setSyncStore({
                 'vw_0': ['wVIDEO000001', 'wVIDEO000002'],
@@ -183,7 +175,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({});
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wVIDEO000001']).toBeDefined();
@@ -198,7 +190,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({});
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             // Newest should have higher timestamp
@@ -213,7 +205,7 @@ describe('Sync functionality', () => {
                 'vw_0': ['wSYNC0000001'],
             });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wLOCAL000001']).toBe(1000000);  // preserved
@@ -228,7 +220,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({});
 
-            await expect(commonContext.loadWatchedVideos()).resolves.not.toThrow();
+            await expect(pass()).resolves.not.toThrow();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wVALID000001']).toBeDefined();
@@ -240,7 +232,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({});
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             // First in array = highest timestamp
@@ -263,7 +255,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({});
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             // Timestamps should match the originals (within 1s precision)
@@ -281,14 +273,14 @@ describe('Sync functionality', () => {
             browser._setLocalStore({});
 
             // Should not throw or produce NaN warnings from parseInt("meta")
-            await expect(commonContext.loadWatchedVideos()).resolves.not.toThrow();
+            await expect(pass()).resolves.not.toThrow();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wVIDEO000001']).toBeDefined();
         });
     });
 
-    describe('clearOldestVideos', () => {
+    describe('Clear Oldest', () => {
         test('removes oldest videos by timestamp', async () => {
             const now = Date.now();
             browser._setLocalStore({
@@ -298,10 +290,7 @@ describe('Sync functionality', () => {
                 'wOLDEST00002': now - 3000,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-
-            const removed = await commonContext.clearOldestVideos(2);
+            const removed = await clearOldest(2);
 
             expect(removed).toBe(2);
 
@@ -319,12 +308,9 @@ describe('Sync functionality', () => {
                 'wVIDEO000002': now - 1000,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
+            await pass();
 
-            await commonContext.clearOldestVideos(1);
+            await clearOldest(1);
 
             const syncStore = browser._getSyncStore();
             expect(batchHasEntry(syncStore['vw_0'], 'wVIDEO000001')).toBe(true);
@@ -338,10 +324,7 @@ describe('Sync functionality', () => {
                 'wVIDEO000002': now - 1000,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-
-            const removed = await commonContext.clearOldestVideos(100);
+            const removed = await clearOldest(100);
 
             expect(removed).toBe(2);
 
@@ -359,10 +342,7 @@ describe('Sync functionality', () => {
                 'settings_cache': 'preserved',
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-
-            await commonContext.clearOldestVideos(10);
+            await clearOldest(10);
 
             const localStore = browser._getLocalStore();
             expect(localStore['settings_cache']).toBe('preserved');
@@ -392,10 +372,11 @@ describe('Sync functionality', () => {
             browser._setLocalStore({
                 'nTESTVIDEO01': 1000,
             });
-            await commonContext.loadWatchedVideos();
+            await pass();
 
-            // Mark as watched
+            // Mark as watched: the page only adds the operation, the writer cleans up
             await commonContext.saveVideoOperation('wTESTVIDEO01');
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wTESTVIDEO01']).toBeDefined();
@@ -415,9 +396,7 @@ describe('Sync functionality', () => {
             localVideos['wBRANDNEW001'] = now;  // Most recent (12 chars total)
 
             browser._setLocalStore(localVideos);
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const syncStore = browser._getSyncStore();
             const batch = syncStore['vw_0'];
@@ -438,9 +417,7 @@ describe('Sync functionality', () => {
                 'wTHIRD000001': now,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             // Verify sync has correct order (newest first)
             const syncStore = browser._getSyncStore();
@@ -450,9 +427,9 @@ describe('Sync functionality', () => {
 
             // Device B: clear local, load from sync
             browser._setLocalStore({});
-            commonContext = loadCommon();
+            writer = loadHistoryWriter();
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             // Verify local storage has correct relative timestamps
             const localStore = browser._getLocalStore();
@@ -469,21 +446,17 @@ describe('Sync functionality', () => {
                 'wVIDEO000002': now,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             // Device B loads and syncs
             browser._setLocalStore({});
-            commonContext = loadCommon();
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            writer = loadHistoryWriter();
+            await pass();
 
             // Device C loads
             browser._setLocalStore({});
-            commonContext = loadCommon();
-            await commonContext.loadWatchedVideos();
+            writer = loadHistoryWriter();
+            await pass();
 
             const localStore = browser._getLocalStore();
             // Video 2 should still have higher timestamp than Video 1
@@ -501,14 +474,12 @@ describe('Sync functionality', () => {
                 'wNEWVIDEO001': newTimestamp,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             // Device B: empty local, load from sync
             browser._setLocalStore({});
-            commonContext = loadCommon();
-            await commonContext.loadWatchedVideos();
+            writer = loadHistoryWriter();
+            await pass();
 
             const localStore = browser._getLocalStore();
 
@@ -518,7 +489,7 @@ describe('Sync functionality', () => {
             expect(timeDiff).toBeGreaterThan(80000000); // ~22+ hours preserved
         });
 
-        test('clearOldestVideos correctly identifies truly oldest after cross-device load', async () => {
+        test('Clear Oldest correctly identifies truly oldest after cross-device load', async () => {
             const now = Date.now();
             const veryOld = now - 7 * 86400000; // 1 week ago
             const recent = now - 3600000;        // 1 hour ago
@@ -530,18 +501,13 @@ describe('Sync functionality', () => {
                 'wBRANDNW0001': now,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             // Device B loads from sync (empty local)
             browser._setLocalStore({});
-            commonContext = loadCommon();
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-
+            writer = loadHistoryWriter();
             // Clear 1 oldest — should remove the ancient one, not the new one
-            await commonContext.clearOldestVideos(1);
+            await clearOldest(1);
 
             const localStore = browser._getLocalStore();
             expect(localStore['wANCIENT0001']).toBeUndefined(); // oldest removed
@@ -564,22 +530,11 @@ describe('Sync functionality', () => {
             // Only 1 video in local
             const now = Date.now();
             browser._setLocalStore({
+                'vw_last_cleared': now - 5000,
                 'wNEW00000001': now,
             });
 
-            await commonContext.loadWatchedVideos();
-
-            // Remove old videos from memory
-            ['wA', 'wB', 'wC', 'wD', 'wE'].forEach(prefix => {
-                Object.keys(commonContext.watchedVideos).forEach(k => {
-                    if (k.startsWith(prefix)) {
-                        delete commonContext.watchedVideos[k];
-                    }
-                });
-            });
-
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const syncStore = browser._getSyncStore();
             expect(syncStore['vw_0']).toBeDefined();
@@ -589,10 +544,10 @@ describe('Sync functionality', () => {
             expect(syncStore['vw_3']).toBeUndefined();
             expect(syncStore['vw_4']).toBeUndefined();
             // vw_meta should persist
-            expect(syncStore['vw_meta']).toEqual({ version: 2 });
+            expect(syncStore['vw_meta']).toEqual({ version: 2, clearedAt: now - 5000 });
         });
 
-        test('complete clear removes all batch keys using clearOldestVideos', async () => {
+        test('complete clear removes all batch keys using Clear Oldest', async () => {
             browser._setSyncStore({
                 'vw_0': ['wVIDEO000001'],
                 'vw_1': ['wVIDEO000002'],
@@ -602,11 +557,8 @@ describe('Sync functionality', () => {
                 'wVIDEO000002': Date.now() - 1000,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-
-            // Clear all videos using the clearOldestVideos function
-            await commonContext.clearOldestVideos(100);
+            // Clear all videos with Clear Oldest
+            await clearOldest(100);
 
             const syncStore = browser._getSyncStore();
             // After clearing all videos, no batch keys should remain
@@ -624,11 +576,8 @@ describe('Sync functionality', () => {
             browser._setLocalStore({});
 
             // Load (v1 path — synthetic timestamps)
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-
             // Sync back — should now write v2 format
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const syncStore = browser._getSyncStore();
             // Should have vw_meta now
@@ -644,7 +593,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({});
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             // v1 should give NEWER a higher timestamp than OLDER
@@ -704,7 +653,7 @@ describe('Sync functionality', () => {
                 'settings_cache': 'preserved',
             });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wVIDEO000001']).toBeUndefined();
@@ -724,14 +673,14 @@ describe('Sync functionality', () => {
                 'wVIDEO000001': clearTime + 1000,
             });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             // Video added after the clear should be preserved
             expect(localStore['wVIDEO000001']).toBe(clearTime + 1000);
         });
 
-        test('syncWatchedVideos preserves clearedAt in vw_meta', async () => {
+        test('a pass preserves clearedAt in vw_meta', async () => {
             const clearTime = Date.now() - 5000;
             const now = Date.now();
 
@@ -743,9 +692,7 @@ describe('Sync functionality', () => {
                 'wVIDEO000001': now,
             });
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const syncStore = browser._getSyncStore();
             expect(syncStore['vw_meta'].version).toBe(2);
@@ -763,9 +710,7 @@ describe('Sync functionality', () => {
             });
             browser._setSyncStore({});
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             // Device B clears with propagation: writes clearedAt to sync, removes batches
             const clearTime = Date.now();
@@ -774,8 +719,8 @@ describe('Sync functionality', () => {
             });
 
             // Device A reloads (still has local data)
-            commonContext = loadCommon();
-            await commonContext.loadWatchedVideos();
+            writer = loadHistoryWriter();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wVIDEO000001']).toBeUndefined();
@@ -800,7 +745,7 @@ describe('Sync functionality', () => {
                 'wOLDVIDEO002': clearTime - 3000,
             });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             // Old videos should be cleared
@@ -819,14 +764,14 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({
                 'vw_last_cleared': clearTime,
-                'wNEWVIDEO001': clearTime + 500,
+                'wNEWVIDEO001': clearTime + 1000,
             });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             // Should not have cleared the new video
-            expect(localStore['wNEWVIDEO001']).toBe(clearTime + 500);
+            expect(localStore['wNEWVIDEO001']).toBe(clearTime + 1000);
         });
 
         test('device coming online much later still detects clearedAt', async () => {
@@ -841,7 +786,7 @@ describe('Sync functionality', () => {
                 'wOLDVIDEO002': clearTime - 20 * 86400000,
             });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wOLDVIDEO001']).toBeUndefined();
@@ -859,7 +804,7 @@ describe('Sync functionality', () => {
             }
         });
 
-        test('loadWatchedVideos skips non-string entries in v2 batches', async () => {
+        test('a pass skips non-string entries in v2 batches', async () => {
             browser._setSyncStore({
                 'vw_meta': { version: 2 },
                 'vw_0': [
@@ -871,7 +816,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({});
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             // Good entry should be persisted
@@ -891,7 +836,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({});
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const after = Date.now();
             const localStore = browser._getLocalStore();
@@ -912,7 +857,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({ 'nCONFLICT001': t2 });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['nCONFLICT001']).toBe(t2);
@@ -926,7 +871,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({ 'wCONFLICT001': t2 });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wCONFLICT001']).toBe(t2);
@@ -940,7 +885,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({ 'wCONFLICT001': t1 });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['nCONFLICT001']).toBe(t2);
@@ -954,11 +899,11 @@ describe('Sync functionality', () => {
                 'vw_0': [commonContext.packSyncEntry('wCONFLICT001', t1)],
             });
             browser._setLocalStore({});
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             await commonContext.saveVideoOperation('nCONFLICT001', t2);
             // e.g. storage.onChanged fires before the throttled sync writes the unwatch
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['nCONFLICT001']).toBe(t2);
@@ -972,7 +917,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({ 'nCONFLICT001': t1 });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['nCONFLICT001']).toBe(t1);
@@ -987,7 +932,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({ 'nCONFLICT001': t1 + 900 });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wCONFLICT001']).toBe(t1);
@@ -1002,7 +947,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({ 'wCONFLICT001': t1 + 100 });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['wCONFLICT001']).toBe(t1 + 100);
@@ -1015,7 +960,7 @@ describe('Sync functionality', () => {
             });
             browser._setLocalStore({ 'nCONFLICT001': t1 });
 
-            await commonContext.loadWatchedVideos();
+            await pass();
 
             const localStore = browser._getLocalStore();
             expect(localStore['nCONFLICT001']).toBe(t1);
@@ -1044,9 +989,7 @@ describe('Sync functionality', () => {
             browser._setSyncStore({ settings, channel_exceptions: exceptions });
             browser._setLocalStore(manyVideos(4000));
 
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            const synced = await commonContext.syncWatchedVideos();
+            const synced = (await pass()).entries.length;
 
             const store = browser._getSyncStore();
             expect(synced).toBeGreaterThan(1000);
@@ -1059,9 +1002,7 @@ describe('Sync functionality', () => {
         test('a write with fewer batches than before still fits: old batches are emptied in it', async () => {
             browser._setSyncStore({ settings: { a: 1 } });
             browser._setLocalStore(manyVideos(6000));
-            await commonContext.loadWatchedVideos();
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
             const batchesBefore = Object.keys(browser._getSyncStore()).filter(k => /^vw_\d+$/.test(k)).length;
 
             // settings grew elsewhere: history gets less room, so fewer batches
@@ -1077,9 +1018,7 @@ describe('Sync functionality', () => {
                 }
                 realSet(items, callback);
             });
-
-            await new Promise(resolve => setTimeout(resolve, 1100));
-            await commonContext.syncWatchedVideos();
+            await pass();
 
             const store = browser._getSyncStore();
             const batchesAfter = Object.keys(store).filter(k => /^vw_\d+$/.test(k));
@@ -1102,12 +1041,15 @@ describe('Sync functionality', () => {
         });
 
         test('uses the quota the browser reports', () => {
+            expect(commonContext.getSyncHistoryBudget({}, 50000)).toBe(50000 - 2560);
+
             browser.storage.sync.QUOTA_BYTES = 50000;
-            try {
-                expect(commonContext.getSyncHistoryBudget({})).toBe(50000 - 2560);
-            } finally {
-                delete browser.storage.sync.QUOTA_BYTES;
-            }
+            browser._setLocalStore(manyVideos(4000));
+            return pass().then(() => {
+                const bytes = syncBytes(browser._getSyncStore());
+                expect(bytes).toBeGreaterThan(45000);
+                expect(bytes).toBeLessThanOrEqual(50000 - 2560);
+            });
         });
     });
 });

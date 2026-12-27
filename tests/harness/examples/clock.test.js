@@ -175,14 +175,15 @@ describe('one clock for every context', () => {
 });
 
 describe('the extension\'s own timing, to the millisecond', () => {
-    test('the 1,000 ms sync throttle: a video marked as a watch page loads is written exactly a second later', async () => {
-        const world = createWorld();
+    test('the history writer\'s 250 ms: a video marked as a watch page loads is synced exactly that much later', async () => {
+        const world = createWorld({ background: true });
+        await world.advance(1000);
         await world.openTab('https://www.youtube.com/watch?v=testVid_009');
         await world.settle();
         expect(world.storage.local).toHaveProperty('wtestVid_009');
         const writes = () => world.storage.ops({ area: 'sync', method: 'set' }).length;
 
-        await world.advance(999);
+        await world.advance(249);
         expect(writes()).toBe(0);
 
         await world.advance(1);

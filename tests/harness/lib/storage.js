@@ -129,8 +129,10 @@ function snapshot(area) {
  * @param {object} [options.local] initial content of storage.local
  * @param {"events-first"|"answer-first"} [options.order]
  * @param {boolean} [options.eventsPerKey] one onChanged event per changed key of an operation
+ * @param {function} [options.beforeEvent] called when a change is about to be announced (the world
+ * starts a stopped background for it)
  */
-function createStorage({ clock, flavour, sync, local, order = 'events-first', eventsPerKey = false }) {
+function createStorage({ clock, flavour, sync, local, order = 'events-first', eventsPerKey = false, beforeEvent = () => {} }) {
     const areas = { sync: createArea('sync', sync, flavour), local: createArea('local', local, flavour) };
     const contexts = []; // {context, listeners: [{area, fn}]}
     const ops = [];
@@ -452,6 +454,7 @@ function createStorage({ clock, flavour, sync, local, order = 'events-first', ev
         if (changes.length === 0) {
             return;
         }
+        beforeEvent();
         const events = control.eventsPerKey ? changes.map(change => [change]) : [changes];
         for (const event of events) {
             const json = changesJson(event);
@@ -604,6 +607,8 @@ function createStorage({ clock, flavour, sync, local, order = 'events-first', ev
     return {
         attach,
         detach,
+        /** Whether the context listens to storage.onChanged */
+        isListening: context => contexts.some(entry => entry.context === context && entry.listeners.length > 0),
         limits: { sync: SYNC_LIMITS, local: LOCAL_LIMITS },
 
         // --- for tests ---

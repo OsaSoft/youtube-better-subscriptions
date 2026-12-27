@@ -36,7 +36,8 @@ describe('a storage read that fails', () => {
         expect(world.storage.sync.channel_exceptions).toContain('@original');
     });
 
-    knownBug('hunt (c)', 'export does not hand out an empty backup when the history can\'t be read', async () => {
+    // hunt (c), fixed by the single history writer
+    test('export does not hand out an empty backup when the history can\'t be read', async () => {
         const world = createWorld({ local: { wtestVid_001: 10000 } });
         const page = await world.openSettings();
         await world.settle();
@@ -54,15 +55,14 @@ describe('a storage read that fails', () => {
         await world.settle();
         world.claimErrors(/Could not read the watch history/, { kind: 'console.error' });
         expect(world.storage.local.wtestVid_001).toBe(10000);
-        return downloads;
-    }, downloads => {
-        // no backup at all, or one that has the history: not an empty one
-        expect(downloads.filter(text => JSON.parse(text).wtestVid_001 !== 10000)).toEqual([]);
+        expect(downloads).toEqual([]);
+        expect(page.$('.toast--error').textContent).toContain('History unavailable');
     });
 
-    knownBug('hunt (d)', 'a feed that could not read sync storage does not replace it with its own history later', async () => {
+    // hunt (d), fixed by the single history writer
+    test('a sync storage that could not be read is not replaced with this device\'s own history later', async () => {
         const saved = 'wtestVid_002:abc';
-        const world = createWorld({ sync: { vw_meta: { version: 2 }, vw_0: [saved] } });
+        const world = createWorld({ sync: { vw_meta: { version: 2 }, vw_0: [saved] }, background: true });
         const read = { area: 'sync', method: 'get', key: null };
         world.storage.fail(read, 'Temporary sync error');
         const tab = await world.openTab(FEED_URL, { fixture: FEED });
@@ -71,18 +71,18 @@ describe('a storage read that fails', () => {
         expect(world.storage.sync.vw_0).toEqual([saved]);
 
         markWatched(tab, 'testVid_001');
-        await world.advance(3001);
+        // past the retry of the read that failed
+        await world.advance(10000);
         expect(world.storage.local.wtestVid_001).toBeGreaterThan(0);
         // the write's own read of sync storage worked, and the new video reached sync storage
         expect(world.storage.ops(read).at(-1).error).toBeNull();
         expect(syncHistory(world.storage.sync)).toHaveProperty('wtestVid_001');
-        return { world };
-    }, ({ world }) => {
         // in whichever batch
         expect(Object.keys(syncHistory(world.storage.sync))).toContain('wtestVid_002');
     });
 
-    knownBug('hunt (e)', 'the popup says the history is unavailable, not "0" and "In sync"', async () => {
+    // hunt (e), fixed by the single history writer
+    test('the popup says the history is unavailable, not "0" and "In sync"', async () => {
         const world = createWorld({ local: { wtestVid_001: 10000 } });
         await world.openTab('https://www.youtube.com/results?search_query=test');
         await world.settle();
@@ -91,8 +91,7 @@ describe('a storage read that fails', () => {
         const popup = await world.openPopup();
         await world.settle();
         expect(world.storage.ops(read).at(-1).error).toBe('Cannot read local history');
-        return popup;
-    }, popup => {
+        world.claimErrors(/Cannot read local history/, { context: 'popup', kind: 'console.error' });
         expect([popup.$('#popup-stored').textContent, popup.$('#popup-sync').textContent]).toEqual(['Unavailable', 'Unavailable']);
     });
 
@@ -100,6 +99,7 @@ describe('a storage read that fails', () => {
         const world = createWorld({
             local: { wtestVid_001: 10000 },
             sync: { vw_meta: { version: 2 }, vw_0: ['wtestVid_002:abc'] },
+            background: true,
         });
         const page = await world.openSettings();
         await world.settle();
@@ -116,7 +116,8 @@ describe('a storage read that fails', () => {
 });
 
 describe('several contexts', () => {
-    knownBug('hunt (f)', 'a video Clear Oldest removed stays removed when an open tab next syncs', async () => {
+    // hunt (f), fixed by the single history writer
+    test('a video Clear Oldest removed stays removed when an open tab marks another one', async () => {
         // the older video is on this device only, as the oldest are once the sync quota is full
         const world = createWorld({
             local: { wtestVid_001: 10000, wtestVid_002: 20000 },
@@ -124,7 +125,8 @@ describe('several contexts', () => {
         });
         const tab = await world.openTab(FEED_URL, { fixture: FEED });
         const page = await world.openSettings();
-        await world.advance(1001);
+        world.startBackground();
+        await world.settle();
         expect(tab.get('watchedVideos')).toHaveProperty('wtestVid_001');
 
         page.fill('#clear-oldest-count', '1');
@@ -135,10 +137,8 @@ describe('several contexts', () => {
         expect(world.storage.sync.vw_0).toEqual(['wtestVid_002:k']);
 
         markWatched(tab, 'testVid_004');
-        await world.advance(3001);
+        await world.advance(5000);
         expect(world.storage.sync.vw_0).toContainEqual(expect.stringMatching(/^wtestVid_004:/));
-        return world;
-    }, world => {
         expect({ sync: world.storage.sync.vw_0.filter(entry => entry.startsWith('wtestVid_001')), local: 'wtestVid_001' in world.storage.local })
             .toEqual({ sync: [], local: false });
     });
@@ -245,7 +245,8 @@ describe('several contexts', () => {
 });
 
 describe('the popup and the diagnostics', () => {
-    knownBug('hunt (k)', 'the popup tells history that differs from sync storage from history that is in sync', async () => {
+    // hunt (k), fixed by the single history writer
+    test('the popup tells history that differs from sync storage from history that is in sync', async () => {
         const world = createWorld({
             local: { wtestVid_001: 10000 },
             sync: { settings: { 'settings.hide.watched.default': false }, vw_meta: { version: 2 }, vw_0: ['wtestVid_001:a'] },
@@ -253,7 +254,7 @@ describe('the popup and the diagnostics', () => {
         const tab = await world.openTab(FEED_URL, { fixture: FEED });
         await world.settle();
         tab.click(cardOf(tab, 'testVid_001').querySelector('.subs-btn-mark-unwatched'));
-        // inside the sync throttle: the "unwatched" is stored here and not yet in sync storage
+        // no background is running: the "unwatched" is stored here and not yet in sync storage
         await world.advance(400);
         const popup = await world.openPopup();
         await world.settle();
@@ -262,8 +263,6 @@ describe('the popup and the diagnostics', () => {
         // the diagnostics have run
         expect(popup.$('#popup-stored').textContent).toBe('0');
         expect(popup.$('#popup-sync').textContent).not.toBe('');
-        return popup;
-    }, popup => {
         // whatever it says, not that all is in sync
         expect(popup.$('#popup-sync').textContent).not.toBe(popup.get('POPUP_STRINGS').inSync);
     });
@@ -300,10 +299,12 @@ describe('the popup and the diagnostics', () => {
         expect(page.$('#sync-storage-usage').textContent).toBe((bytes / 1024).toFixed(1) + ' KB / 100 KB');
     });
 
-    knownBug('hunt (n)', 'Force Sync\'s confirmation stays to be read', async () => {
+    // hunt (n), fixed by the single history writer
+    test('Force Sync\'s confirmation stays to be read', async () => {
         const world = createWorld({ local: { wtestVid_001: 10000 } });
         const page = await world.openSettings();
-        await world.advance(1001);
+        world.startBackground();
+        await world.settle();
         expect(page.$('#sync-video-count').textContent).toBe('0');
         const result = page.$('#sync-result');
         let succeeded = 0;
@@ -317,8 +318,6 @@ describe('the popup and the diagnostics', () => {
         expect(page.$('#sync-video-count').textContent).toBe('1');
         // it did say so
         expect(succeeded).toBeGreaterThan(0);
-        return result;
-    }, result => {
         // and still does
         expect({ success: result.className.includes('sync-result--success'), empty: result.textContent === '' }).toEqual({ success: true, empty: false });
     });
@@ -363,13 +362,13 @@ describe('which video a page or a card is', () => {
     });
 
     test('going from one watch page to another stores both videos (Firefox)', async () => {
-        const world = createWorld({ flavour: 'firefox' });
+        const world = createWorld({ flavour: 'firefox', background: true });
         const tab = await world.openTab('https://www.youtube.com/watch?v=testVid_001');
-        await world.advance(1001);
+        await world.advance(5000);
         expect(world.storage.sync.vw_0).toHaveLength(1);
 
         tab.navigate('https://www.youtube.com/watch?v=testVid_002', { body: '' });
-        await world.advance(1101);
+        await world.advance(5000);
 
         expect(tab.window.location.search).toBe('?v=testVid_002');
         expect(world.storage.local.wtestVid_002).toBeGreaterThan(world.storage.local.wtestVid_001);

@@ -202,8 +202,16 @@ function createStorageMock() {
                 addListener: jest.fn(),
                 removeListener: jest.fn()
             },
+            id: 'test-extension-id',
+            onInstalled: { addListener: jest.fn() },
+            onStartup: { addListener: jest.fn() },
             lastError: null,
             getManifest: jest.fn(() => ({ version: '1.0.0' }))
+        },
+        alarms: {
+            create: jest.fn(),
+            clear: jest.fn(),
+            onAlarm: { addListener: jest.fn() }
         },
         i18n: createI18nMock(),
         // Helper methods for tests

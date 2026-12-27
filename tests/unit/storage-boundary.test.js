@@ -1,10 +1,9 @@
 /**
  * Only real video ids (11 characters of A-Z a-z 0-9 _ -) reach the watch history: watchVideo() and
- * unwatchVideo() refuse anything else. Imports and sync merges go through saveVideoOperation() and
- * are unchanged (sync.test.js, destructive-history.test.js).
+ * unwatchVideo() refuse anything else.
  */
 
-const { loadUtil, loadCommon, readBinding } = require('../helpers/load-source');
+const { loadUtil, loadCommon, loadHistoryWriter, readBinding } = require('../helpers/load-source');
 
 const NOT_VIDEO_IDS = [
     null,
@@ -43,22 +42,23 @@ describe('the watch history takes video ids only (criterion 14)', () => {
         await common.loadWatchedVideos();
         const before = { ...readBinding(common, 'watchedVideos') };
 
-        await common.watchVideo(value);
-        common.unwatchVideo(value);
+        expect(await common.watchVideo(value)).toBe(false);
+        expect(await common.unwatchVideo(value)).toBe(false);
 
+        // no vw_dirty either: the writer has nothing to do
         expect(browser._getLocalStore()).toEqual({ wBBBBBBBBBBB: 1000 });
         expect(readBinding(common, 'watchedVideos')).toEqual(before);
     });
 
     test('and nothing of them is synced', async () => {
+        const writer = loadHistoryWriter();
+        await writer.loadWriterState();
         await common.loadWatchedVideos();
         for (const value of NOT_VIDEO_IDS) {
             await common.watchVideo(value);
         }
         await common.watchVideo('AAAAAAAAAAA');
-        // the sync throttle
-        await new Promise(resolve => setTimeout(resolve, 1100));
-        await common.syncWatchedVideos();
+        await writer.runPass();
 
         const entries = Object.entries(browser._getSyncStore())
             .filter(([key]) => key !== 'vw_meta')
@@ -67,24 +67,9 @@ describe('the watch history takes video ids only (criterion 14)', () => {
         expect(entries).toEqual(['wAAAAAAAAAAA']);
     });
 
-    test.each(NOT_VIDEO_IDS.map(value => [value]))('watchVideo(%p) and unwatchVideo(%p) followed by a sync change nothing in sync storage', async value => {
-        await common.loadWatchedVideos();
-        await new Promise(resolve => setTimeout(resolve, 1100));
-        await common.syncWatchedVideos();
-        const synced = JSON.stringify(browser._getSyncStore());
-
-        await common.watchVideo(value);
-        common.unwatchVideo(value);
-        await new Promise(resolve => setTimeout(resolve, 1100));
-        await common.syncWatchedVideos();
-
-        // a sync rewrites what it had: nothing new in it
-        expect(JSON.stringify(browser._getSyncStore())).toBe(synced);
-    });
-
     test('a video id is stored as before', async () => {
         await common.watchVideo('AAAAAAAAAAA', 1000);
-        common.unwatchVideo('BBBBBBBBBBB', 2000);
-        expect(browser._getLocalStore()).toEqual({ wAAAAAAAAAAA: 1000, nBBBBBBBBBBB: 2000 });
+        await common.unwatchVideo('BBBBBBBBBBB', 2000);
+        expect(browser._getLocalStore()).toEqual({ wAAAAAAAAAAA: 1000, nBBBBBBBBBBB: 2000, vw_dirty: expect.any(String) });
     });
 });

@@ -76,11 +76,27 @@ function reuse(item, videoId, { duration = '10:00', childList = true } = {}) {
     }
 }
 
-// Another tab or device wrote the operation to sync storage
+// What the writer in the background does to storage.local, announced as browsers do
+async function changeLocal({ set = {}, remove = [] }) {
+    const store = browser._getLocalStore();
+    const changes = {};
+    for (const key of remove.filter(key => key in store)) {
+        changes[key] = { oldValue: store[key] };
+        delete store[key];
+    }
+    for (const key of Object.keys(set)) {
+        changes[key] = { oldValue: store[key], newValue: set[key] };
+        store[key] = set[key];
+    }
+    browser._triggerStorageChange(changes, 'local');
+    await flush();
+}
+
+// Another tab or device marked the videos
 async function changedElsewhere(...operations) {
     const now = Date.now() + 5000;
-    browser.storage.sync.set({ vw_meta: { version: 2 }, vw_0: operations.map(op => ext.packSyncEntry(op, now)) });
-    await flush();
+    await changeLocal({ set: Object.fromEntries(operations.map(op => [op, now])) });
+    await changeLocal({ remove: operations.map(ext.getOppositeOperation) });
 }
 
 async function start({ local = {}, hideWatched = true, html = feedHTML, url = '/feed/subscriptions', ...settings } = {}) {
@@ -211,8 +227,8 @@ describe('the watch history changes elsewhere', () => {
         await start({ local: { ['w' + ONE]: 1000 } });
         expect(isHidden(card(ONE))).toBe(true);
 
-        browser.storage.sync.set({ vw_meta: { version: 2, clearedAt: Date.now() } });
-        await flush();
+        await changeLocal({ remove: ['w' + ONE] });
+        await changeLocal({ set: { vw_local_reset: Date.now() } });
 
         expectUnwatched(card(ONE));
     });

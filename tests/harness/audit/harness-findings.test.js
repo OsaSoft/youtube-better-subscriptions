@@ -61,7 +61,7 @@ describe('checked and fine: the watch history under the real sync quota', () => 
     test('7,000 videos: Force Sync fills the quota without an error and leaves room for the other keys', async () => {
         const world = createWorld({ local: localHistory(7000) });
         const settings = await world.openSettings();
-        await world.advance(1001);
+        world.startBackground();
 
         settings.click('#force-sync');
         await world.advance(2000);
@@ -75,6 +75,9 @@ describe('checked and fine: the watch history under the real sync quota', () => 
         expect(synced).toContain('wv0000000000');
         expect(synced).not.toContain('wv0000006999');
         expect(settings.$('#sync-result').className).toContain('sync-result--warning');
+        const count = number => number.toLocaleString('en');
+        expect(settings.$('#sync-result').textContent).toContain('Synced ' + count(synced.length) + ' videos');
+        expect(settings.$('#sync-result').textContent).toContain(count(7000 - synced.length) + ' videos not synced');
 
         // a full channel exception list still fits: the history left it room
         const list = Array.from({ length: 25 }, (unused, i) => '@' + String(i).padStart(30, 'c'));

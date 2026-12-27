@@ -8,33 +8,38 @@ const path = require('path');
 const vm = require('vm');
 const { createStorageMock } = require('./mocks/browser-api');
 
+function runSource(file, context) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context);
+}
+
 // Settings defaults and storage constants come from common.js itself, so they can't drift from it.
 // Top-level consts of a vm script aren't properties of its context: read them with runInContext.
 function loadCommonConstants() {
     const context = { browser: createStorageMock(), console };
     vm.createContext(context);
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../common.js'), 'utf8'), context);
+    runSource('historyCore.js', context);
+    runSource('common.js', context);
     return vm.runInContext(
-        '({PREFIX, DEFAULT_SETTINGS, VIDEO_WATCH_KEY, SETTINGS_KEY, SETTINGS_LOCAL_KEY, WATCHED_SYNC_THROTTLE})',
+        '({PREFIX, DEFAULT_SETTINGS, VIDEO_WATCH_KEY, SETTINGS_KEY, SETTINGS_LOCAL_KEY})',
         context
     );
 }
 
-// route.js (the URL parser) is pure: loaded once, with isVideoId() from common.js and channelPagePrefix()
+// route.js (the URL parser) is pure: loaded once, with isVideoId() from historyCore.js and channelPagePrefix()
 // from channelExceptions.js, and its functions exposed globally like the content scripts see them.
 // The scripts the loaders run copy the globals, so Video.js, layoutCheck.js and the others find it.
 function loadRouteParser() {
-    const common = { browser: createStorageMock(), console };
-    vm.createContext(common);
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../common.js'), 'utf8'), common);
+    const core = {};
+    vm.createContext(core);
+    runSource('historyCore.js', core);
     const channels = { brwsr: createStorageMock(), console, window: { location: { pathname: '/' } }, document, URL };
     vm.createContext(channels);
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../channelExceptions.js'), 'utf8'), channels);
-    const context = { URL, window, isVideoId: common.isVideoId, channelPagePrefix: channels.channelPagePrefix };
+    const context = { URL, window, isVideoId: core.isVideoId, channelPagePrefix: channels.channelPagePrefix };
     vm.createContext(context);
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../route.js'), 'utf8'), context);
     return {
-        isVideoId: common.isVideoId,
+        isVideoId: core.isVideoId,
         parseRoute: context.parseRoute,
         getCurrentRoute: context.getCurrentRoute,
         parseCardLink: context.parseCardLink,
@@ -49,8 +54,7 @@ const {
     DEFAULT_SETTINGS,
     VIDEO_WATCH_KEY,
     SETTINGS_KEY,
-    SETTINGS_LOCAL_KEY,
-    WATCHED_SYNC_THROTTLE
+    SETTINGS_LOCAL_KEY
 } = loadCommonConstants();
 
 // UI Constants
@@ -105,7 +109,6 @@ beforeEach(() => {
     global.VIDEO_WATCH_KEY = VIDEO_WATCH_KEY;
     global.SETTINGS_KEY = SETTINGS_KEY;
     global.SETTINGS_LOCAL_KEY = SETTINGS_LOCAL_KEY;
-    global.WATCHED_SYNC_THROTTLE = WATCHED_SYNC_THROTTLE;
     global.DEFAULT_SETTINGS = DEFAULT_SETTINGS;
     global.LOG_LEVEL = LOG_LEVEL;
     // tests that need the subscriptions feed override this
@@ -145,7 +148,6 @@ module.exports = {
     VIDEO_WATCH_KEY,
     SETTINGS_KEY,
     SETTINGS_LOCAL_KEY,
-    WATCHED_SYNC_THROTTLE,
     LOG_LEVEL,
     HIDE_WATCHED_TOGGLE,
     HIDE_WATCHED_LABEL,
