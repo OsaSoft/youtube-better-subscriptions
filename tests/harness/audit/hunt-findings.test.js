@@ -1,8 +1,9 @@
 /**
  * Bugs found in a bug hunt with the page harness (December 2026): a reviewer who had only the
  * harness's README and the shipped code wrote a test for each behaviour suspected to be wrong.
- * The ones that failed for a real reason are here as knownBug() tests, with the two hypotheses
- * that turned out wrong as plain tests. See audit-findings.test.js for how knownBug() tests read.
+ * The ones that failed for a real reason are here as knownBug() tests, or as plain tests once
+ * fixed, with the two hypotheses that turned out wrong as plain tests. See audit-findings.test.js
+ * for how knownBug() tests read.
  */
 
 const { createWorld, knownBug } = require('..');
@@ -324,7 +325,8 @@ describe('the popup and the diagnostics', () => {
 });
 
 describe('which video a page or a card is', () => {
-    knownBug('hunt (o)', 'a channel\'s Shorts tab is not stored as a watched video', async () => {
+    // hunt (o), fixed by #328
+    test('a channel\'s Shorts tab is not stored as a watched video', async () => {
         const world = createWorld();
         const tab = await world.openTab('https://www.youtube.com/shorts/testVid_001');
         await world.advance(1001);
@@ -334,13 +336,13 @@ describe('which video a page or a card is', () => {
         await world.advance(1101);
         expect(tab.window.location.pathname).toBe('/@TestChannel_A/shorts');
         expect(world.storage.local.wtestVid_001).toBeGreaterThan(0);
-        return world;
-    }, world => {
+
         // no "watched" for anything but the Short that was played
         expect(Object.keys(world.storage.local).filter(key => /^[wn]/.test(key) && key !== 'wtestVid_001' && key !== 'vw_last_cleared')).toEqual([]);
     });
 
-    knownBug('hunt (p)', 'a Short whose link carries a query string is stored under its video id', async () => {
+    // hunt (p), fixed by #328
+    test('a Short whose link carries a query string is stored under its video id', async () => {
         const world = createWorld();
         const tab = await world.openTab(FEED_URL, { fixture: FEED });
         await world.advance(1001);
@@ -356,8 +358,7 @@ describe('which video a page or a card is', () => {
         expect(short.dataset.ybsHiddenReason).toBe('watched');
         // the click stored something for this card
         expect(Object.keys(world.storage.local).filter(key => key.includes('testVid_004'))).toHaveLength(1);
-        return world;
-    }, world => {
+
         expect(Object.keys(world.storage.local).filter(key => key.includes('testVid_004'))).toEqual(['wtestVid_004']);
     });
 
