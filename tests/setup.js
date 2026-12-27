@@ -20,6 +20,30 @@ function loadCommonConstants() {
     );
 }
 
+// route.js (the URL parser) is pure: loaded once, with isVideoId() from common.js and channelPagePrefix()
+// from channelExceptions.js, and its functions exposed globally like the content scripts see them.
+// The scripts the loaders run copy the globals, so Video.js, layoutCheck.js and the others find it.
+function loadRouteParser() {
+    const common = { browser: createStorageMock(), console };
+    vm.createContext(common);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../common.js'), 'utf8'), common);
+    const channels = { brwsr: createStorageMock(), console, window: { location: { pathname: '/' } }, document, URL };
+    vm.createContext(channels);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../channelExceptions.js'), 'utf8'), channels);
+    const context = { URL, window, isVideoId: common.isVideoId, channelPagePrefix: channels.channelPagePrefix };
+    vm.createContext(context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../route.js'), 'utf8'), context);
+    return {
+        isVideoId: common.isVideoId,
+        parseRoute: context.parseRoute,
+        getCurrentRoute: context.getCurrentRoute,
+        parseCardLink: context.parseCardLink,
+        isFeedKindTurnedOn: context.isFeedKindTurnedOn,
+        ROUTE_FEED_KINDS: vm.runInContext('ROUTE_FEED_KINDS', context),
+    };
+}
+const ROUTE_PARSER = loadRouteParser();
+
 const {
     PREFIX,
     DEFAULT_SETTINGS,
@@ -71,6 +95,10 @@ beforeEach(() => {
     global.hideLives = false;
     global.hideMembersOnly = false;
     global.hideMostRelevant = false;
+
+    // The URL parser (route.js); getCurrentRoute() reads jsdom's location (http://localhost/, a host
+    // the extension doesn't work on): tests of a page give their own
+    Object.assign(global, ROUTE_PARSER);
 
     // Expose constants
     global.PREFIX = PREFIX;

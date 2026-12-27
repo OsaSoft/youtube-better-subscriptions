@@ -136,6 +136,11 @@ const HISTORY_OPERATION_PATTERN = /^[wn][A-Za-z0-9_-]{11}$/;
 // A video id as old versions stored it in storage.local (watched)
 const LEGACY_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 
+// A YouTube video id: 11 characters of A-Z a-z 0-9 _ -
+function isVideoId(value) {
+    return typeof value === 'string' && LEGACY_VIDEO_ID_PATTERN.test(value);
+}
+
 function isHistoryOperation(key) {
     return typeof key === 'string' && HISTORY_OPERATION_PATTERN.test(key);
 }
@@ -379,10 +384,17 @@ async function saveVideoOperation(videoOperation, now) {
     brwsr.storage.local.remove(oppositeOperation);
 }
 
+// Anything but a video id (a card without one, a page path segment) is refused: nothing is stored
 async function watchVideo(videoId, now) {
+    if (!isVideoId(videoId)) {
+        return;
+    }
     saveVideoOperation('w' + videoId, now);
 }
 function unwatchVideo(videoId, now) {
+    if (!isVideoId(videoId)) {
+        return;
+    }
     saveVideoOperation('n' + videoId, now);
 }
 

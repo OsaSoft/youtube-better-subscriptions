@@ -621,7 +621,8 @@ function hiddenCardChanged(item) {
     changedHiddenCards.add(item);
     let videoId = getVideoId(item);
     noteCardVideo(item, videoId);
-    if (item.dataset.ybsHiddenVideo === String(videoId)) {
+    // Video.hide() keeps "" for a card without a video id
+    if (item.dataset.ybsHiddenVideo === (videoId || "")) {
         return;
     }
     if (isVideoRendered(item)
@@ -677,7 +678,8 @@ function rejudgeChangedHiddenCards() {
 function showNoLongerWatchedCards() {
     let shown = 0;
     for (let item of document.querySelectorAll(hiddenVideoQuery())) {
-        if (item.dataset.ybsHiddenReason !== "watched" || watchedVideos['w' + getVideoId(item)]
+        let videoId = getVideoId(item);
+        if (item.dataset.ybsHiddenReason !== "watched" || (videoId && watchedVideos['w' + videoId])
                 || !isVideoRendered(item) || isOnInactivePage(item)) {
             continue;
         }
@@ -1008,12 +1010,22 @@ function buildMarkWatchedButton(dismissibleDiv, item, videoId, isMarkWatchedBtn 
         button.onclick = (event) => {
             // The compact button sits inside YouTube's clickable lockup: don't let the click reach it.
             event.stopPropagation();
-            new SubscriptionVideo(item).markWatched();
+            let vid = new SubscriptionVideo(item);
+            if (!vid.videoId) {
+                // left from a video the card no longer shows, and it shows none now
+                vid.removeButton();
+                return;
+            }
+            vid.markWatched();
         };
     } else {
         button.onclick = (event) => {
             event.stopPropagation();
             let vid = new SubscriptionVideo(item);
+            if (!vid.videoId) {
+                vid.removeButton();
+                return;
+            }
             vid.markUnwatched();
             replaceMarkButton(vid, true);
             // its other cards, if any are hidden
@@ -1094,9 +1106,10 @@ function processSections() {
     log("Processing sections... Done");
 }
 
-// Whether only YouTube says the video is watched. A stored state wins, "unwatched" included.
+// Whether only YouTube says the video is watched. A stored state wins, "unwatched" included. Never for
+// a card without a video id: there is nothing to store, and the other filters apply to it.
 function isWatchedOnYouTubeOnly(vid) {
-    return !vid.isStored && !vid.isMarkedUnwatched && isYouTubeWatched(vid.containingDiv);
+    return Boolean(vid.videoId) && !vid.isStored && !vid.isMarkedUnwatched && isYouTubeWatched(vid.containingDiv);
 }
 
 // Whether to store the video as watched because YouTube shows it as watched. Not while YouTube is
@@ -1283,7 +1296,8 @@ function removeUI() {
 }
 
 function rebuildUI() {
-    if (isSubscriptionsPage() && !navigatingAway) {
+    // the subscriptions feed of a host the extension works on (route.js), not music.youtube.com's
+    if (getCurrentRoute().kind === "subscriptions" && !navigatingAway) {
         try {
             removeUI();
             buildUI();
