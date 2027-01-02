@@ -60,19 +60,6 @@ describe('header controls', () => {
         controls().forEach(control => expect(control.parentNode.tagName).toBe('YTD-BROWSE'));
     });
 
-    test('rebuildUI (settings synced) builds them on the subscriptions feed, and nothing on another YouTube site with the same path', () => {
-        setup('<ytd-browse page-subtype="subscriptions"><div id="primary"></div></ytd-browse>');
-
-        ui.getCurrentRoute = () => parseRoute('https://music.youtube.com/feed/subscriptions');
-        ui.rebuildUI();
-        expect(controls()).toHaveLength(0);
-        expect(document.querySelector(STOP_BUTTON)).toBeNull();
-
-        ui.getCurrentRoute = () => parseRoute('https://www.youtube.com/feed/subscriptions');
-        ui.rebuildUI();
-        expect(controls()).toHaveLength(4);
-    });
-
     describe('navigating away', () => {
         const FEED = '<ytd-browse page-subtype="subscriptions"><div id="primary">' +
             '<div class="card" style="display: none"></div></div></ytd-browse>';
@@ -105,12 +92,13 @@ describe('header controls', () => {
             expect(card.style.display).toBe('none');
         });
 
-        test('buildUI and rebuildUI (settings synced) do not put them back before the page is unloaded', () => {
+        // rebuildUI() is gone: a settings change while navigating away is deferred by subs.js
+        // (tests/integration/settings-propagation.test.js)
+        test('buildUI does not put them back before the page is unloaded', () => {
             setupFeed();
             ui.removeControlsOnNavigateStart();
 
             ui.buildUI();
-            ui.rebuildUI();
 
             expect(controls()).toHaveLength(0);
             expect(document.querySelector(STOP_BUTTON)).toBeNull();

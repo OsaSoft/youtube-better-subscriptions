@@ -634,7 +634,7 @@
     "description": "Setting: treat videos YouTube shows as watched (red progress bar) as watched."
   },
   "settings_youtubeWatchedDesc": {
-    "message": "Mark videos as watched based on YouTube's red progress bar. Requires page reload to apply.",
+    "message": "Mark videos as watched based on YouTube's red progress bar.",
     "description": "Description of settings_youtubeWatchedTitle."
   },
   "settings_refreshRateTitle": {
@@ -790,7 +790,7 @@
     "description": "Setting: the language of the extension, instead of the browser's."
   },
   "settings_languageDesc": {
-    "message": "The language of the extension's buttons and pages. Open YouTube tabs switch when reloaded.",
+    "message": "The language of the extension's buttons and pages.",
     "description": "Description of settings_languageTitle."
   },
   "settings_languageBrowser": {
@@ -831,7 +831,17 @@
   },
   "settings_toastSyncFailed": {
     "message": "Failed to sync settings",
-    "description": "Error notice when the settings couldn't be saved to sync storage."
+    "description": "Error notice on the changelog page when its switch couldn't be saved to (or read from) sync storage."
+  },
+  "settings_toastSaveFailed": {
+    "message": "Settings were not saved: $ERROR$",
+    "description": "Error notice when saving the settings failed: nothing was saved and the edits stay in the form. $ERROR$ is the browser's reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
   },
   "settings_cardSyncDiagnostics": {
     "message": "Sync Diagnostics",

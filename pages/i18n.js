@@ -52,7 +52,14 @@ function checkPageUiLanguage() {
         return;
     }
     Promise.resolve(api.storage.sync.get("settings"))
-        .then(items => followUiLanguage(items && items.settings ? items.settings["settings.ui.language"] : ""))
+        .then(items => {
+            // not over edits typed into the settings form meanwhile, or while it saves: it follows
+            // the language itself (pages/settings/settings.js)
+            if (typeof canFollowUiLanguage === "function" && !canFollowUiLanguage()) {
+                return;
+            }
+            followUiLanguage(items && items.settings ? items.settings["settings.ui.language"] : "");
+        })
         .catch(() => {});
 }
 

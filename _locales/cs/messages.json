@@ -660,7 +660,7 @@
     "description": "Setting: treat videos YouTube shows as watched (red progress bar) as watched."
   },
   "settings_youtubeWatchedDesc": {
-    "message": "Označovat videa jako zhlédnutá podle červeného ukazatele průběhu na YouTube. Projeví se po opětovném načtení stránky.",
+    "message": "Označovat videa jako zhlédnutá podle červeného ukazatele průběhu na YouTube.",
     "description": "Description of settings_youtubeWatchedTitle."
   },
   "settings_refreshRateTitle": {
@@ -816,7 +816,7 @@
     "description": "Setting: the language of the extension, instead of the browser's."
   },
   "settings_languageDesc": {
-    "message": "Jazyk tlačítek a stránek rozšíření. Otevřené karty YouTube se přepnou po opětovném načtení.",
+    "message": "Jazyk tlačítek a stránek rozšíření.",
     "description": "Description of settings_languageTitle."
   },
   "settings_languageBrowser": {
@@ -857,7 +857,17 @@
   },
   "settings_toastSyncFailed": {
     "message": "Nastavení se nepodařilo synchronizovat",
-    "description": "Error notice when the settings couldn't be saved to sync storage."
+    "description": "Error notice on the changelog page when its switch couldn't be saved to (or read from) sync storage."
+  },
+  "settings_toastSaveFailed": {
+    "message": "Nastavení se neuložilo: $ERROR$",
+    "description": "Error notice when saving the settings failed: nothing was saved and the edits stay in the form. $ERROR$ is the browser's reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
   },
   "settings_cardSyncDiagnostics": {
     "message": "Diagnostika synchronizace",

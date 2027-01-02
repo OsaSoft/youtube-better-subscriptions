@@ -216,7 +216,9 @@ describe('(v) the settings form was rendered from the cache', () => {
         return { world, settings };
     }
 
-    knownBug('audit (v)', 'Save keeps the newer synced value of a field the user did not touch', scenario, ({ world }) => {
+    // audit (v), fixed
+    test('Save keeps the newer synced value of a field the user did not touch', async () => {
+        const { world } = await scenario();
         expect(world.storage.sync[SETTINGS][KEY]).toBe(true);
     });
 });
@@ -280,7 +282,9 @@ describe('(vii) first install: the first read of sync storage', () => {
         return { world, tab, crashes };
     }
 
-    knownBug('audit (vii)', 'a failing read still starts the extension, with the default settings', scenario, ({ crashes }) => {
+    // audit (vii), fixed
+    test('a failing read still starts the extension, with the default settings', async () => {
+        const { crashes } = await scenario();
         expect(crashes.map(entry => entry.text)).toEqual([]);
     });
 

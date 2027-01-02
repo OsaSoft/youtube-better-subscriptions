@@ -630,7 +630,7 @@
     "description": "Setting: treat videos YouTube shows as watched (red progress bar) as watched."
   },
   "settings_youtubeWatchedDesc": {
-    "message": "Marca los vídeos como vistos según la barra de progreso roja de YouTube. Se aplica al volver a cargar la página.",
+    "message": "Marca los vídeos como vistos según la barra de progreso roja de YouTube.",
     "description": "Description of settings_youtubeWatchedTitle."
   },
   "settings_refreshRateTitle": {
@@ -786,7 +786,7 @@
     "description": "Setting: the language of the extension, instead of the browser's."
   },
   "settings_languageDesc": {
-    "message": "El idioma de los botones y páginas de la extensión. Las pestañas de YouTube abiertas cambian al recargarlas.",
+    "message": "El idioma de los botones y páginas de la extensión.",
     "description": "Description of settings_languageTitle."
   },
   "settings_languageBrowser": {
@@ -827,7 +827,17 @@
   },
   "settings_toastSyncFailed": {
     "message": "No se ha podido sincronizar la configuración",
-    "description": "Error notice when the settings couldn't be saved to sync storage."
+    "description": "Error notice on the changelog page when its switch couldn't be saved to (or read from) sync storage."
+  },
+  "settings_toastSaveFailed": {
+    "message": "No se ha guardado la configuración: $ERROR$",
+    "description": "Error notice when saving the settings failed: nothing was saved and the edits stay in the form. $ERROR$ is the browser's reason, often in English.",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "QUOTA_BYTES_PER_ITEM quota exceeded"
+      }
+    }
   },
   "settings_cardSyncDiagnostics": {
     "message": "Diagnóstico de sincronización",
