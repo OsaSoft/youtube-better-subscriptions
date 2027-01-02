@@ -13,13 +13,13 @@ order, shared state and races.
 const { createWorld } = require('../harness');   // from tests/harness/<dir>/x.test.js: require('..')
 
 test('a video marked in one tab is hidden in the other after the sync', async () => {
-    const world = createWorld();
+    const world = createWorld({ background: true });
     const tabA = await world.openTab('https://www.youtube.com/feed/subscriptions', { name: 'tabA', fixture: 'subscription-feed-2026.html' });
     const tabB = await world.openTab('https://www.youtube.com/feed/subscriptions', { name: 'tabB', fixture: 'subscription-feed-2026.html' });
-    await world.advance(1001);                      // past the sync throttle
+    await world.advance(1000);
 
     tabA.click(tabA.$('a[href*="testVid_001"]').closest('ytd-rich-item-renderer').querySelector('#osasoft-better-subscriptions_mark-watched'));
-    await world.advance(1001);
+    await world.advance(1000);                      // the writer in the background syncs it
 
     expect(world.storage.sync.vw_0).toHaveLength(1);
     expect(tabB.get('watchedVideos')).toHaveProperty('wtestVid_001');
@@ -31,7 +31,8 @@ test('a video marked in one tab is hidden in the other after the sync', async ()
 Tests live in `tests/harness/**/*.test.js` and run with `npx jest` like the others (Jest project
 "harness", Node environment; `npx jest tests/harness` for these only). After every test each world
 it made, closed or not, is settled, checked and closed (`setup.js`): an error in a context that the
-test didn't claim, a storage rule that never matched or an operation left held fails the test.
+test didn't claim, a storage rule that never matched, an operation left held or a page that wrote the
+watch history (`vw_*`) to `sync` itself fails the test.
 
 ## The world
 
@@ -47,6 +48,7 @@ test didn't claim, a storage rule that never matched or an operation left held f
 | `eventsPerKey` | `false` | one `onChanged` event per changed key of an operation |
 | `manifest` | the checkout's | an object used in place of `manifest.json` |
 | `root` | `YBS_SOURCE_ROOT` or this checkout | the checkout the extension is loaded from |
+| `background` | `false` | start the background at once, as a browser does: needed for anything that reaches `sync` (the history's writer lives there) |
 | `echo` | `false` | print the contexts' console output (or `YBS_HARNESS_ECHO=1`) |
 
 | | |
@@ -54,7 +56,9 @@ test didn't claim, a storage rule that never matched or an operation left held f
 | `await world.openTab(url, {name, fixture, body, html, active})` | a tab; runs the manifest's content scripts if `url` matches. `fixture` is a file of `tests/fixtures` used as `<body>` |
 | `await world.openPage(file, {name, search, yieldBetweenScripts})` | an extension page from its HTML file, e.g. `"pages/changelog.html"` |
 | `await world.openSettings()`, `await world.openPopup()` | the manifest's options page and popup (the popup belongs to the active tab) |
-| `world.startBackground()` | the background script; `background.install({reason: "install"})` fires `runtime.onInstalled` |
+| `world.startBackground()` | the background script; `background.install({reason: "install"})` fires `runtime.onInstalled`, `background.startup()` `runtime.onStartup` |
+| `world.stopBackground()` | stops it as the browser does with an idle one: what it was doing never continues, and the next event it had a listener for (a storage change, a message, an alarm) starts it again. `background.close()` instead: it is gone and nothing starts it but `startBackground()` |
+| `world.alarms` | the alarms set with `alarms.create`: `{name, scheduledTime, periodInMinutes}` |
 | `world.openBlank(name)` | an empty extension page without scripts: a bare `context.api` to probe |
 | `world.activate(tab)` | makes a tab the active one |
 | `await world.settle()` | runs everything that is ready, without moving time |
@@ -101,7 +105,7 @@ How pages load:
   browser may do while it fetches the next script. Extension pages share one `localStorage` and one
   `navigator.locks` (`request(name, task)`, exclusive locks only).
 - **Background**: Chrome runs `background.service_worker` in a scope without `window` and
-  `document`; Firefox runs `background.scripts` in a page.
+  `document`, with `importScripts()`; Firefox runs `background.scripts` in a page.
 
 ## Storage
 
@@ -185,6 +189,8 @@ Routed as browsers do, with one top-level frame per tab:
 `performance.now()` of every context read one virtual clock that only `world.advance(ms)` moves.
 As in browsers, a timer set from more than five nested timers waits at least 4 ms, and a context
 can cancel only its own timers.
+`alarms` (create, get, clear, onAlarm; only with the manifest's permission) run on the same clock and
+outlive the background.
 Storage answers, events and messages are tasks without a delay: `settle()` runs them at the
 current time. Nothing waits for real time.
 
@@ -265,9 +271,12 @@ covered by the older tests only.
 | message routing; popup ↔ content script; tab ↔ background | `examples/contexts-and-messaging.test.js` |
 | asynchronous storage, limits, change events | `examples/storage.test.js` |
 | hold, reorder, drop, fail, another device's write | `examples/storage.test.js` → "controlling single operations" |
-| the clock; the 1 s throttle and the 3 s scan | `examples/clock.test.js` |
+| stopping the background, what starts it again, alarms | `examples/background.test.js` |
+| two devices exchanging `sync` | `history/helpers.js` → `SyncServer`, `history/devices.test.js` |
+| the clock; the writer's 250 ms and the 3 s scan | `examples/clock.test.js` |
 | the 2 s first-install timeout; a failing first read | `audit/audit-findings.test.js` → "(vii)" |
 | error capture, `knownBug` | `examples/errors.test.js` |
+| the history's writer: races, a background stopped at every step, the settings page's commands, write budget | `history/*.test.js` |
 | two tabs racing, a clear from another device, a stale settings form | `audit/audit-findings.test.js` |
 | regression tests run against an older checkout | `audit/regressions.test.js` |
 | failed reads, lost updates between pages, abandoned navigations | `audit/hunt-findings.test.js` |
@@ -283,7 +292,7 @@ covered by the older tests only.
   (a script in `<head>` sees `document.body`).
 - Frames, ports (`runtime.connect`), the `extensionId`/`options` arguments of `sendMessage`,
   `storage.session`, `storage.managed`, permissions, and every API the extension doesn't use.
-- The service worker's lifecycle: the background never goes to sleep.
+- When a browser stops the background: a test does it (`world.stopBackground()`).
 - Downloads and file inputs: a test catches the click on the `<a download>` the extension makes,
   and sets a file input's files itself.
 - The network: `fetch` and synchronous `XMLHttpRequest` serve the extension's own files only
@@ -293,5 +302,5 @@ covered by the older tests only.
 - Chrome's write limits are modelled as Chromium does (a bucket that refills a fixed time after
   its first use), not measured against a real browser. Firefox's `local` limits (IndexedDB's) are
   not modelled.
-- A second device with its own contexts: another device is `remoteChange()`.
+- A second device in the same world: another device is `remoteChange()`, or a second world.
 - Real YouTube: tabs hold the fixtures of `tests/fixtures`, which go stale as YouTube changes.

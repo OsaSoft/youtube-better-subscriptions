@@ -3,8 +3,8 @@
  *
  * Mark all shows a notice "Marked N videos as watched · Undo" for about 10 s. Undo writes the
  * opposite operation for exactly that batch: videos unwatched before go back to unwatched and their
- * cards come back; videos already watched stay watched. The watch history is synced once for the
- * batch and once for the undo. Storage is the real common.js; only the sync write is a mock.
+ * cards come back; videos already watched stay watched. The batch is recorded with one write of
+ * storage.local, the undo with another. Storage is the real common.js; syncing is the background's.
  */
 
 const fs = require('fs');
@@ -36,9 +36,8 @@ describe('"Mark all as watched" undo (#306)', () => {
         loadCommon();
         watched = global.watchedVideos;
         for (const [videoId, op] of Object.entries(prior)) {
-            global.saveVideoOperation(op + videoId, 1000);
+            watched[op + videoId] = 1000;
         }
-        global.syncWatchedVideos = jest.fn();
         global.processSections = jest.fn();
 
         loadQueries();
@@ -63,9 +62,16 @@ describe('"Mark all as watched" undo (#306)', () => {
         document.getElementById('page').insertAdjacentHTML('beforeend', camelHTML);
         // the first scan: buttons, and stored watched videos hidden
         uiCtx.removeWatchedAndAddButton();
-        global.syncWatchedVideos.mockClear();
+        brwsr.storage.local.set.mockClear();
     }
 
+    // the operations of each write that recorded any
+    const recordings = async () => {
+        for (let i = 0; i < 20; i++) {
+            await Promise.resolve();
+        }
+        return brwsr.storage.local.set.mock.calls.map(([items]) => Object.keys(items).filter(key => /^[wn]test/.test(key)).sort());
+    };
     const card = videoId => document.querySelector(`a[href*="${videoId}"]`).closest('ytd-rich-item-renderer');
     const isHidden = item => item.style.display === 'none' || item.classList.contains(HIDDEN_CLASS);
     const isFaded = item => item.querySelector('.semitransparent') !== null || item.classList.contains('semitransparent');
@@ -86,7 +92,7 @@ describe('"Mark all as watched" undo (#306)', () => {
         jest.useRealTimers();
     });
 
-    test('undo restores each video\'s previous state: unwatched and unknown come back, watched stays', () => {
+    test('undo restores each video\'s previous state: unwatched and unknown come back, watched stays', async () => {
         setup({ hideWatched: true, prior: { testCam_002: 'w', testCam_003: 'n' } });
         expect(IDS.map(id => isHidden(card(id)))).toEqual([false, true, false]);
 
@@ -94,6 +100,7 @@ describe('"Mark all as watched" undo (#306)', () => {
 
         expect(IDS.map(id => isHidden(card(id)))).toEqual([true, true, true]);
         expect(noticeText()).toContain('Marked 2 videos as watched');
+        await recordings();
 
         jest.advanceTimersByTime(3000);
         undo();
@@ -103,8 +110,9 @@ describe('"Mark all as watched" undo (#306)', () => {
         expect(watched.wtestCam_002).toBe(1000);
         expect(watched.ntestCam_003).toEqual(expect.any(Number));
         expect(watched.wtestCam_003).toBeUndefined();
-        expect(brwsr._getLocalStore().ntestCam_001).toEqual(expect.any(Number));
-        expect(brwsr._getLocalStore().wtestCam_001).toBeUndefined();
+        // both stored: the later one, "unwatched", is the one that counts
+        expect(await recordings()).toEqual([['wtestCam_001', 'wtestCam_003'], ['ntestCam_001', 'ntestCam_003']]);
+        expect(brwsr._getLocalStore().ntestCam_001).toBeGreaterThanOrEqual(brwsr._getLocalStore().wtestCam_001 + 1000);
 
         // back in place, not faded, with the eye; the already-watched one stays hidden
         for (const id of ['testCam_001', 'testCam_003']) {
@@ -149,14 +157,14 @@ describe('"Mark all as watched" undo (#306)', () => {
         expect(isHidden(item)).toBe(false);
     });
 
-    test('the watch history is synced once for the batch and once for the undo, not once per video', () => {
+    test('the batch is recorded with one write and the undo with one, not one per video', async () => {
         setup();
 
         subsCtx.markAllAsWatched();
-        expect(global.syncWatchedVideos).toHaveBeenCalledTimes(1);
+        expect(await recordings()).toEqual([IDS.map(id => 'w' + id)]);
 
         undo();
-        expect(global.syncWatchedVideos).toHaveBeenCalledTimes(2);
+        expect(await recordings()).toEqual([IDS.map(id => 'w' + id), IDS.map(id => 'n' + id)]);
     });
 
     test('the undo is stamped at least a second after the batch, so other devices don\'t keep "watched" on a tie', () => {
@@ -254,17 +262,17 @@ describe('"Mark all as watched" undo (#306)', () => {
         expect(IDS.every(id => watched['n' + id])).toBe(true);
     });
 
-    test('with nothing to mark the notice says so, without Undo', () => {
+    test('with nothing to mark the notice says so, without Undo', async () => {
         setup({ prior: { testCam_001: 'w', testCam_002: 'w', testCam_003: 'w' }, hideWatched: false });
 
         subsCtx.markAllAsWatched();
 
         expect(noticeText()).toContain('No unwatched videos to mark');
         expect(document.querySelector(UNDO)).toBeNull();
-        expect(global.syncWatchedVideos).not.toHaveBeenCalled();
+        expect(await recordings()).toEqual([]);
     });
 
-    test('a held-down Enter (key repeat) runs Mark all once', () => {
+    test('a held-down Enter (key repeat) runs Mark all once', async () => {
         setup();
         uiCtx.addHideAllMenuButton();
         const markAll = document.getElementById(MARK_ALL_WATCHED_BTN);
@@ -272,7 +280,7 @@ describe('"Mark all as watched" undo (#306)', () => {
         markAll.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         markAll.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true }));
 
-        expect(global.syncWatchedVideos).toHaveBeenCalledTimes(1);
+        expect(await recordings()).toEqual([IDS.map(id => 'w' + id)]);
         expect(noticeText()).toContain('Marked 3 videos as watched');
     });
 

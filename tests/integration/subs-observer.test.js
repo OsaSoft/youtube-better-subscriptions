@@ -48,7 +48,6 @@ describe('initSubs feed observer', () => {
         global.hideCollabsUnsubscribed = false;
         global.watchVideo = jest.fn();
         global.unwatchVideo = jest.fn();
-        global.syncWatchedVideos = jest.fn();
         global.processSections = jest.fn();
         global.buildMarkWatchedButton = jest.fn((container, item, videoId, isMarkWatchedBtn = true) => {
             const line = document.createElement('div');

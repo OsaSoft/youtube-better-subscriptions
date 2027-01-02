@@ -18,7 +18,7 @@
 const CHANNEL_EXCEPTIONS_KEY = "channel_exceptions";
 // Caps that keep the list inside the room watch history leaves free in sync storage: an entry takes
 // 15-60 bytes (an id is 24 characters, a handle up to 30 letters of up to 3 bytes each in UTF-8).
-// syncWatchedVideos() reserves MAX_CHANNEL_EXCEPTIONS_BYTES for it (SYNC_RESERVED_BYTES in common.js).
+// The history reserves MAX_CHANNEL_EXCEPTIONS_BYTES for it (SYNC_RESERVED_BYTES in historyCore.js).
 const MAX_CHANNEL_EXCEPTIONS = 25;
 const MAX_CHANNEL_EXCEPTIONS_BYTES = 1024;
 

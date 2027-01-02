@@ -1,7 +1,7 @@
 // What page a URL is and which video it names: the one place that decides it. Page routing
 // (pageHandler.js), what the watch and Shorts pages store (vid.js), the toolbar popup
 // (popupStatus.js), the layout check (layoutCheck.js) and the cards (videos/Video.js) all ask here.
-// Video ids are checked with isVideoId() (common.js), channel paths with channelPagePrefix()
+// Video ids are checked with isVideoId() (historyCore.js), channel paths with channelPagePrefix()
 // (channelExceptions.js).
 
 // The hosts the extension works on; m. is routed like www. Every other host the manifest matches

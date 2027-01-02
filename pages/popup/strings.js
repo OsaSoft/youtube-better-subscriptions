@@ -43,6 +43,7 @@ const POPUP_STRINGS = Object.freeze({
     storedLabel: msg("popup_storedLabel"),
     syncLabel: msg("popup_syncLabel"),
     inSync: msg("popup_inSync"),
+    syncFailed: msg("popup_syncFailed"),
     unavailable: msg("popup_unavailable"),
 
     openSettings: msg("popup_openSettings"),

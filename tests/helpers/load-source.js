@@ -9,14 +9,13 @@ const vm = require('vm');
 
 /**
  * Load a source file and execute it in a context that exposes functions globally
- * @param {string} filename - Name of the file in the project root or relative path
+ * @param {string|string[]} filename - Name of the file in the project root or relative path, or
+ * several files to run in the same context, in order
  * @param {object} additionalContext - Extra variables to provide to the script
  * @returns {object} - The context with all declared functions/variables
  */
 function loadSource(filename, additionalContext = {}) {
     const projectRoot = path.join(__dirname, '../..');
-    const filePath = path.join(projectRoot, filename);
-    const code = fs.readFileSync(filePath, 'utf8');
 
     // Create context with node globals and our test globals
     const context = {
@@ -39,7 +38,10 @@ function loadSource(filename, additionalContext = {}) {
     };
 
     vm.createContext(context);
-    vm.runInContext(code, context, { filename: filePath });
+    for (const file of [].concat(filename)) {
+        const filePath = path.join(projectRoot, file);
+        vm.runInContext(fs.readFileSync(filePath, 'utf8'), context, { filename: filePath });
+    }
 
     return context;
 }
@@ -74,8 +76,6 @@ function loadUtil() {
     global.prepareMessage = context.prepareMessage;
     global.download = context.download;
     global.isRendered = context.isRendered;
-    global.utf8ByteLength = context.utf8ByteLength;
-    global.syncItemBytes = context.syncItemBytes;
     global.getI18nApi = context.getI18nApi;
     global.msg = context.msg;
     global.msgCount = context.msgCount;
@@ -94,7 +94,7 @@ function loadUtil() {
 }
 
 /**
- * Load common.js with dependencies
+ * Load common.js with dependencies (historyCore.js in the same context)
  */
 function loadCommon() {
     // Ensure util is loaded first
@@ -102,7 +102,7 @@ function loadCommon() {
         loadUtil();
     }
 
-    const context = loadSource('common.js', {
+    const context = loadSource(['historyCore.js', 'common.js'], {
         settings: global.settings,
         log: global.log,
         logDebug: global.logDebug,
@@ -117,15 +117,14 @@ function loadCommon() {
     global.SETTINGS_KEY = readBinding(context, 'SETTINGS_KEY');
     global.SETTINGS_LOCAL_KEY = readBinding(context, 'SETTINGS_LOCAL_KEY');
     global.VIDEO_WATCH_KEY = readBinding(context, 'VIDEO_WATCH_KEY');
-    global.WATCHED_SYNC_THROTTLE = readBinding(context, 'WATCHED_SYNC_THROTTLE');
     global.SYNC_FORMAT_VERSION = readBinding(context, 'SYNC_FORMAT_VERSION');
     global.SYNC_META_KEY = readBinding(context, 'SYNC_META_KEY');
     global.CLEAR_SENTINEL_KEY = readBinding(context, 'CLEAR_SENTINEL_KEY');
-    global.isVideoKey = context.isVideoKey;
+    global.utf8ByteLength = context.utf8ByteLength;
+    global.syncItemBytes = context.syncItemBytes;
     global.brwsr = readBinding(context, 'brwsr');
     global.watchedVideos = readBinding(context, 'watchedVideos');
     global.syncStorageGet = context.syncStorageGet;
-    global.localStorageGet = context.localStorageGet;
     global.storageGetStrict = context.storageGetStrict;
     global.storageSetStrict = context.storageSetStrict;
     global.saveVideoOperation = context.saveVideoOperation;
@@ -133,12 +132,8 @@ function loadCommon() {
     global.unwatchVideo = context.unwatchVideo;
     global.loadWatchedVideos = context.loadWatchedVideos;
     global.watchHistoryReloadedCallbacks = readBinding(context, 'watchHistoryReloadedCallbacks');
-    global.syncWatchedVideos = context.syncWatchedVideos;
-    global.clearOldestVideos = context.clearOldestVideos;
     global.getCurrentPage = context.getCurrentPage;
     global.isSubscriptionsPage = context.isSubscriptionsPage;
-    global.lastSyncUpdate = readBinding(context, 'lastSyncUpdate');
-    global.lastSyncError = readBinding(context, 'lastSyncError');
     global.encodeTimestamp = context.encodeTimestamp;
     global.decodeTimestamp = context.decodeTimestamp;
     global.packSyncEntry = context.packSyncEntry;
@@ -164,17 +159,24 @@ function loadTitlePatternMatcher() {
     if (!global.log) {
         loadUtil();
     }
-    titlePatternMatcher = loadSource('common.js', {
+    titlePatternMatcher = loadSource(['historyCore.js', 'common.js'], {
         settings: global.settings,
         log: global.log,
         logDebug: global.logDebug,
         logWarn: global.logWarn,
         logError: global.logError,
-        utf8ByteLength: global.utf8ByteLength,
         browser: global.browser,
         chrome: global.chrome
     }).matchesTitlePattern;
     return titlePatternMatcher;
+}
+
+/**
+ * Load the background's history writer (historyCore.js and pages/historyWriter.js in one context)
+ * against the current browser mock. Its functions are the context's, e.g. await writer.runPass().
+ */
+function loadHistoryWriter() {
+    return loadSource(['historyCore.js', 'pages/historyWriter.js'], { browser: global.browser, chrome: global.chrome });
 }
 
 const CHANNEL_EXCEPTIONS_EXPORTS = [
@@ -195,7 +197,7 @@ function loadChannelExceptionsSource() {
         loadUtil();
     }
 
-    const context = loadSource('channelExceptions.js', {
+    const context = loadSource(['historyCore.js', 'channelExceptions.js'], {
         log: global.log,
         logDebug: global.logDebug,
         logWarn: global.logWarn,
@@ -276,7 +278,6 @@ function loadVideo() {
         isSubscriptionsPage: global.isSubscriptionsPage || (() => false),
         watchVideo: global.watchVideo,
         unwatchVideo: global.unwatchVideo,
-        syncWatchedVideos: global.syncWatchedVideos,
         processSections: global.processSections,
         buildMarkWatchedButton: global.buildMarkWatchedButton,
         changeMarkWatchedToMarkUnwatched: global.changeMarkWatchedToMarkUnwatched,
@@ -354,7 +355,6 @@ function loadSubscriptionsVideo() {
         isSubscriptionsPage: global.isSubscriptionsPage || (() => false),
         watchVideo: global.watchVideo,
         unwatchVideo: global.unwatchVideo,
-        syncWatchedVideos: global.syncWatchedVideos,
         processSections: global.processSections,
         buildMarkWatchedButton: global.buildMarkWatchedButton,
         changeMarkWatchedToMarkUnwatched: global.changeMarkWatchedToMarkUnwatched,
@@ -645,7 +645,7 @@ function loadContentScripts(settings) {
         setTimeout, clearTimeout, setInterval, clearInterval, Date,
     };
     vm.createContext(context);
-    for (const file of ['util.js', 'common.js', 'channelExceptions.js', 'route.js', 'queries.js', 'subscriptionCache.js',
+    for (const file of ['util.js', 'historyCore.js', 'common.js', 'channelExceptions.js', 'route.js', 'queries.js', 'subscriptionCache.js',
         'videos/Video.js', 'videos/SubscriptionsVideo.js', 'subs-ui.js', 'layoutCheck.js', 'subs.js', 'vid.js',
         'popupStatus.js']) {
         const filePath = path.join(__dirname, '../..', file);
@@ -660,6 +660,7 @@ module.exports = {
     readBinding,
     loadUtil,
     loadCommon,
+    loadHistoryWriter,
     loadChannelExceptionsSource,
     loadQueries,
     loadVideo,

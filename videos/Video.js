@@ -389,13 +389,12 @@ class Video {
         this.containingDiv.classList.add(HIDDEN_CLASS);
     }
 
-    // options.sync false: the caller syncs once for the whole batch ("Mark all as watched")
     // A card without a video id: nothing happens (the scan applies the other filters to it)
-    markWatched(options = {}) {
+    markWatched() {
         if (!this.videoId) {
             return;
         }
-        this.recordWatched(options);
+        this.recordWatched();
 
         if (this.shouldHide()) {
             this.hide();
@@ -404,7 +403,7 @@ class Video {
     }
 
     // Stores the video as watched and swaps its button, without hiding the card
-    recordWatched({sync = true} = {}) {
+    recordWatched() {
         if (!this.videoId) {
             return;
         }
@@ -414,9 +413,6 @@ class Video {
         this.buttonId = MARK_UNWATCHED_BTN;
 
         watchVideo(this.videoId);
-        if (sync) {
-            syncWatchedVideos();
-        }
     }
 
     markUnwatched() {
@@ -424,7 +420,5 @@ class Video {
             return;
         }
         unwatchVideo(this.videoId);
-
-        syncWatchedVideos();
     }
 }

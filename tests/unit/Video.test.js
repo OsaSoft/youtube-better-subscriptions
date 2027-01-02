@@ -21,7 +21,6 @@ describe('Video.js', () => {
         // Mock functions
         global.watchVideo = jest.fn();
         global.unwatchVideo = jest.fn();
-        global.syncWatchedVideos = jest.fn();
         global.processSections = jest.fn();
         global.buildMarkWatchedButton = jest.fn(() => document.createElement('div'));
         global.hidden = [];
@@ -831,7 +830,6 @@ describe('Video.js', () => {
             video.markWatched();
 
             expect(global.watchVideo).toHaveBeenCalledWith('abc12345678');
-            expect(global.syncWatchedVideos).toHaveBeenCalled();
             expect(video.isStored).toBe(true);
             expect(video.buttonId).toBe(MARK_UNWATCHED_BTN);
             expect(div.style.display).toBe('none');
@@ -844,7 +842,6 @@ describe('Video.js', () => {
             new Video(card('/watch?v=abc12345678')).markUnwatched();
 
             expect(global.unwatchVideo).toHaveBeenCalledWith('abc12345678');
-            expect(global.syncWatchedVideos).toHaveBeenCalled();
         });
 
         test('leaves the buttons to subclasses', () => {

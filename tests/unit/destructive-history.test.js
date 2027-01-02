@@ -2,10 +2,12 @@
  * The settings page's destructive watch-history actions (Clear Oldest, Clear all in its four scopes,
  * Force Pull, export and import) must never lose or resurrect history by accident.
  *
- * Runs the settings page (util.js + common.js + settings.js in one context) and a YouTube tab
- * (util.js + common.js) on storage that answers asynchronously, fires storage.onChanged for set and
- * remove and is shared by both (tests/helpers/shared-storage.js). Test names start with the number
- * of the acceptance criterion they check.
+ * Runs the settings page (util.js + historyCore.js + common.js + settings.js in one context), a
+ * YouTube tab (the first three) and the background's history writer, which carries the actions out, on
+ * storage that answers asynchronously, fires storage.onChanged for set and
+ * remove and is shared by all (tests/helpers/shared-storage.js). Test names start with the number
+ * of the acceptance criterion of #326 they check. The writer's own passes run when a test says so
+ * (writerPass); tests/harness/history has it all on its own timers.
  */
 
 const fs = require('fs');
@@ -21,8 +23,9 @@ function createSharedStorage(options) {
     return shared;
 }
 
-const SETTINGS_FILES = ['util.js', 'common.js', 'pages/settings/settings.js'];
-const TAB_FILES = ['util.js', 'common.js'];
+const SETTINGS_FILES = ['util.js', 'historyCore.js', 'common.js', 'pages/settings/settings.js'];
+const TAB_FILES = ['util.js', 'historyCore.js', 'common.js'];
+const WRITER_FILES = ['historyCore.js', 'pages/historyWriter.js'];
 const SETTINGS_HTML = fs.readFileSync(path.join(__dirname, '../../pages/settings/settings.html'), 'utf8');
 
 const HOUR = 3600 * 1000;
@@ -69,16 +72,35 @@ function memoryHistory(ctx) {
 
 function loadSettingsPage(shared) {
     document.documentElement.innerHTML = SETTINGS_HTML.replace(/^<!DOCTYPE html>/i, '');
-    const page = loadSharedContext(shared, 'settings', SETTINGS_FILES, { settings: { ...DEFAULT_SETTINGS } });
-    page.run('lastSyncUpdate = 0');
-    return page;
+    writerOf(shared);
+    return loadSharedContext(shared, 'settings', SETTINGS_FILES, { settings: { ...DEFAULT_SETTINGS } });
+}
+
+// The background with the history's writer, one for each storage
+function writerOf(shared) {
+    if (!shared.writer) {
+        shared.writer = loadSharedContext(shared, 'writer', WRITER_FILES);
+        shared.writer.run('clearTimeout(passTimer); passTimer = null;');
+        shared.writer.context.requestPass = () => {};
+    }
+    return shared.writer;
+}
+
+// A pass of the writer, after what it is doing. Returns whether it read both stores.
+async function writerPass(shared) {
+    const writer = writerOf(shared);
+    const start = shared.calls.length;
+    await writer.context.queueTask(() => writer.context.runRetriedPass()).catch(() => {});
+    await settle();
+    const reads = shared.calls.slice(start).filter(call => call.context === 'writer' && call.method === 'get' && call.arg === null);
+    return reads.some(call => call.area === 'sync') && reads.some(call => call.area === 'local');
 }
 
 async function loadTab(shared, name = 'tab') {
     const tab = loadSharedContext(shared, name, TAB_FILES, { settings: { ...DEFAULT_SETTINGS } });
+    await writerPass(shared);
     await tab.context.loadWatchedVideos();
     await settle();
-    tab.run('lastSyncUpdate = 0');
     return tab;
 }
 
@@ -97,15 +119,6 @@ async function clearAll(page, scope) {
 
 const syncWrites = (shared, context) => shared.calls.filter(call =>
     call.context === context && call.area === 'sync' && (call.method === 'set' || call.method === 'remove'));
-
-// The tab syncs now, not after the throttle, and the write really happens
-async function tabSyncs(shared, tab) {
-    tab.run('lastSyncUpdate = 0');
-    const before = syncWrites(shared, tab.name).length;
-    await tab.context.syncWatchedVideos();
-    await settle();
-    return syncWrites(shared, tab.name).length - before;
-}
 
 afterEach(() => {
     jest.useRealTimers();
@@ -157,29 +170,29 @@ describe('A. Clear Oldest', () => {
     test.each([
         ['negative', -1], ['zero', 0], ['NaN', NaN], ['decimal', 1.5], ['string', '2'], ['above 5000', 5001],
         ['undefined', undefined], ['Infinity', Infinity],
-    ])('#3 clearOldestVideos rejects a %s count and changes nothing', async (label, count) => {
+    ])('#3 the clearOldest command rejects a %s count and changes nothing', async (label, count) => {
         const local = localHistory(5);
         const shared = createSharedStorage({ local, sync: syncOf(local) });
         const tab = await loadTab(shared);
         const syncBefore = clone(shared.sync);
-        const writesBefore = syncWrites(shared, 'tab').length;
+        const writesBefore = syncWrites(shared, 'writer').length;
 
-        await expect(tab.context.clearOldestVideos(count)).rejects.toThrow();
+        await expect(writerOf(shared).context.clearOldest({ count })).rejects.toThrow(/whole number from 1 to 5000/);
         await settle();
 
         expect(memoryHistory(tab)).toEqual(local);
         expect(historyOf(shared.local)).toEqual(local);
         expect(shared.sync).toEqual(syncBefore);
-        expect(syncWrites(shared, 'tab').length).toBe(writesBefore);
+        expect(syncWrites(shared, 'writer').length).toBe(writesBefore);
     });
 
-    test('#3 clearOldestVideos accepts 1 and 5000', async () => {
+    test('#3 the clearOldest command accepts 1 and 5000', async () => {
         const local = localHistory(5);
         const shared = createSharedStorage({ local, sync: syncOf(local) });
-        const tab = await loadTab(shared);
-        await expect(tab.context.clearOldestVideos(1)).resolves.toBe(1);
-        tab.run('lastSyncUpdate = 0');
-        await expect(tab.context.clearOldestVideos(5000)).resolves.toBe(4);
+        await loadTab(shared);
+        const { clearOldest } = writerOf(shared).context;
+        await expect(clearOldest({ count: 1 })).resolves.toEqual({ removed: 1 });
+        await expect(clearOldest({ count: 5000 })).resolves.toEqual({ removed: 4 });
         await settle();
         expect(historyKeys(shared.local)).toEqual([]);
     });
@@ -190,20 +203,18 @@ describe('A. Clear Oldest', () => {
         const page = loadSettingsPage(shared);
         document.getElementById('clear-oldest-count').value = '2';
         shared.faults.push({
-            match: call => call.context === 'settings' && call.area === 'local' && call.method === 'remove',
+            match: call => call.context === 'writer' && call.area === 'local' && call.method === 'remove',
             message: 'disk full',
         });
 
         await page.context.clearOldestVideosHandler();
         await settle();
-        jest.useFakeTimers();
-        jest.advanceTimersByTime(5000); // a throttled sync would run now
-        jest.useRealTimers();
-        await settle();
+        const said = result().textContent;
+        await writerPass(shared);
 
-        expect(memoryHistory(page)).toEqual(local);
+        expect(result().textContent).toBe(said);
         expect(historyOf(shared.local)).toEqual(local);
-        expect(syncWrites(shared, 'settings')).toEqual([]);
+        expect(syncWrites(shared, 'writer')).toEqual([]);
         expect(result().textContent).toBe('Failed to clear videos: disk full');
         expect(result().className).toContain('sync-result--error');
     });
@@ -241,7 +252,7 @@ describe('B. Clear all watched videos', () => {
         expect(junkKeys(shared.local)).toEqual([]);
         expect(syncEntries(shared.sync)).toEqual([]);
         // and the tab doesn't put it back
-        expect(await tabSyncs(shared, tab)).toBeGreaterThan(0);
+        expect(await writerPass(shared)).toBe(true);
         expect(syncEntries(shared.sync)).toEqual([]);
         expect(historyKeys(shared.local)).toEqual([]);
         expect(memoryHistory(tab)).toEqual({});
@@ -270,16 +281,16 @@ describe('B. Clear all watched videos', () => {
         await expectClearedEverywhere(shared, tab);
     });
 
-    // 1200 videos: local is removed in 3 chunks; the tab loads before each storage call of the clear
-    test.each(Array.from({ length: 12 }, (_, k) => k + 1))(
+    // the tab loads before each storage call of the clear
+    test.each(Array.from({ length: 8 }, (_, k) => k + 1))(
         '#6b Both: the second context loads completely before the clear\'s storage call %i', async (k) => {
             const local = localHistory(1200);
             const shared = createSharedStorage({ local, sync: syncOf(localHistory(40), { perBatch: 20 }) });
             const tab = await loadTab(shared);
             const page = loadSettingsPage(shared);
-            const start = shared.seq.settings || 0;
+            const start = shared.seq.writer || 0;
             shared.hooks.push({
-                match: call => call.context === 'settings' && call.seq === start + k,
+                match: call => call.context === 'writer' && call.seq === start + k,
                 fn: () => tab.context.loadWatchedVideos(),
             });
 
@@ -289,18 +300,16 @@ describe('B. Clear all watched videos', () => {
             expect(lastToast().error).toBe(false);
         });
 
-    test('#6b Both: the second context\'s pending sync fires in the middle of the clear', async () => {
+    test('#6b Both: a pass is asked for in the middle of the clear', async () => {
         const local = localHistory(1200);
         const shared = createSharedStorage({ local, sync: syncOf(localHistory(40), { perBatch: 20 }) });
         const tab = await loadTab(shared);
         const page = loadSettingsPage(shared);
         // after the sync removal, before the local removals
         shared.hooks.push({
-            match: call => call.context === 'settings' && call.area === 'local' && call.method === 'remove',
-            fn: async () => {
-                tab.run('lastSyncUpdate = 0');
-                await tab.context.syncWatchedVideos();
-            },
+            match: call => call.context === 'writer' && call.area === 'local' && call.method === 'remove',
+            // not awaited: it waits for the clear
+            fn: () => { writerPass(shared); },
         });
 
         await clearAll(page, 'both');
@@ -321,12 +330,12 @@ describe('B. Clear all watched videos', () => {
         await clearAll(page, 'both');
 
         expect(tab.get('watchedVideos')).not.toHaveProperty('wm0000000001');
-        expect(await tabSyncs(shared, tab)).toBeGreaterThan(0);
+        expect(await writerPass(shared)).toBe(true);
         expect(syncEntries(shared.sync)).toEqual([]);
         expect(historyKeys(shared.local)).toEqual([]);
     });
 
-    test('#8 Propagate: a second context with old-format ids in local does not deadlock applying the clear', async () => {
+    test('#8 Propagate: old-format ids from before a clear go with the rest, not back in as new history', async () => {
         const shared = seed();
         const tab = await loadTab(shared);
         const clearedAt = T0 + 100 * HOUR;
@@ -334,65 +343,35 @@ describe('B. Clear all watched videos', () => {
         shared.local[vid(500)] = T0;
         shared.sync = { vw_meta: { version: 2, clearedAt } };
 
-        const synced = await Promise.race([
-            tab.context.syncWatchedVideos().then(() => 'done'),
-            new Promise(resolve => setTimeout(() => resolve('hung'), 2000)),
-        ]);
-        await settle();
+        expect(await writerPass(shared)).toBe(true);
 
-        // loading to apply the clear converts the old-format id: that must not wait for this sync
-        expect(synced).toBe('done');
         expect(shared.sync.vw_meta.clearedAt).toBe(clearedAt);
-        // the old-format id predates the clear: it goes with the rest, not back in as new history
         expect(memoryHistory(tab)).toEqual({});
         expect(historyKeys(shared.local)).toEqual([]);
         expect(junkKeys(shared.local)).toEqual([]);
         expect(syncEntries(shared.sync)).toEqual([]);
     });
 
-    test('#8 Propagate: a sync that waits for a load does not wait for itself when another load converts old-format ids', async () => {
-        const shared = seed();
-        const tab = await loadTab(shared);
-        shared.local[vid(500)] = T0 + 200 * HOUR;
-        // the tab's write finds a clear it has not applied and loads; meanwhile a sync change starts
-        // a second load, which converts the old-format id and syncs
-        shared.sync = { vw_meta: { version: 2, clearedAt: T0 + 100 * HOUR } };
-        shared.hooks.push({
-            match: call => call.context === 'tab' && call.area === 'local' && call.method === 'get' && call.arg === null,
-            fn: () => { tab.run('historyGeneration++'); tab.context.loadWatchedVideos(); },
-        });
-
-        const synced = await Promise.race([
-            tab.context.syncWatchedVideos().then(() => 'done', () => 'failed'),
-            new Promise(resolve => setTimeout(() => resolve('hung'), 2000)),
-        ]);
-        await settle();
-
-        expect(synced).not.toBe('hung');
-        expect(tab.get('syncInProgress')).toBe(null);
-    });
-
-    test('#8 Propagate: a context that loads and syncs in the middle of the clear does not publish the old history', async () => {
+    test('#8 Propagate: loads and passes asked for in the middle of the clear do not publish the old history', async () => {
         const local = localHistory(30);
         const shared = createSharedStorage({ local, sync: syncOf(local) });
         const tab = await loadTab(shared);
         const page = loadSettingsPage(shared);
-        const start = shared.seq.settings || 0;
-        // before each of the clear's storage calls: a complete load, then a sync
+        const start = shared.seq.writer || 0;
+        // before each of the clear's storage calls: a complete load, and a pass that waits for the clear
         for (let k = 1; k <= 8; k++) {
             shared.hooks.push({
-                match: call => call.context === 'settings' && call.seq === start + k,
+                match: call => call.context === 'writer' && call.seq === start + k,
                 fn: async () => {
                     await tab.context.loadWatchedVideos();
-                    tab.run('lastSyncUpdate = 0');
-                    await tab.context.syncWatchedVideos().catch(() => {});
+                    writerPass(shared);
                 },
             });
         }
         const logStart = shared.log.length;
 
         await clearAll(page, 'propagate');
-        await tabSyncs(shared, tab);
+        await writerPass(shared);
 
         expect(lastToast().error).toBe(false);
         expect(syncEntries(shared.sync)).toEqual([]);
@@ -417,7 +396,8 @@ describe('B. Clear all watched videos', () => {
         shared.listeners = shared.listeners.filter(entry => entry.context !== 'tab');
 
         await clearAll(page, scope);
-        await tabSyncs(shared, tab);
+        await tab.context.loadWatchedVideos();
+        await writerPass(shared);
 
         expect(tab.get('watchedVideos')).not.toHaveProperty('wm0000000001');
         expect(historyKeys(shared.local)).toEqual([]);
@@ -430,9 +410,9 @@ describe('B. Clear all watched videos', () => {
         await clearAll(page, 'both');
         await new Promise(resolve => setTimeout(resolve, 5));
         const tab = loadSharedContext(shared, 'tab', TAB_FILES, { settings: { ...DEFAULT_SETTINGS } });
-        tab.context.watchVideo('m0000000002');
+        await tab.context.watchVideo('m0000000002');
 
-        await tabSyncs(shared, tab);
+        await writerPass(shared);
 
         expect(historyKeys(shared.local)).toEqual(['wm0000000002']);
         expect(syncEntries(shared.sync)).toHaveLength(1);
@@ -462,8 +442,6 @@ describe('B. Clear all watched videos', () => {
         const shared = createSharedStorage({ local, sync: syncOf(local) });
         const tab = await loadTab(shared);
         const page = loadSettingsPage(shared);
-        await page.context.loadWatchedVideos();
-        await settle();
 
         await clearAll(page, 'sync');
 
@@ -471,7 +449,6 @@ describe('B. Clear all watched videos', () => {
         expect(junkKeys(shared.local)).toEqual([]);
         expect(Object.keys(shared.sync).filter(key => key.startsWith('vw_'))).toEqual([]);
         expect(memoryHistory(tab)).toEqual(local);
-        expect(memoryHistory(page)).toEqual(local);
         expect(Object.keys(tab.get('watchedVideos')).filter(key => key.includes(':'))).toEqual([]);
         expect(lastToast()).toEqual({ text: 'Cleared sync watched video data', error: false });
     });
@@ -498,29 +475,29 @@ describe('B. Clear all watched videos', () => {
         expect(shared.local.vw_last_cleared).toBe(meta.clearedAt);
         expectNoClearedAtNextToHistory(shared, meta.clearedAt);
         expect(memoryHistory(tab)).toEqual({});
-        expect(tab.get('watchedVideos').vw_last_cleared).toBe(meta.clearedAt);
+        expect(tab.get('watchHistoryClearedAt')).toBe(meta.clearedAt);
         expect(junkKeys(shared.local)).toEqual([]);
-        expect(await tabSyncs(shared, tab)).toBeGreaterThan(0);
+        expect(await writerPass(shared)).toBe(true);
         expect(syncEntries(shared.sync)).toEqual([]);
         expect(shared.sync.vw_meta.clearedAt).toBe(meta.clearedAt);
         expect(lastToast()).toEqual({ text: 'Cleared all (propagated to synced devices) watched video data', error: false });
     });
 
-    // A write the tab has already handed to the browser when the clear runs can't be stopped (the
-    // known limit); this one has read sync before the clear and writes after it
-    test('#8 Propagate: a second context whose sync write overlaps the clear does not publish old history next to the sentinel', async () => {
+    test('#8 Propagate: a pass that has read sync when the clear is asked for does not publish old history next to the sentinel', async () => {
         const shared = seed();
         const tab = await loadTab(shared);
         const page = loadSettingsPage(shared);
-        // the tab has read sync for its write; the clear runs before the tab hears back
+        tab.context.watchVideo('m0000000001');
+        await settle();
+        let clearing;
         shared.hooks.push({
             after: true,
-            match: call => call.context === 'tab' && call.area === 'sync' && call.method === 'get' && call.arg === null,
-            fn: () => clearAll(page, 'propagate'),
+            match: call => call.context === 'writer' && call.area === 'sync' && call.method === 'get' && call.arg === null,
+            fn: () => { clearing = clearAll(page, 'propagate'); },
         });
 
-        tab.run('lastSyncUpdate = 0');
-        await tab.context.syncWatchedVideos().catch(() => {});
+        await writerPass(shared);
+        await clearing;
         await settle();
 
         const meta = shared.sync.vw_meta;
@@ -529,18 +506,18 @@ describe('B. Clear all watched videos', () => {
         expect(syncEntries(shared.sync)).toEqual([]);
         expect(memoryHistory(tab)).toEqual({});
         expect(historyKeys(shared.local)).toEqual([]);
-        expect(await tabSyncs(shared, tab)).toBeGreaterThan(0);
+        expect(await writerPass(shared)).toBe(true);
         expect(syncEntries(shared.sync)).toEqual([]);
     });
 
     test('#8 Propagate: a second context that has not applied the clear does not write next to the sentinel', async () => {
         const shared = seed();
         const tab = await loadTab(shared);
-        // the clear happened on another device: the tab hasn't heard of it (no event)
+        // the clear happened on another device, without an event here
         const clearedAt = T0 + 100 * HOUR;
         shared.sync = { vw_meta: { version: 2, clearedAt } };
 
-        expect(await tabSyncs(shared, tab)).toBeGreaterThan(0);
+        expect(await writerPass(shared)).toBe(true);
 
         expectNoClearedAtNextToHistory(shared, clearedAt);
         expect(syncEntries(shared.sync)).toEqual([]);
@@ -559,7 +536,7 @@ describe('B. Clear all watched videos', () => {
         await clearAll(page, scope);
 
         const batchChanges = shared.log.slice(logStart).filter(entry =>
-            entry.context === 'settings' && entry.area === 'sync' &&
+            entry.context === 'writer' && entry.area === 'sync' &&
             entry.changed.some(key => /^vw_\d+$/.test(key)));
         const first = batchChanges[0];
         // every batch there was (propagate also empties the keys a context might add meanwhile)
@@ -597,7 +574,8 @@ describe('B. Clear all watched videos', () => {
             sync: { vw_meta: { version: 2 }, vw_0: ['wshort:abc', 'x' + vid(1) + ':abc', 'w' + vid(2) + ':abc', 'w' + vid(3) + 'X'] },
         });
         await loadTab(shared);
-        expect(Object.keys(shared.local)).toEqual(['w' + vid(2)]);
+        expect(historyKeys(shared.local)).toEqual(['w' + vid(2)]);
+        expect(Object.keys(shared.local).filter(key => !HISTORY_KEY.test(key))).toEqual(['history.writer']);
     });
 
     test.each([
@@ -607,7 +585,7 @@ describe('B. Clear all watched videos', () => {
         const shared = seed();
         const page = loadSettingsPage(shared);
         const before = clone({ sync: shared.sync, local: shared.local });
-        shared.faults.push({ match: call => call.context === 'settings' && match(call), message: 'read failed' });
+        shared.faults.push({ match: call => call.context === 'writer' && match(call), message: 'read failed' });
 
         await clearAll(page, 'both');
 
@@ -619,14 +597,15 @@ describe('B. Clear all watched videos', () => {
     test.each([
         ['both', 'sync remove', call => call.area === 'sync' && call.method === 'remove'],
         ['both', 'local remove', call => call.area === 'local' && call.method === 'remove'],
-        ['propagate', 'sentinel write', call => call.area === 'local' && call.method === 'set'],
+        ['propagate', 'count of the calls', call => call.area === 'local' && call.method === 'set'],
+        ['propagate', 'sentinel write', call => call.area === 'local' && call.method === 'set' && 'vw_last_cleared' in call.arg],
         ['propagate', 'sync set', call => call.area === 'sync' && call.method === 'set'],
         ['propagate', 'local remove', call => call.area === 'local' && call.method === 'remove'],
     ])('#11 %s: a failing %s stops the clear with an error toast', async (scope, label, match) => {
         const shared = seed();
         const page = loadSettingsPage(shared);
         const logStart = shared.log.length;
-        shared.faults.push({ match: call => call.context === 'settings' && match(call), message: 'write failed' });
+        shared.faults.push({ match: call => call.context === 'writer' && match(call), message: 'write failed' });
 
         await clearAll(page, scope);
 
@@ -646,6 +625,7 @@ describe('B. Clear all watched videos', () => {
         const synced = localHistory(5);
         const shared = createSharedStorage({ local, sync: syncOf(synced) });
         const tab = await loadTab(shared);
+        shared.sync = syncOf(synced);
         const page = loadSettingsPage(shared);
 
         await clearAll(page, 'local');
@@ -653,7 +633,7 @@ describe('B. Clear all watched videos', () => {
         expect(lastToast()).toEqual({ text: 'Cleared local watched video data', error: false });
         // the history in sync comes back on the next load, the rest is gone
         expect(memoryHistory(tab)).not.toHaveProperty('w' + vid(9));
-        await tabSyncs(shared, tab);
+        await writerPass(shared);
         expect(syncEntries(shared.sync).some(entry => entry.startsWith('w' + vid(9)))).toBe(false);
         expect(historyKeys(shared.local)).not.toContain('w' + vid(9));
         expect(junkKeys(shared.local)).toEqual([]);
@@ -669,12 +649,9 @@ describe('C. Force Pull', () => {
         const remote = localHistory(6);
         const shared = seed(syncOf(remote));
         const page = loadSettingsPage(shared);
-        await page.context.loadWatchedVideos();
-        await settle();
         const localBefore = clone(shared.local);
-        const memoryBefore = memoryHistory(page);
         shared.faults.push({
-            match: call => call.context === 'settings' && call.area === 'sync' && call.method === 'get',
+            match: call => call.context === 'writer' && call.area === 'sync' && call.method === 'get',
             message: 'sync unavailable',
         });
 
@@ -682,7 +659,6 @@ describe('C. Force Pull', () => {
         await settle();
 
         expect(shared.local).toEqual(localBefore);
-        expect(memoryHistory(page)).toEqual(memoryBefore);
         expect(result().textContent).toBe('Force pull failed: sync unavailable');
         expect(result().className).toContain('sync-result--error');
     });
@@ -779,15 +755,14 @@ describe('C. Force Pull', () => {
         expect(historyOf(shared.local)).toEqual(remote);
         expect(shared.local.settings_cache).toEqual({ a: 1 });
         expect(shared.local.vw_last_cleared).toBe(5);
-        expect(memoryHistory(page)).toEqual(remote);
         expect(junkKeys(shared.local)).toEqual([]);
         expect(result().textContent).toBe('Pulled 6 videos from sync storage');
         expect(result().className).toContain('sync-result--success');
         expect(document.getElementById('local-video-count').textContent).toBe('6');
         // built from the snapshot it validated: one read of sync before it writes
-        const firstWrite = shared.calls.findIndex(call => call.context === 'settings' && call.method === 'set');
+        const firstWrite = shared.calls.findIndex(call => call.context === 'writer' && call.method === 'set');
         expect(shared.calls.slice(0, firstWrite).filter(call =>
-            call.context === 'settings' && call.area === 'sync' && call.method === 'get')).toHaveLength(1);
+            call.context === 'writer' && call.area === 'sync' && call.method === 'get')).toHaveLength(1);
     });
 
     test('#16 applies a newer clear sentinel from sync', async () => {
@@ -807,15 +782,14 @@ describe('C. Force Pull', () => {
         const local = localHistory(4, { start: 100 });
         const shared = seed(syncOf(remote), local);
         const page = loadSettingsPage(shared);
-        await page.context.loadWatchedVideos();
-        await settle();
+        await writerPass(shared);
         const localBefore = clone(shared.local);
         const logStart = shared.log.length;
         shared.faults.push({
-            match: call => call.context === 'settings' && call.area === 'local' && call.method === 'set',
+            match: call => call.context === 'writer' && call.area === 'local' && call.method === 'set',
             message: 'quota',
         });
-        // loadWatchedVideos() above already merged sync into local; pull from different history
+        // the pass above already merged sync into local; pull from different history
         const fresh = localHistory(3, { start: 300 });
         shared.sync = syncOf(fresh);
 
@@ -823,7 +797,6 @@ describe('C. Force Pull', () => {
         await settle();
 
         expect(shared.local).toEqual(localBefore);
-        expect(memoryHistory(page)).toEqual(historyOf(shared.local));
         expect(result().textContent).toBe('Force pull failed: quota');
         expect(result().textContent).not.toMatch(/Pulled/);
         const oldKeys = historyKeys(localBefore);
@@ -865,28 +838,27 @@ describe('C. Force Pull', () => {
         await settle();
 
         expect(memoryHistory(tab)).toEqual(remote);
-        expect(await tabSyncs(shared, tab)).toBeGreaterThan(0);
+        expect(await writerPass(shared)).toBe(true);
         expect(syncEntries(shared.sync).some(entry => entry.startsWith('w' + vid(100)))).toBe(false);
         expect(historyOf(shared.local)).toEqual(remote);
     });
 
-    test('#18 a second context\'s pending throttled sync is cancelled', async () => {
+    test('#18 a mark recorded before the pull and not synced yet does not come back, nor does what is replaced', async () => {
         const remote = localHistory(6);
         const local = localHistory(4, { start: 100 });
         const shared = seed({}, local);
         const tab = await loadTab(shared);
         shared.sync = syncOf(remote);
-        // a sync throttled for later
-        tab.run('lastSyncUpdate = Date.now()');
-        tab.context.syncWatchedVideos();
+        tab.context.watchVideo('m0000000001');
+        await settle();
+        expect(shared.local).toHaveProperty('wm0000000001');
         const page = loadSettingsPage(shared);
 
         await page.context.forcePullFromSync();
         await settle();
-        await new Promise(resolve => setTimeout(resolve, 1100));
-        await settle();
+        await writerPass(shared);
 
-        expect(syncEntries(shared.sync).some(entry => entry.startsWith('w' + vid(100)))).toBe(false);
+        expect(syncEntries(shared.sync)).toEqual(syncEntries(syncOf(remote)));
         expect(historyOf(shared.local)).toEqual(remote);
     });
 });
@@ -943,7 +915,7 @@ describe('D. Export / import', () => {
         }));
 
         expect(historyOf(shared.local)).toEqual({ ['w' + vid(1)]: T0, ['w' + vid(2)]: T0 - HOUR });
-        expect(Object.keys(shared.local).filter(key => !HISTORY_KEY.test(key))).toEqual([]);
+        expect(Object.keys(shared.local).filter(key => !HISTORY_KEY.test(key)).sort()).toEqual(['history.writer', 'vw_dirty']);
         expect(lastToast().text).toMatch(/^Imported 2 videos/);
     });
 
@@ -1005,7 +977,7 @@ describe('D. Export / import', () => {
         await importFile(page, text);
 
         expect(shared.local).toEqual(local);
-        expect(syncWrites(shared, 'settings')).toEqual([]);
+        expect(syncWrites(shared, 'writer')).toEqual([]);
         expect(lastToast().error).toBe(true);
         expect(lastToast().text).toContain(message);
     });
@@ -1034,7 +1006,7 @@ describe('Review findings', () => {
         const shared = createSharedStorage({ local, sync: syncOf(remote, { perBatch: 300 }) });
         const page = loadSettingsPage(shared);
         shared.faults.push({
-            match: call => call.context === 'settings' && call.area === 'local' && call.method === 'set',
+            match: call => call.context === 'writer' && call.area === 'local' && call.method === 'set',
             message: 'quota',
         });
 
@@ -1044,7 +1016,7 @@ describe('Review findings', () => {
         expect(historyOf(shared.local)).toEqual(local);
         expect(result().textContent).toBe('Force pull failed: quota');
         // the new history goes in with one write
-        expect(shared.calls.filter(call => call.context === 'settings' && call.area === 'local' && call.method === 'set')).toHaveLength(1);
+        expect(shared.calls.filter(call => call.context === 'writer' && call.area === 'local' && call.method === 'set')).toHaveLength(1);
     });
 
     test('#14 the same operation listed twice keeps its newer time, whatever the order', async () => {
@@ -1077,7 +1049,7 @@ describe('Review findings', () => {
         expect(() => page.context.parseSyncHistory(clone(shared.sync))).not.toThrow();
     });
 
-    test.each(['set', 'remove'])('#24 an import whose storage.local %s fails does not delete the stored operation or report success', async (method) => {
+    test.each(['set', 'remove'])('#24 an import whose storage.local %s fails does not report success', async (method) => {
         const stored = { ['w' + vid(1)]: T0 };
         const shared = createSharedStorage({ local: stored, sync: syncOf(stored) });
         const page = loadSettingsPage(shared);
@@ -1086,31 +1058,38 @@ describe('Review findings', () => {
             value: [{ text: async () => JSON.stringify({ ['n' + vid(1)]: T0 + HOUR }) }],
         });
         shared.faults.push({
-            match: call => call.context === 'settings' && call.area === 'local' && call.method === method,
+            match: call => call.context === 'writer' && call.area === 'local' && call.method === method,
             message: 'quota',
         });
 
         await page.context.importVideos();
         await settle();
 
-        expect(historyOf(shared.local)).toEqual(stored);
-        expect(memoryHistory(page)).toEqual(stored);
+        // the stored operation is still there; if the imported one was stored too, it wins (and the
+        // next pass cleans up)
+        const imported = method === 'set' ? {} : { ['n' + vid(1)]: T0 + HOUR };
+        expect(historyOf(shared.local)).toEqual({ ...stored, ...imported });
         expect(syncEntries(shared.sync)).toEqual([packed('w' + vid(1), T0)]);
         expect(lastToast().error).toBe(true);
+        expect(lastToast().text).toMatch(method === 'set' ? /^Could not import the videos: quota/ : /^Imported on this device, but not written to sync storage yet.*quota/);
+
+        shared.writer.run('writerState && (writerState.retryAt = 0)');
+        await writerPass(shared);
+        expect(historyOf(shared.local)).toEqual(method === 'set' ? stored : imported);
+        expect(syncEntries(shared.sync)).toHaveLength(1);
+        expect(syncEntries(shared.sync)[0]).toMatch(method === 'set' ? /^w/ : /^n/);
     });
 
     test('#24 an import does nothing when the history cannot be read', async () => {
         const stored = { ['w' + vid(1)]: T0 + HOUR };
         const shared = createSharedStorage({ local: stored, sync: syncOf(stored) });
         const page = loadSettingsPage(shared);
-        await page.context.loadWatchedVideos();
-        await settle();
         Object.defineProperty(document.getElementById('watched.import.file'), 'files', {
             configurable: true,
             value: [{ text: async () => JSON.stringify({ ['n' + vid(1)]: T0 + 2 * HOUR }) }],
         });
         shared.faults.push({
-            match: call => call.context === 'settings' && call.area === 'local' && call.method === 'get' && call.arg === null,
+            match: call => call.context === 'writer' && call.area === 'local' && call.method === 'get' && call.arg === null,
             message: 'read failed',
         });
 
@@ -1125,10 +1104,8 @@ describe('Review findings', () => {
         const local = localHistory(5);
         const shared = createSharedStorage({ local, sync: syncOf(local) });
         const page = loadSettingsPage(shared);
-        await page.context.loadWatchedVideos();
-        await settle();
         shared.faults.push({
-            match: call => call.context === 'settings' && call.area === 'local' && call.method === 'get' && call.arg === null,
+            match: call => call.context === 'writer' && call.area === 'local' && call.method === 'get' && call.arg === null,
             message: 'read failed',
         });
         document.getElementById('clear-oldest-count').value = '2';
@@ -1140,46 +1117,32 @@ describe('Review findings', () => {
         expect(result().textContent).toMatch(/^Failed to clear videos: /);
     });
 
-    test.each(['both', 'sync', 'propagate'])('#9 %s: a batch another context adds after the page read sync does not outlive the clear', async (scope) => {
+    test.each(['both', 'sync', 'propagate'])('#9 %s: a batch another device adds after the writer read sync is noticed: no success, and the next try clears it too', async (scope) => {
         const local = localHistory(30);
         const shared = createSharedStorage({ local, sync: syncOf(local) });
         const page = loadSettingsPage(shared);
         const late = packed('w' + remoteVid(1), T0);
-        // after the page's read of sync storage, before its first write to it
+        // after the writer's read of sync storage, before its first write to it
         shared.hooks.push({
-            match: call => call.context === 'settings' && call.area === 'sync' && call.method !== 'get',
+            match: call => call.context === 'writer' && call.area === 'sync' && call.method !== 'get',
             fn: () => { shared.sync.vw_3 = [late]; },
         });
         const logStart = shared.log.length;
 
         await clearAll(page, scope);
 
+        expect(lastToast().error).toBe(true);
+        expect(lastToast().text).toContain('another device wrote to sync storage');
+        expect(historyOf(shared.local)).toEqual(local);
+
+        await clearAll(page, scope);
         expect(lastToast().error).toBe(false);
         expect(syncEntries(shared.sync)).toEqual([]);
+        // never the new sentinel next to anything but that late batch
         for (const snapshot of shared.log.slice(logStart)) {
-            // never packed batches without vw_meta, never the new sentinel next to a batch
-            if (syncEntries(snapshot.sync).length > 0) {
-                expect(snapshot.sync.vw_meta).toEqual({ version: 2 });
+            if (snapshot.sync.vw_meta && snapshot.sync.vw_meta.clearedAt) {
+                expect(syncEntries(snapshot.sync).filter(entry => entry !== late)).toEqual([]);
             }
         }
-    });
-
-    test('#18 a context that writes the old history to sync during the pull: Force Pull does not report success', async () => {
-        const remote = localHistory(3);
-        const local = { ...remote, ...localHistory(4, { start: 100 }) };
-        const shared = createSharedStorage({ local, sync: syncOf(remote) });
-        const tab = await loadTab(shared);
-        const page = loadSettingsPage(shared);
-        // local is replaced; before the other contexts are told, the tab syncs what it has in memory
-        shared.hooks.push({
-            match: call => call.context === 'settings' && call.area === 'local' && call.method === 'set' && 'vw_local_reset' in call.arg,
-            fn: () => tabSyncs(shared, tab),
-        });
-
-        await page.context.forcePullFromSync();
-        await settle();
-
-        expect(result().textContent).toMatch(/^Force pull failed: /);
-        expect(result().textContent).not.toMatch(/Pulled/);
     });
 });

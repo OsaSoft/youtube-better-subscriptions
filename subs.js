@@ -115,20 +115,16 @@ function markAllAsWatched(event) {
         if (entry) {
             // another card of a video this batch just marked
             entry.items.push(item);
-            vid.markWatched({sync: false});
+            vid.markWatched();
             continue;
         }
         // videos already watched aren't part of the batch: Undo leaves them watched
         let wasWatched = vid.isStored;
-        vid.markWatched({sync: false});
+        vid.markWatched();
         let markedAt = watchedVideos['w' + vid.videoId];
         if (!wasWatched && markedAt) {
             batch.set(vid.videoId, {markedAt, items: [item]});
         }
-    }
-    // once for the whole batch, not once per video, and not at all when nothing changed
-    if (batch.size > 0) {
-        syncWatchedVideos();
     }
     // now rather than at the next scan, so no empty shelf stays on screen
     hideEmptyShelves();
@@ -150,9 +146,8 @@ function undoMarkAllAsWatched(batch) {
         if (watchedVideos['w' + videoId] !== markedAt) {
             continue;
         }
-        // At least a second after the batch: sync keeps whole seconds, and on a tie other devices
-        // keep "watched" (see mergeSyncedVideoOperation). Marking it watched again within that
-        // second keeps "unwatched" on other devices.
+        // At least a second after the batch: sync keeps whole seconds, and on a tie every device keeps
+        // "watched" (see compareOperations)
         unwatchVideo(videoId, Math.max(Date.now(), markedAt + 1000));
         undone++;
         for (let item of items) {
@@ -165,7 +160,6 @@ function undoMarkAllAsWatched(batch) {
     }
 
     if (undone > 0) {
-        syncWatchedVideos();
         // cards of these videos that loaded (and were hidden) after the batch
         shown = showNoLongerWatchedCards() > 0 || shown;
     }

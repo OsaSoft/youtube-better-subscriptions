@@ -56,16 +56,15 @@ function relink(item, href) {
     item.querySelectorAll('a[data-video-link]').forEach(a => a.setAttribute('href', href));
 }
 
-// Runs action, waits past the sync throttle and checks nothing was written to sync storage
-async function expectNoSyncWrite(action) {
-    // a sync still pending from before goes first
-    jest.advanceTimersByTime(2 * WATCHED_SYNC_THROTTLE);
+// Runs action and checks it recorded nothing: no write of the history (vw_dirty goes with each), so
+// nothing for the background to sync
+async function expectNothingRecorded(action) {
+    const recorded = () => browser.storage.local.set.mock.calls.filter(([items]) => 'vw_dirty' in items).length;
     await flush();
-    const writes = browser.storage.sync.set.mock.calls.length;
+    const before = recorded();
     await action();
-    jest.advanceTimersByTime(2 * WATCHED_SYNC_THROTTLE);
     await flush();
-    expect(browser.storage.sync.set.mock.calls.length).toBe(writes);
+    expect(recorded()).toBe(before);
 }
 
 function expectNoButtonOrFade(item) {
@@ -164,7 +163,7 @@ describe('a card without a video id (criterion 12)', () => {
 
     test('YouTube showing it watched stores nothing and hides nothing (scan and feed observer)', async () => {
         const html = feedHTML.replace(new RegExp(`(<a href="/watch\\?v=${ONE}"[^>]*>.*?)(</yt-thumbnail-view-model>)`), `$1${PROGRESS_BAR}$2`);
-        await expectNoSyncWrite(async () => {
+        await expectNothingRecorded(async () => {
             await start({ ...AUTO_MARK, html, links: { [ONE]: NOT_A_VIDEO } });
             await settle();
         });
@@ -211,10 +210,10 @@ describe('a card without a video id (criterion 12)', () => {
         expect(storedKeys()).toEqual([]);
     });
 
-    test('"Mark all as watched" with only it to mark writes nothing to sync', async () => {
+    test('"Mark all as watched" with only it to mark records nothing', async () => {
         await start({ local: { ['w' + TWO]: 1000, ['w' + THREE]: 1000, wtestCow_004: 1000, wtestCowS_01: 1000 },
             links: { [ONE]: NOT_A_VIDEO } });
-        await expectNoSyncWrite(() => ext.markAllAsWatched());
+        await expectNothingRecorded(() => ext.markAllAsWatched());
 
         expect(storedKeys()).toEqual(['w' + TWO, 'w' + THREE, 'wtestCow_004', 'wtestCowS_01'].sort());
         expectNoButtonOrFade(cards[ONE]);
@@ -238,7 +237,7 @@ describe('a card without a video id (criterion 12)', () => {
         expect(leftover).not.toBeNull();
 
         relink(cards[ONE], NOT_A_VIDEO);
-        await expectNoSyncWrite(async () => {
+        await expectNothingRecorded(async () => {
             leftover.click();
             await flush();
         });
@@ -254,7 +253,7 @@ describe('a card without a video id (criterion 12)', () => {
         expect(leftover).not.toBeNull();
 
         relink(cards[ONE], '/@TestChannelOne');
-        await expectNoSyncWrite(async () => {
+        await expectNothingRecorded(async () => {
             leftover.click();
             await flush();
         });
@@ -271,7 +270,7 @@ describe('a card without a video id (criterion 12)', () => {
         expect(storedKeys()).toEqual(['w' + ONE]);
 
         relink(cards[ONE], NOT_A_VIDEO);
-        await expectNoSyncWrite(async () => {
+        await expectNothingRecorded(async () => {
             await settle();
             await settle();
         });

@@ -247,7 +247,6 @@ describe('Video.shouldHide with channel exceptions', () => {
         global.buildMarkWatchedButton = jest.fn(() => document.createElement('div'));
         global.processSections = jest.fn();
         global.watchVideo = jest.fn();
-        global.syncWatchedVideos = jest.fn();
         Object.assign(global, {
             hideWatched: false, hidePremieres: false, hideShorts: false, hideLives: false,
             hideMembersOnly: false, hideCollabsUnsubscribed: false,
@@ -500,7 +499,6 @@ describe('Video.shouldHide: the channel of a card', () => {
         global.buildMarkWatchedButton = jest.fn(() => document.createElement('div'));
         global.processSections = jest.fn();
         global.watchVideo = jest.fn();
-        global.syncWatchedVideos = jest.fn();
         Object.assign(global, { hideWatched: false, hideShorts: false, hideCollabsUnsubscribed: false }, ALL_THREE);
         loadUtil();
         brwsr._setSyncStore({ channel_exceptions: exceptions });

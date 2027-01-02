@@ -18,7 +18,8 @@ const {
 } = require('./helpers');
 
 const FEED = 'subscription-feed-2026.html';
-const THROTTLE = 1000;
+// a mark has been through the writer by then
+const SYNCED = 5000;
 const SCAN = 3000;
 
 // Every test starts by checking that the pages it needs loaded: on another checkout
@@ -34,14 +35,18 @@ function expectSettingsPageShown(settings) {
     expect(settings.$('.settings-list').classList.contains('hidden')).toBe(false);
 }
 
+// The context that carries out the settings page's actions: the background's writer, or on a checkout
+// from before it the page itself
+const actor = world => (world.contexts.find(context => context.name === 'background').scripts.includes('pages/historyWriter.js') ? 'background' : 'settings');
+
 describe('#326 "Clear both" while a YouTube tab is open', () => {
     // The tab hears of the clear as one change event per key of sync storage, and reads storage
     // between them. Both orders of the writer's answer and the events.
     test.each(['events-first', 'answer-first'])('nothing of the cleared history comes back (%s)', async (order) => {
         const local = localHistory(30);
-        const world = createWorld({ local, sync: syncOf(local), eventsPerKey: true, order });
+        const world = createWorld({ local, sync: syncOf(local), eventsPerKey: true, order, background: true });
         const tab = await world.openTab(FEED_URL, { fixture: FEED });
-        await world.advance(THROTTLE + 1);
+        await world.advance(SYNCED);
         expectFeedTabRunning(tab);
         expect(memoryHistory(tab)).toEqual(local);
         const settings = await world.openSettings();
@@ -53,10 +58,10 @@ describe('#326 "Clear both" while a YouTube tab is open', () => {
         settings.fill('input[name="clear-scope"][value="both"]', true);
         settings.click('#modal-confirm');
         await world.settle();
-        // whatever the tab does by itself afterwards: reloads, throttled writes
-        await world.advance(10 * THROTTLE);
+        // whatever the tab does by itself afterwards: reloads, writes
+        await world.advance(2 * SYNCED);
 
-        expect(world.storage.ops({ context: 'settings', area: 'sync', method: 'remove' }).length).toBeGreaterThan(0);
+        expect(world.storage.ops({ context: actor(world), area: 'sync', method: 'remove' }).length).toBeGreaterThan(0);
         expect({
             local: historyOf(world.storage.local),
             sync: syncOperations(world.storage.sync),
@@ -66,7 +71,7 @@ describe('#326 "Clear both" while a YouTube tab is open', () => {
 
         // and the tab's next write doesn't bring it back
         tab.click(eye(card(tab, 'testVid_001')));
-        await world.advance(10 * THROTTLE);
+        await world.advance(2 * SYNCED);
         expect(Object.keys(historyOf(world.storage.local))).toEqual(['wtestVid_001']);
         expect(syncOperations(world.storage.sync)).toEqual(['wtestVid_001']);
     });
@@ -78,19 +83,19 @@ describe('#326 Force Pull when sync storage can\'t be read', () => {
         const other = localHistory(3, { start: 100 });
         const world = createWorld({ local, sync: syncOf(other) });
         const settings = await world.openSettings();
+        world.startBackground();
         await world.settle();
         expectSettingsPageShown(settings);
         const before = world.storage.ops().length;
 
-        world.storage.fail({ context: 'settings', area: 'sync', method: 'get', key: null }, 'Sync is unavailable');
+        world.storage.fail({ context: actor(world), area: 'sync', method: 'get', key: null }, 'Sync is unavailable');
         settings.click('#force-pull');
         await world.settle();
-        await world.advance(10 * THROTTLE);
 
         const since = world.storage.ops().slice(before);
         // the read that failed is Force Pull's
         expect(since.filter(op => op.error).map(op => [op.context, op.area, op.method, op.error]))
-            .toEqual([['settings', 'sync', 'get', 'Sync is unavailable']]);
+            .toEqual([[actor(world), 'sync', 'get', 'Sync is unavailable']]);
         expect(historyOf(world.storage.local)).toEqual(local);
         expect(since.filter(op => op.area === 'local' && op.method !== 'get')).toEqual([]);
         const result = settings.$('#sync-result');
@@ -109,9 +114,9 @@ describe('#327 an explicit "unwatched" against YouTube\'s progress bar', () => {
     const stored = { local: { settings_cache: settings }, sync: { settings } };
 
     test('unwatching sticks through the following scans', async () => {
-        const world = createWorld(stored);
+        const world = createWorld({ ...stored, background: true });
         const tab = await world.openTab(FEED_URL, { fixture: FEED });
-        await world.advance(THROTTLE + 1);
+        await world.advance(SYNCED);
         expectFeedTabRunning(tab);
         // first contact: YouTube shows it as watched, so it is stored as watched
         expect(Object.keys(historyOf(world.storage.local))).toContain('w' + VIDEO);
@@ -137,9 +142,9 @@ describe('#327 an explicit "unwatched" against YouTube\'s progress bar', () => {
         const feedWithoutCard = pristine.document.body.innerHTML;
         const neighbour = 'testVid_001';
 
-        const world = createWorld({ ...stored, local: { ...stored.local, ['n' + VIDEO]: T0 - HOUR } });
+        const world = createWorld({ ...stored, local: { ...stored.local, ['n' + VIDEO]: T0 - HOUR }, background: true });
         const tab = await world.openTab(FEED_URL, { body: feedWithoutCard });
-        await world.advance(THROTTLE + 1);
+        await world.advance(SYNCED);
         expectFeedTabRunning(tab);
         // nothing has touched the stored "unwatched" while its card was not there
         expect(card(tab, VIDEO)).toBeNull();

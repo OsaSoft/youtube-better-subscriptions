@@ -115,8 +115,12 @@ function createExtensionApi(world, context) {
     const { clock } = world;
     const onMessage = createEvent();
     const onInstalled = createEvent();
+    const onStartup = createEvent();
+    const onAlarm = createEvent();
     context.messageListeners = onMessage.listeners;
     context.installedListeners = onInstalled.listeners;
+    context.startupListeners = onStartup.listeners;
+    context.alarmListeners = onAlarm.listeners;
 
     // Answers an API call as a later task: through the callback, or the returned promise
     function answerLater(label, callback, compute) {
@@ -278,7 +282,7 @@ function createExtensionApi(world, context) {
         // runtime.sendMessage(message[, callback]): to the extension's own pages and background, never
         // to content scripts and never back to the sender
         sendMessage(message, callback) {
-            return send('runtime.sendMessage', () => world.contexts.filter(other => other !== context && other.kind !== 'content'), message, callback);
+            return send('runtime.sendMessage', () => world.wakeBackground('messageListeners').filter(other => other !== context && other.kind !== 'content'), message, callback);
         },
         onMessage: onMessage.api,
     };
@@ -297,6 +301,7 @@ function createExtensionApi(world, context) {
     if (context.kind !== 'content') {
         // not available to content scripts
         runtime.onInstalled = onInstalled.api;
+        runtime.onStartup = onStartup.api;
         runtime.openOptionsPage = callback => {
             if (context.closed) {
                 return undefined;
@@ -304,6 +309,14 @@ function createExtensionApi(world, context) {
             world.optionsPageOpened++;
             return answerLater('runtime.openOptionsPage', callback, () => undefined);
         };
+        if ((world.manifest.permissions || []).includes('alarms')) {
+            api.alarms = {
+                create: (name, info, callback) => answerLater('alarms.create', callback, () => world.setAlarm(name, info)),
+                get: (name, callback) => answerLater('alarms.get', callback, () => JSON.stringify(world.alarms.find(alarm => alarm.name === name))),
+                clear: (name, callback) => answerLater('alarms.clear', callback, () => JSON.stringify(world.clearAlarm(name))),
+                onAlarm: onAlarm.api,
+            };
+        }
         api.tabs = {
             query(queryInfo, callback) {
                 return answerLater('tabs.query', callback, () => JSON.stringify(world.tabs

@@ -28,6 +28,7 @@ function topLevelNames(code) {
 describe('content scripts in one global scope', () => {
     test('the manifest lists route.js before the scripts that use it', () => {
         const route = CONTENT_SCRIPTS.indexOf('route.js');
+        expect(CONTENT_SCRIPTS.indexOf('historyCore.js')).toBeLessThan(CONTENT_SCRIPTS.indexOf('common.js'));
         expect(route).toBeGreaterThan(CONTENT_SCRIPTS.indexOf('common.js'));
         expect(route).toBeGreaterThan(CONTENT_SCRIPTS.indexOf('channelExceptions.js'));
         for (const user of ['videos/Video.js', 'layoutCheck.js', 'vid.js', 'popupStatus.js', 'pageHandler.js']) {
@@ -67,8 +68,8 @@ describe('content scripts in one global scope', () => {
         expect(vm.runInContext('typeof initExtension', context)).toBe('function');
     });
 
-    test('one video-id pattern: only common.js spells out an 11-character id', () => {
+    test('one video-id pattern: only historyCore.js spells out an 11-character id', () => {
         const spelled = CONTENT_SCRIPTS.filter(file => /\{11\}/.test(source(file)));
-        expect(spelled).toEqual(['common.js']);
+        expect(spelled).toEqual(['historyCore.js']);
     });
 });

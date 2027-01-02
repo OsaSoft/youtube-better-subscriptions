@@ -1,5 +1,6 @@
 /**
- * Opt-in storage mock shared by several extension contexts (the settings page, YouTube tabs), closer
+ * Opt-in storage mock shared by several extension contexts (the settings page, YouTube tabs, the
+ * history's writer in the background), closer
  * to the browsers than tests/mocks/browser-api.js:
  * - every call answers asynchronously, through its callback;
  * - storage.onChanged fires for set and remove, in both areas, in every context (the writer's too),
@@ -13,6 +14,9 @@
  * order: "events-first" delivers a change's onChanged events before the writer's callback (as the
  * browsers usually do); "callback-first" answers the callback in a microtask and delivers the events
  * in a later task, so a context can finish a read before it hears of an earlier change.
+ *
+ * runtime.sendMessage reaches the listeners of the other contexts; the context named "settings" is a page
+ * of the extension's for its sender.url, "writer" the background, any other a YouTube tab.
  *
  * Each context is a vm context of its own with the given source files, like a page of the extension.
  * YBS_SOURCE_ROOT points the loader at another checkout (e.g. master's files, to see which tests fail
@@ -34,6 +38,7 @@ function createSharedStorage({ sync = {}, local = {}, order = 'events-first' } =
         local: clone(local),
         order,
         listeners: [], // {context, listener}
+        messageListeners: [], // {context, listener}
         log: [], // {context, area, method, keys, changed, sync, local}
         calls: [], // {context, area, method, arg, seq}
         faults: [], // {match(call), message}
@@ -67,9 +72,26 @@ function createSharedBrowser(shared, contextName) {
     const runtime = {
         lastError: null,
         getManifest: () => ({ version: '1.0.0' }),
+        id: 'test',
         getURL: p => 'chrome-extension://test/' + p,
-        sendMessage: () => Promise.resolve(),
-        onMessage: { addListener() {}, removeListener() {} },
+        sendMessage: message => new Promise((resolve, reject) => setTimeout(() => {
+            const receivers = shared.messageListeners.filter(entry => entry.context !== contextName);
+            if (receivers.length === 0) {
+                reject(new Error('Could not establish connection. Receiving end does not exist.'));
+                return;
+            }
+            const url = contextName === 'settings' ? runtime.getURL('pages/settings/settings.html') : 'https://www.youtube.com/';
+            const answers = receivers.map(({ listener }) => listener(clone(message), { id: 'test', url }, value => setTimeout(() => resolve(clone(value)), 0)));
+            if (!answers.includes(true)) {
+                setTimeout(() => resolve(undefined), 0);
+            }
+        }, 0)),
+        onMessage: {
+            addListener: listener => shared.messageListeners.push({ context: contextName, listener }),
+            removeListener() {},
+        },
+        onInstalled: { addListener() {} },
+        onStartup: { addListener() {} },
     };
 
     const answer = (callback, result, error) => {
@@ -175,6 +197,7 @@ function createSharedBrowser(shared, contextName) {
         runtime,
         i18n: createI18nMock(),
         tabs: { create() {} },
+        alarms: { create() {}, clear() {}, onAlarm: { addListener() {} } },
     };
 }
 

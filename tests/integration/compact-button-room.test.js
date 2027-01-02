@@ -90,7 +90,6 @@ describe.each(layouts)('compact button keeps card text clear (#292), $name', (la
         global.processSections = jest.fn();
         global.watchVideo = jest.fn();
         global.unwatchVideo = jest.fn();
-        global.syncWatchedVideos = jest.fn();
         global.hideWatched = false;
         settings["settings.hide.mark.watched.button"] = false;
         settings["settings.mark.watched.button.compact"] = true;

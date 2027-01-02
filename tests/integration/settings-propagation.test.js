@@ -29,9 +29,9 @@ const ROOT = path.join(__dirname, '../..');
 const SETTINGS_HTML = fs.readFileSync(path.join(ROOT, 'pages/settings/settings.html'), 'utf8');
 const FEED_HTML = fs.readFileSync(path.join(__dirname, '../fixtures/subscription-feed-2026-12-cow.html'), 'utf8');
 // as in settings.html
-const PAGE_FILES = ['util.js', 'common.js', 'channelExceptions.js', 'settingsLoader.js', 'pages/settings/settings.js'];
+const PAGE_FILES = ['util.js', 'historyCore.js', 'common.js', 'channelExceptions.js', 'settingsLoader.js', 'pages/settings/settings.js'];
 // as in manifest.json, without pageHandler.js: the test starts the feed (initSubs) or the video page
-const TAB_FILES = ['util.js', 'common.js', 'channelExceptions.js', 'route.js', 'settingsLoader.js',
+const TAB_FILES = ['util.js', 'historyCore.js', 'common.js', 'channelExceptions.js', 'route.js', 'settingsLoader.js',
     'queries.js', 'subscriptionCache.js', 'videos/Video.js', 'videos/SubscriptionsVideo.js', 'subs-ui.js', 'layoutCheck.js',
     'subs.js', 'vid.js', 'popupStatus.js'];
 
@@ -129,7 +129,7 @@ async function openLoadedPage(shared, name) {
 
 // another device (or a settings tab whose form isn't looked at): writes sync storage only
 function openDevice(shared, name = 'device') {
-    return loadSharedContext(shared, name, ['util.js', 'common.js']);
+    return loadSharedContext(shared, name, ['util.js', 'historyCore.js', 'common.js']);
 }
 async function saveElsewhere(device, settings) {
     await new Promise(resolve => device.browser.storage.sync.set({ settings }, resolve));

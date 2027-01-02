@@ -124,6 +124,7 @@ function describeError(error) {
  * or this repository
  * @param {boolean} [options.promiseListeners] whether an onMessage listener may answer by
  * returning a promise; default: only in Firefox
+ * @param {boolean} [options.background] start the background at once, as a browser does
  * @param {boolean} [options.echo] print the contexts' console output (or set YBS_HARNESS_ECHO=1)
  */
 function createWorld(options = {}) {
@@ -159,10 +160,13 @@ function createWorld(options = {}) {
         errors: [],
         /** failed calls whose callback never read runtime.lastError: {context, message} */
         uncheckedLastErrors: [],
+        /** names of the pages made with openBlank() */
+        blankPages: new Set(),
         closed: false,
     };
     world.storage = createStorage({
         clock, flavour, sync: options.sync, local: options.local, order: options.order, eventsPerKey: options.eventsPerKey,
+        beforeEvent: () => { world.wakeBackground('storage'); },
     });
     // the extension pages' localStorage: one per profile, shared by all of them
     const extensionLocalStorage = new Map();
@@ -196,6 +200,75 @@ function createWorld(options = {}) {
         return promise;
     }
     world.loaded = () => Promise.allSettled([...loads]);
+
+    // --- alarms and the background's life ---
+
+    /** The alarms the extension has set: {name, scheduledTime, periodInMinutes}. They outlive the background. */
+    world.alarms = [];
+    const alarmTimers = clock.timersFor(null);
+    const alarmIds = new Map();
+    world.clearAlarm = name => {
+        const index = world.alarms.findIndex(alarm => alarm.name === name);
+        if (index === -1) {
+            return false;
+        }
+        world.alarms.splice(index, 1);
+        alarmTimers.clearTimeout(alarmIds.get(name));
+        return true;
+    };
+    world.setAlarm = (name, info) => {
+        const period = info.periodInMinutes;
+        const delay = info.delayInMinutes === undefined ? period : info.delayInMinutes;
+        if (typeof name !== 'string' || !(delay > 0)) {
+            throw new TypeError('alarms.create needs a name and delayInMinutes or periodInMinutes');
+        }
+        world.clearAlarm(name);
+        const alarm = { name, scheduledTime: clock.now() + delay * 60000, periodInMinutes: period };
+        world.alarms.push(alarm);
+        const ring = () => {
+            const json = JSON.stringify(alarm);
+            if (period === undefined) {
+                world.clearAlarm(name);
+            } else {
+                alarm.scheduledTime += period * 60000;
+                alarmIds.set(name, alarmTimers.setTimeout(ring, period * 60000));
+            }
+            for (const context of world.wakeBackground('alarmListeners').filter(other => other.kind !== 'content')) {
+                clock.queueTask(context, 'alarms.onAlarm to ' + context.name, () => {
+                    for (const listener of [...context.alarmListeners]) {
+                        context.guard('alarms.onAlarm listener', () => listener(context.parse(json)));
+                    }
+                });
+            }
+        };
+        alarmIds.set(name, alarmTimers.setTimeout(ring, delay * 60000));
+    };
+
+    // which events start the background again after stopBackground(), or null
+    let wakesFor = null;
+    /**
+     * Stops the background as a browser does when it is idle (or when it likes): what it was doing never
+     * continues. The next event it had a listener for (a storage change, a message, an alarm) starts it again.
+     */
+    world.stopBackground = () => {
+        const background = world.contexts.find(context => context.kind === 'background');
+        if (!background) {
+            throw new Error('The background is not running');
+        }
+        wakesFor = {
+            storage: world.storage.isListening(background),
+            messageListeners: background.messageListeners.length > 0,
+            alarmListeners: background.alarmListeners.length > 0,
+        };
+        background.close();
+    };
+    // Starts a stopped background if it listens to such events; returns the contexts
+    world.wakeBackground = event => {
+        if (wakesFor && wakesFor[event]) {
+            world.startBackground();
+        }
+        return world.contexts;
+    };
 
     // --- contexts ---
 
@@ -658,6 +731,7 @@ function createWorld(options = {}) {
      * API (context.api), for probing the API and for the harness's own tests.
      */
     world.openBlank = (name = 'blank') => {
+        world.blankPages.add(name);
         const context = domContext(name, 'page', world.extensionBase + name + '.html', '<!DOCTYPE html><html><head></head><body></body></html>');
         context.setReadyState('complete');
         return context;
@@ -674,6 +748,7 @@ function createWorld(options = {}) {
      * @returns the background's context; install(details) fires runtime.onInstalled
      */
     world.startBackground = () => {
+        wakesFor = null;
         const background = manifest.background || {};
         let context;
         if (flavour === 'chrome') {
@@ -691,6 +766,17 @@ function createWorld(options = {}) {
             Object.assign(realm, { URL, URLSearchParams, TextEncoder, TextDecoder, structuredClone, atob, btoa });
             realm.queueMicrotask = callback => queueMicrotask(() => context.guard('microtask', callback));
             realm.performance = { now: context.timers.performanceNow };
+            // runs the files at once in the worker's scope; an exception in one is the caller's
+            realm.importScripts = (...urls) => {
+                for (const url of urls) {
+                    const file = extensionFile(new URL(url, context.url()).href);
+                    if (!file || !fs.existsSync(file)) {
+                        throw context.newError('Failed to load ' + url);
+                    }
+                    context.scripts.push(path.relative(root, file).split(path.sep).join('/'));
+                    compile(file).runInContext(global);
+                }
+            };
             context.runScript(path.join(root, background.service_worker));
         } else {
             const files = background.scripts || [];
@@ -701,6 +787,14 @@ function createWorld(options = {}) {
             }
             context.setReadyState('complete');
         }
+        /** Fires runtime.onStartup: the browser was started */
+        context.startup = () => {
+            clock.queueTask(context, 'runtime.onStartup', () => {
+                for (const listener of [...context.startupListeners]) {
+                    context.guard('runtime.onStartup listener', () => listener());
+                }
+            });
+        };
         /** Fires runtime.onInstalled, e.g. install({reason: "install"}) or {reason: "update", previousVersion} */
         context.install = (details = { reason: 'install' }) => {
             const json = JSON.stringify(details);
@@ -813,6 +907,9 @@ function createWorld(options = {}) {
     }
     openWorlds.add(world);
     worldsMade.add(world);
+    if (options.background) {
+        world.startBackground();
+    }
     return world;
 }
 

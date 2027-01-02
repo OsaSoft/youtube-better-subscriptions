@@ -157,7 +157,7 @@ describe('settings page counts in German', () => {
         const common = loadCommon();
         const local = {};
         for (let i = 0; i < 1234; i++) {
-            local['w' + String(i).padStart(11, '0')] = 1;
+            local['w' + String(i).padStart(11, '0')] = 1000;
         }
         brwsr._setLocalStore(local);
         const page = loadSource('pages/settings/settings.js', {
@@ -165,11 +165,8 @@ describe('settings page counts in German', () => {
             logError: global.logError,
             brwsr: global.brwsr,
             syncStorageGet: global.syncStorageGet,
-            localStorageGet: global.localStorageGet,
-            getSyncCountWarning: common.getSyncCountWarning,
             getSyncDiagnostics: common.getSyncDiagnostics,
             SYNC_QUOTA_BYTES: readBinding(common, 'SYNC_QUOTA_BYTES'),
-            VIDEO_WATCH_KEY: readBinding(common, 'VIDEO_WATCH_KEY'),
         });
 
         await page.runSyncDiagnostics();

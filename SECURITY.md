@@ -9,6 +9,7 @@ This document describes the security model of YouTube Better Subscriptions and p
 This extension requests only the permissions it needs:
 
 - **storage**: To save your watched videos list and settings (synced across browsers via your browser account)
+- **alarms**: To finish writing your watched videos to sync storage when the browser stopped the extension's background script in between
 - **Host permissions**: Limited to YouTube domains (`*://*.youtube.com/*`) only
 
 The extension cannot:

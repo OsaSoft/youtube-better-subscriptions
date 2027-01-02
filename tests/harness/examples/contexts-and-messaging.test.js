@@ -35,14 +35,14 @@ describe('contexts of one profile', () => {
     });
 
     test('a video marked in one tab reaches the other tab\'s memory with the change event, not before', async () => {
-        const world = createWorld();
+        const world = createWorld({ background: true });
         const tabA = await world.openTab(FEED_URL, { name: 'tabA', fixture: FEED });
         const tabB = await world.openTab(FEED_URL, { name: 'tabB', fixture: FEED });
-        await world.advance(1001);
-        const event = world.storage.hold({ stage: 'event', to: 'tabB', area: 'sync' });
+        await world.advance(1000);
+        const event = world.storage.hold({ stage: 'event', to: 'tabB', area: 'local', key: 'wtestVid_001' });
 
         tabA.click(cardOf(tabA, 'testVid_001').querySelector('#' + PREFIX + 'mark-watched'));
-        await world.advance(1001);
+        await world.advance(1000);
         // stored, synced, and tab A knows; tab B has not heard yet
         expect(world.storage.sync.vw_0).toHaveLength(1);
         expect(tabA.get('watchedVideos')).toHaveProperty('wtestVid_001');
