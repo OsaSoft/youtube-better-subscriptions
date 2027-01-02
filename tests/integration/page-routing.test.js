@@ -44,6 +44,7 @@ function openTab(url, settings = {}) {
         settings: { ...DEFAULT_SETTINGS, 'settings.warn.layout.break': true, ...settings },
         settingsLoaded: true,
         settingsLoadedCallbacks: [],
+        settingsReady: Promise.resolve(),
         // the feed (subs.js, subs-ui.js), not part of this test
         feedObserver: null,
         hideWatched: true,

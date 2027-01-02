@@ -3,12 +3,12 @@
  * used to check that turned out fine. See audit-findings.test.js for how knownBug() tests read.
  */
 
-const { createWorld, knownBug, SYNC_LIMITS } = require('..');
+const { createWorld, SYNC_LIMITS } = require('..');
 const { localHistory, syncOperations } = require('./helpers');
 
-describe('(a) the settings page loads common.js and settingsLoader.js before util.js', () => {
+describe('(a) the settings page loaded common.js and settingsLoader.js before util.js', () => {
     // settingsLoader.js starts reading storage as it loads, and loadSettings() calls log() from
-    // util.js, two <script> tags further down, as soon as the answer is in
+    // util.js, which was a <script> tag further down, as soon as the answer is in
     const stored = { local: { settings_cache: { 'settings.hide.shorts': true } }, sync: { settings: { 'settings.hide.shorts': true } } };
 
     async function scenario() {
@@ -18,7 +18,6 @@ describe('(a) the settings page loads common.js and settingsLoader.js before uti
         await world.settle();
         expect(settings.scripts).toContain('settingsLoader.js');
         expect(settings.scripts).toContain('util.js');
-        expect(settings.scripts.indexOf('settingsLoader.js')).toBeLessThan(settings.scripts.indexOf('util.js'));
         // the crash this finding is about, and no other error: anything else fails the test
         const crashes = world.takeErrors(/ReferenceError: log is not defined/, { context: 'settings', kind: 'rejection' });
         if (crashes.length === 0) {
@@ -30,7 +29,9 @@ describe('(a) the settings page loads common.js and settingsLoader.js before uti
         return { world, settings, crashes };
     }
 
-    knownBug('harness finding (a)', 'the settings show whenever the storage answer arrives', scenario, ({ crashes }) => {
+    // harness finding (a), fixed: util.js comes first
+    test('the settings show whenever the storage answer arrives', async () => {
+        const { crashes } = await scenario();
         expect(crashes.map(entry => entry.kind + ': ' + entry.text)).toEqual([]);
     });
 

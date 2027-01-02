@@ -102,7 +102,8 @@ How pages load:
   `document.readyState` is `"loading"`, deferred ones after parsing, then `DOMContentLoaded` and
   `load`, once each. Inline scripts don't run (Manifest V3's CSP) and are reported.
   `yieldBetweenScripts: true` lets storage answers and messages arrive before each tag, which a
-  browser may do while it fetches the next script. Extension pages share one `localStorage`.
+  browser may do while it fetches the next script. Extension pages share one `localStorage` and one
+  `navigator.locks` (`request(name, task)`, exclusive locks only).
 - **Background**: Chrome runs `background.service_worker` in a scope without `window` and
   `document`, with `importScripts()`; Firefox runs `background.scripts` in a page.
 

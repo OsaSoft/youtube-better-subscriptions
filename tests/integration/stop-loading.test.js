@@ -293,14 +293,16 @@ describe('stop-loading button style seeds', () => {
         global.DEFAULT_SETTINGS = vm.runInContext('DEFAULT_SETTINGS', loadCommon());
         brwsr._setLocalStore({ settings_cache: { [STYLE_KEY]: style } });
         brwsr._setSyncStore({ settings: { [STYLE_KEY]: style } });
-        global.rebuildUI = jest.fn();
         const ctx = loadSettingsLoader(false);
+        const changed = jest.fn();
+        vm.runInContext('settingsChangedCallbacks', ctx).push(changed);
 
         await ctx.loadSettings();
+        await new Promise(resolve => setTimeout(resolve, 0));
 
         const loaded = vm.runInContext('settings', ctx);
         expect(loaded[STYLE_KEY]).toBe(style);
-        // identical local and sync settings: no "Settings synced" banner in the clip
-        expect(global.rebuildUI).not.toHaveBeenCalled();
+        // identical local and sync settings: nothing to apply, so no "Settings synced" banner in the clip
+        expect(changed).not.toHaveBeenCalled();
     });
 });

@@ -170,6 +170,14 @@ function createWorld(options = {}) {
     });
     // the extension pages' localStorage: one per profile, shared by all of them
     const extensionLocalStorage = new Map();
+    // and their Web Locks, exclusive ones only: name -> the end of its queue
+    const extensionLocks = new Map();
+    function requestLock(name, task) {
+        const previous = extensionLocks.get(name) || Promise.resolve();
+        const result = previous.then(() => task({ name, mode: 'exclusive' }));
+        extensionLocks.set(name, result.then(() => {}, () => {}));
+        return result;
+    }
 
     world.tabInfo = tab => ({
         id: tab.id, index: world.tabs.filter(other => !other.closed).indexOf(tab), windowId: 1,
@@ -671,6 +679,7 @@ function createWorld(options = {}) {
                 get length() { return store.size; },
             },
         });
+        Object.defineProperty(window.navigator, 'locks', { configurable: true, value: { request: requestLock } });
         const runTag = async script => {
             if (script.async || script.type === 'module') {
                 throw new Error('The harness does not model async or module scripts (' + file + ')');

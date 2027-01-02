@@ -6,6 +6,10 @@
 
 const { checkWorlds, worldsToCheck } = require('./lib/world');
 
+// Time is virtual here, so a test is slow only for what it computes: under coverage on a CI machine that
+// can take longer than Jest's 5 s
+jest.setTimeout(30000);
+
 const WRITES = ['set', 'remove', 'clear'];
 
 // Only the background writes the history's keys. Not checked on another checkout (YBS_SOURCE_ROOT),

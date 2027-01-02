@@ -143,7 +143,8 @@ describe('several contexts', () => {
             .toEqual({ sync: [], local: false });
     });
 
-    knownBug('hunt (g)', 'the changelog page\'s switch keeps a setting saved on the settings page meanwhile', async () => {
+    // hunt (g), fixed: both pages save under one lock
+    test('the changelog page\'s switch keeps a setting saved on the settings page meanwhile', async () => {
         const world = createWorld({ sync: { settings: { [AUTO_OPEN]: true, [HIDE_SHORTS]: false } } });
         const page = await world.openSettings();
         const changelog = await world.openPage('pages/changelog.html', { name: 'changelog' });
@@ -159,17 +160,25 @@ describe('several contexts', () => {
         page.fill(page.document.getElementById(HIDE_SHORTS), true);
         page.click('#settings-save');
         await world.settle();
-        expect(world.storage.sync.settings[HIDE_SHORTS]).toBe(true);
 
         answer.release();
         await world.settle();
         expect(world.storage.sync.settings[AUTO_OPEN]).toBe(false);
-        return world;
-    }, world => {
         expect(world.storage.sync.settings[HIDE_SHORTS]).toBe(true);
     });
 
-    knownBug('hunt (h)', 'settings that arrive from sync after the feed started are applied, as the banner says', async () => {
+    test('a settings change builds nothing on another YouTube site with the feed\'s path', async () => {
+        const world = createWorld({ sync: { settings: { [HIDE_SHORTS]: false } } });
+        const tab = await world.openTab('https://music.youtube.com/feed/subscriptions', { fixture: FEED });
+        await world.settle();
+        world.storage.remoteChange({ set: { settings: { [HIDE_SHORTS]: true } } });
+        await world.settle();
+        expect(tab.get('settings')[HIDE_SHORTS]).toBe(true);
+        expect(tab.$$('[id^="osasoft-better-subscriptions_"], .osasoft-better-subscriptions_settings-updated-banner')).toHaveLength(0);
+    });
+
+    // hunt (h), fixed
+    test('settings that arrive from sync after the feed started are applied, as the banner says', async () => {
         const world = createWorld({
             local: { settings_cache: { [HIDE_SHORTS]: false } },
             sync: { settings: { [HIDE_SHORTS]: true } },
@@ -187,11 +196,9 @@ describe('several contexts', () => {
         expect(tab.$('.osasoft-better-subscriptions_settings-updated-banner').textContent).toContain('Settings synced and applied');
         // two scans later
         await world.advance(6001);
-        return tab;
-    }, tab => {
         // the card as it is in the page now
-        const short = tab.$('a[href="/shorts/testVid_004"]').closest('ytd-rich-item-renderer');
-        expect({ display: short.style.display, reason: short.dataset.ybsHiddenReason }).toEqual({ display: 'none', reason: 'shorts' });
+        const now = tab.$('a[href="/shorts/testVid_004"]').closest('ytd-rich-item-renderer');
+        expect({ display: now.style.display, reason: now.dataset.ybsHiddenReason }).toEqual({ display: 'none', reason: 'shorts' });
     });
 
     knownBug('hunt (i)', 'the Stop loading button restored after an abandoned navigation shows what another tab set meanwhile', async () => {

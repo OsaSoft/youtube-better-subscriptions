@@ -161,12 +161,11 @@ describe('extension pages', () => {
         expect(page.url()).toBe('chrome-extension://' + world.extensionId + '/' + file);
     });
 
-    test('the settings page, which loads common.js before util.js, shows the stored settings', async () => {
+    test('the settings page shows the stored settings', async () => {
         const settings = { 'settings.hide.shorts': true, 'settings.hide.watched.refresh.rate': 5000 };
         const world = createWorld({ sync: { settings } });
 
         const page = await world.openSettings();
-        expect(page.scripts.indexOf('common.js')).toBeLessThan(page.scripts.indexOf('util.js'));
         await world.settle();
 
         expect(page.$('.settings-list').classList.contains('hidden')).toBe(false);
